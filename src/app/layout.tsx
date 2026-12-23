@@ -1,10 +1,24 @@
-import "./globals.css";
+import localFont from "next/font/local"
+import { ThemeProvider } from "next-themes"
+import { Navigation } from "@/components/Navigation"
+import "./globals.css"
+
+const outfit = localFont({ src: "./outfit.woff2", weight: "100 900", display: "swap" })
 
 export const metadata = {
-  title: "Saad Ali",
+  title: { default: "Saad Ali · Software Developer & AI Engineer", template: "%s · Saad Ali" },
+  description: "Explore Saad Ali’s software, AI projects and interactive graphics. Computer science student in Pakistan.",
   robots: { index: false, follow: false },
-};
+}
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en"><body>{children}</body></html>;
+  return <html lang="en" suppressHydrationWarning className={outfit.className}>
+    <body>
+      <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+        <a href="#main" className="skip">Skip to content</a>
+        <Navigation />
+        <main id="main" tabIndex={-1}>{children}</main>
+      </ThemeProvider>
+    </body>
+  </html>
 }

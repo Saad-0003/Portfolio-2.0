@@ -1,0 +1,19 @@
+import { test, expect } from "@playwright/test"
+
+test("keyboard, theme persistence, responsive navigation and projects anchor", async ({page}) => {
+  await page.goto("/")
+  await page.keyboard.press("Tab")
+  await expect(page.locator(".skip")).toBeFocused()
+  await expect(page.locator("html")).toHaveClass(/dark/)
+  await page.getByRole("button",{name:/theme/}).click()
+  await page.reload()
+  await expect(page.locator("html")).toHaveClass(/light/)
+  await page.setViewportSize({width:360,height:800})
+  await page.screenshot({path:"evidence/shell-"+test.info().project.name+".png"})
+  await page.getByRole("link",{name:"Projects",exact:true}).click()
+  await expect(page.locator("#projects")).toBeInViewport()
+  await expect(page.getByText("Vend3D",{exact:false}).first()).toBeInViewport()
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(360)
+  await page.getByRole("link",{name:"About"}).click()
+  await expect(page.locator("h1")).toHaveText("I’m Saad Ali.")
+})

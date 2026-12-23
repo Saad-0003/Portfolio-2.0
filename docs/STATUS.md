@@ -3,7 +3,7 @@
 | Phase | Status | Checks and evidence |
 | --- | --- | --- |
 | 0 Baseline | Tested | Lint, strict types and production build passed. Windows worker needed execution outside sandbox. Read all kit files, inspected seven references, five screenshots and one-page PDF. Fresh main, no remote. |
-| 1 Shell | Planned | |
+| 1 Shell | Tested | Lint, types, unit, build and Chromium passed. 360px theme and focus check in evidence/shell-chromium.png. Preview npm run dev. |
 | 2 Wave | Planned | |
 | 3 Neural graph | Planned | |
 | 4 Gallery | Planned | |
