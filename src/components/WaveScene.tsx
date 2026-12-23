@@ -2,21 +2,24 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber"
 import { useEffect, useMemo, useRef } from "react"
 import { Vector2, ShaderMaterial } from "three"
+import { advance } from "@/graphics/neural"
 import { fragment, vertex } from "@/graphics/shaders"
 import { mobileScale, wave } from "@/graphics/wave"
 
 export type SceneProps = {
-  field: ReturnType<typeof wave>
+  field: ReturnType<typeof wave> & {target:Float32Array}
+  network:boolean
   pointer: React.RefObject<{ x:number, y:number, active:boolean }>
   running: boolean
   ready: (show:boolean)=>void
 }
 
-function Grains({field,pointer,running,ready}:SceneProps) {
+function Grains({field,pointer,running,ready,network}:SceneProps) {
   const gl = useThree(s=>s.gl)
+  const speed=useRef(0)
   const material=useRef<ShaderMaterial>(null)
   const initial = useMemo(()=>({
-    time:{value:0}, mouse:{value:new Vector2(.5,.5)}, velocity:{value:new Vector2()},
+    blend:{value:0}, time:{value:0}, mouse:{value:new Vector2(.5,.5)}, velocity:{value:new Vector2()},
     pull:{value:0}, screenSize:{value:new Vector2()}, fit:{value:1}, dpr:{value:1}
   }),[])
   useEffect(()=>{
@@ -38,6 +41,9 @@ function Grains({field,pointer,running,ready}:SceneProps) {
     uniform.screenSize.value.set(w,h)
     uniform.dpr.value=gl.getPixelRatio()
     uniform.fit.value=mobileScale(w,h)
+    const [next,velocity]=running ? advance(uniform.blend.value,speed.current,+network,delta) : [+network,0]
+    uniform.blend.value=Reflect.get(window,"__blend") ?? next
+    speed.current=velocity
     if(running) {
       uniform.time.value=Reflect.get(window,'__waveTime') ?? uniform.time.value+delta
       const m=uniform.mouse.value, v=uniform.velocity.value
@@ -53,6 +59,7 @@ function Grains({field,pointer,running,ready}:SceneProps) {
   return <points frustumCulled={false}>
     <bufferGeometry>
       <bufferAttribute attach="attributes-position" args={[field.position,3]} />
+      <bufferAttribute attach="attributes-target" args={[field.target,4]} />
       <bufferAttribute attach="attributes-grain" args={[field.grain,4]} />
     </bufferGeometry>
     <shaderMaterial transparent depthWrite={false} depthTest={false} ref={material} uniforms={initial}

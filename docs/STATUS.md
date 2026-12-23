@@ -5,7 +5,7 @@
 | 0 Baseline | Tested | Lint, strict types and production build passed. Windows worker needed execution outside sandbox. Read all kit files, inspected seven references, five screenshots and one-page PDF. Fresh main, no remote. |
 | 1 Shell | Tested | Lint, types, unit, build and Chromium passed. 360px theme and focus check in evidence/shell-chromium.png. Preview npm run dev. |
 | 2 Wave | Tested | Lint, types, build, two unit tests and Chromium idle, pointer and scroll passed. Compared fixed-time evidence/wave.png and wave-phone.png. Software rendering. |
-| 3 Neural graph | Planned | |
+| 3 Neural graph | Tested | Lint, types, build, Vitest and Chromium keyboard, touch, drag, rapid clicks, focus and theme checks passed. See evidence/midpoint.png, neural.png and morph.webm. Context recovery test in Phase 8. |
 | 4 Gallery | Planned | |
 | 5 Case studies | Planned | |
 | 6 Playground | Planned | |

@@ -88,3 +88,8 @@ footer a:is(:hover,:focus-visible) svg {transform:translateY(3px)}
 .light .surface,.light .study-art {filter:brightness(0)}
 .pause {position:absolute;display:grid;place-items:center;right:var(--gutter);bottom:calc(var(--foot) + 44px);width:44px;height:44px;color:var(--muted)}
 .pause:hover {color:var(--ink)}
+.art-hit {position:absolute;inset:15% 2%;z-index:1;touch-action:pan-y pinch-zoom}
+.art-hit span {position:absolute;bottom:-38px;left:50%;transform:translateX(-50%);font-size:14px;color:var(--muted);opacity:0;transition:opacity .2s}
+.art-hit:focus-visible span {opacity:1}
+@media(hover:hover){.art-hit:hover span {opacity:1;transition-delay:.55s}}
+@media(max-height:600px){.art-hit {inset-block:22%}}
