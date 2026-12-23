@@ -1,0 +1,31 @@
+# Portfolio progress
+
+| Phase | Status | Checks and evidence |
+| --- | --- | --- |
+| 0 Baseline | Tested | Lint, strict types and production build passed. Windows worker needed execution outside sandbox. Read all kit files, inspected seven references, five screenshots and one-page PDF. Fresh main, no remote. |
+| 1 Shell | Planned | |
+| 2 Wave | Planned | |
+| 3 Neural graph | Planned | |
+| 4 Gallery | Planned | |
+| 5 Case studies | Planned | |
+| 6 Playground | Planned | |
+| 7 About | Planned | |
+| 8 Performance | Planned | |
+| 9 Release candidate | Planned | |
+
+## Decisions to retain
+
+- Name alone at upper left. Fresh visits start in dark mode unless a theme was saved. A click or keyboard activation reverses the wave.
+- Keep the wave, project wheel, three-column Playground and About composition aligned with the four approved views. Use the other three references for the experiments alone.
+- Feature Vend3D, FloodGuard AI and SmartAid in order. No remote, indexing or launch without approval.
+- Plan for /, /#projects, /projects/{vend3d,floodguard,smartaid}, /playground, /playground/{double-vortex,living-fabric,ink-bloom} and /about.
+- Test 1586×992, 1440×900, 1280×720, 768×1024, 390×844 and 360×800. Evidence lives in ignored evidence/.
+- Start with npm and Next 16 on Node 24, then Motion, theme, Lucide, Sonner and testing libraries. Add Three.js with Fiber for the wave and GSAP with ScrollTrigger for gallery travel.
+
+## Open questions and owner replies
+
+24 Dec 2026 · Three projects confirmed. Smart-Aid README confirms team roles. Origin pending.
+
+## Resume point
+
+Check git status and git log first. Start locally with npm run dev at http://localhost:3000.
