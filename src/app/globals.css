@@ -126,3 +126,26 @@ footer a:is(:hover,:focus-visible) svg {transform:translateY(3px)}
 .project-list a:is(:hover,:focus-visible) strong {text-decoration:underline}
 @media(max-height:750px){.caption {top:72%}.caption h3{font-size:21px}.caption p{font-size:14px}}
 .compact [aria-current] strong::before {content:"";width:6px;height:6px;display:inline-block;border-radius:50%;margin:0 12px 4px 0;background:currentColor}
+@view-transition {navigation:auto}
+.case {width:min(88%,1140px);margin:0 auto;padding-block:max(140px,15svh) 10svh}
+.case-bar,.case-bar button,.case aside a,.back {display:flex;align-items:center;min-height:44px;gap:10px}
+.case-bar {justify-content:space-between;color:var(--muted)}
+.case h1 {font-size:clamp(42px,5vw,76px);font-weight:260;letter-spacing:-.03em;line-height:1.12;margin:4vh 0 16px}
+.lede {font-size:clamp(20px,2vw,29px);line-height:1.35;max-width:42ch;color:var(--muted)}
+.case figure {margin-top:36px}
+.case img {width:100%;border-radius:10px}
+.case figcaption {margin-top:12px;color:var(--muted);font-size:15px}
+.case-body {margin-top:8svh;display:grid;grid-template-columns:1fr 2.5fr;gap:9vw;font-size:clamp(18px,1.32vw,21px)}
+.case-body aside {font-size:17px}
+.case-body h2 {font-size:1.32em;font-weight:400;margin-bottom:12px}
+.case-body p {line-height:1.58;color:var(--muted);margin-bottom:1em}
+.case-body section,.case-body :is(p,section)+h2,.back {margin-top:2.6em}
+.case-body a svg {width:18px}
+.case a:hover,.case button:hover {text-decoration:underline}
+.copy {position:relative;display:inline-flex}
+.copy input {position:absolute;background:var(--paper);width:min(270px,70vw);padding:8px;right:0;top:100%;z-index:5}
+@media(max-width:800px){.case-body {display:flex;flex-direction:column}.case-body aside {order:1}}
+@media(prefers-reduced-motion:no-preference) {
+  .cover,.wheel-panel[aria-hidden=false] img {view-transition-name:project}
+  ::view-transition-group(project) {animation-duration:.34s}
+}

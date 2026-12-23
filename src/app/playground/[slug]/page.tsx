@@ -3,6 +3,7 @@ import { notFound } from "next/navigation"
 import { studies } from "@/content"
 import { Footer } from "@/components/Footer"
 
+export const dynamicParams=false
 type Props = { params: Promise<{ slug: string }> }
 export const generateStaticParams = () => studies.map(({slug}) => ({slug}))
 async function lookup({params}: Props) {

@@ -1,6 +1,5 @@
 "use client"
 
-import Link from "next/link"
 import Image from "next/image"
 import { useRef, useState } from "react"
 import { useGSAP } from "@gsap/react"
@@ -27,6 +26,14 @@ export function Gallery(){
   const show=large && !index
   const project=projects[active]
 
+  function remember(i:number){
+    const url=new URL(location.href)
+    url.searchParams.set("work",projects[i].slug)
+    if(index) url.searchParams.set("view","index")
+    url.hash=""
+    history.replaceState({...history.state,portfolio:{slug:projects[i].slug,index}},"",url)
+  }
+
   function go(i:number,instant=false){
     const el=root.current
     if(!el || i<0 || i>=total) return
@@ -38,6 +45,26 @@ export function Gallery(){
     const query=matchMedia("(min-width: 900px) and (min-height: 630px) and (prefers-reduced-motion: no-preference)")
     const change=()=>setLarge(query.matches && total>1)
     change()
+    const url=new URL(location.href)
+    const saved=history.state?.portfolio ?? {slug:url.searchParams.get("work"),index:url.searchParams.get("view")==="index"}
+    const restoredIndex=projects.findIndex(p=>p.slug===saved?.slug)
+    if(restoredIndex>=0){
+      selected.current=restoredIndex
+      setActive(restoredIndex)
+      setIndex(saved.index)
+      if(query.matches && !saved.index) pending.current=restoredIndex
+      else requestAnimationFrame(()=>{
+        const item=root.current?.querySelectorAll("li")[restoredIndex]
+        if(saved.index) root.current?.scrollIntoView()
+        else item?.scrollIntoView({block:"center"})
+        item?.querySelector("a")?.focus({preventScroll:true})
+      })
+      const state={...history.state}
+      delete state.portfolio
+      url.searchParams.delete("work")
+      url.searchParams.delete("view")
+      history.replaceState(state,"",url)
+    }
     query.addEventListener("change",change)
     return ()=>query.removeEventListener("change",change)
   },{scope:root})
@@ -48,7 +75,10 @@ export function Gallery(){
     switching.current=false
     const restore=pending.current
     pending.current=null
-    if(restore!==null) go(restore,true)
+    if(restore!==null){
+      go(restore,true)
+      el.querySelector<HTMLAnchorElement>(".caption a")?.focus({preventScroll:true})
+    }
     const cards=Array.from(el.querySelectorAll<HTMLElement>(".wheel-panel"))
     function paint(progress:number){
       if(switching.current || !cards[0]?.isConnected) return
@@ -68,16 +98,22 @@ export function Gallery(){
       })
     }
     const proxy={progress:0}
-    const animation=gsap.to(proxy,{
-      progress:1,ease:"none",onUpdate:()=>paint(proxy.progress),
-      scrollTrigger:{trigger:el,start:"top top",end:"bottom bottom",scrub:.14,invalidateOnRefresh:true}
+    const move=gsap.quickTo(proxy,"progress",{duration:.14,ease:"power2.out",onUpdate:()=>paint(proxy.progress)})
+    const animation=ScrollTrigger.create({
+      trigger:el,start:"top top",end:"bottom bottom",
+      onUpdate:self=>move(self.progress),
+      onRefresh:self=>{
+        move.tween.pause()
+        proxy.progress=self.progress
+        paint(self.progress)
+      }
     })
-    paint(restore===null ? animation.scrollTrigger?.progress ?? 0 : restore/(total-1))
+    paint(animation.progress)
     const intro=gsap.fromTo(".wheel-stage",{opacity:0},{opacity:1,ease:"none",
       scrollTrigger:{trigger:el,start:"top 97%",end:"top 15%",scrub:true}})
     const refresh=()=>ScrollTrigger.refresh()
     document.fonts.ready.then(()=>{if(el.isConnected) refresh()})
-    return ()=>{intro.kill();animation.kill()}
+    return ()=>{move.tween.kill();intro.kill();animation.kill()}
   },{scope:root,dependencies:[show],revertOnUpdate:true})
 
   function switchView(){
@@ -106,12 +142,12 @@ export function Gallery(){
       </svg>}
       <ol key={show?"wheel":"list"} className={show?"wheel-stage":index?"compact":"cards"}>
         {projects.map((p,i)=><li key={p.slug} className={show?"wheel-panel":""} aria-hidden={show && i!==active}>
-          <Link aria-current={!show && i===active?"true":undefined} href={path(i)} prefetch={false} tabIndex={show?-1:0} aria-label={p.title}
+          <a onClick={()=>remember(i)} aria-current={!show && i===active?"true":undefined} href={path(i)} tabIndex={show?-1:0} aria-label={p.title}
             onFocus={()=>{if(!show){selected.current=i;setActive(i)}}}>
             {(!index||show) && <Image src={p.cover} width={1912} height={823} alt={p.alt}
               sizes="(min-width: 900px) 65vw, 90vw" onLoad={()=>{if(show) ScrollTrigger.refresh()}}/>}
             {!show && <div className="row"><strong>{p.title}</strong><span>{p.scope}</span><ArrowUpRight className="out"/></div>}
-          </Link>
+          </a>
         </li>)}
       </ol>
       {show && project && <>
@@ -124,7 +160,7 @@ export function Gallery(){
           <div aria-live="polite" aria-atomic="true"><div key={project.slug}>
             <h3>{project.title}</h3><p>{project.scope}</p>
           </div></div>
-          <Link href={path(active)} aria-label={"View project "+project.title}>View project <ArrowUpRight className="out" size={18}/></Link>
+          <a onClick={()=>remember(active)} href={path(active)} aria-label={"View project "+project.title}>View project <ArrowUpRight className="out" size={18}/></a>
         </div>
       </>}
       <Footer>{total>1 && <button className="view-mode" onClick={switchView}>
