@@ -18,7 +18,7 @@ export function Copy({email}:{email?:string}){
         toast.error("Copy unavailable. Copy the selected text manually.")
       }
     }}>{!email && label}<CopyIcon size={16}/></button>
-    {manual && <input readOnly aria-label={email?"Email address":"Project URL"} value={manual}
+    {manual && <input name="copy-value" autoComplete="off" spellCheck={false} readOnly aria-label={email?"Email address":"Project URL"} value={manual}
       ref={el=>{if(el){el.focus();el.select()}}} onBlur={()=>setManual("")}/>}
   </span>
 }

@@ -10,7 +10,7 @@
 | 5 Case studies | Tested | Lint, types, 9 units, build and 4 Chromium flows passed including history, direct return, clipboard and true 404s. Demo titles HTTP 200. Captured live mug editor. See evidence/{vend3d,floodguard,smartaid}.png. |
 | 6 Playground | Tested | Build, lint, types and nine units passed. Chromium compared paused frames before and after pointer and keyboard input and tested reset, exit and resume. Inspected evidence/playground.png and three study slug captures. |
 | 7 About | Tested | Contact and manual fallback tests passed with exact PDF bytes, lint, types, build and units. Compared evidence/about.png and about-phone.png. GitHub HTTP 200. LinkedIn blocked automated access with 999. |
-| 8 Performance | Planned | |
+| 8 Performance | Tested | Lint, types, 10 unit and 8 Chromium browser tests passed. Axe on ten views in both themes, no-WebGL, context loss, reload, seven viewport sizes and five visit cycles. See evidence/performance.json. Median software frame intervals 43.9 ms desktop and 16.6 ms at 390px. Desktop below target. Preview noindex. |
 | 9 Release candidate | Planned | |
 
 ## Decisions to retain

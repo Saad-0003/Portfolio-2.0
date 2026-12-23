@@ -198,3 +198,13 @@ footer a:is(:hover,:focus-visible) svg {transform:translateY(3px)}
   .contact {display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
   .about {padding-bottom:18px}
 }
+h1,h2,h3,.lede {text-wrap:balance}
+a,button {touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+main :is(a,button,canvas) {scroll-margin-top:130px}
+.counter {font-variant-numeric:tabular-nums}
+.study-art,.art-hit {user-select:none}
+.view-mode:hover {text-decoration:underline}
+@media(max-height:480px) and (max-width:490px){.frame {flex-direction:column}}
+@media(max-width:900px) {body:has(.reading,.case,.project-list,.exhibition) .frame {background:linear-gradient(var(--paper) 70%,transparent);padding-bottom:14px}}
+@media(max-width:340px) {nav {font-size:14px;gap:15px;padding-right:10px}}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*) {animation:none}}

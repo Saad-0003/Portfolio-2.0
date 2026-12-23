@@ -18,7 +18,7 @@ export function Knot(){
     const field=new Float32Array(count*5)
     // Two periodic splines define the twisting edges of a closed ribbon.
     const inner=[[160,522],[210,570],[297,561],[398,474],[509,438],[614,488],[719,546],[704,612],[588,651],[474,632],[344,587],[288,505],[350,399],[459,286],[591,251],[636,327],[540,414],[421,392],[303,380],[192,423]]
-    const outer=[[165,520],[261,609],[331,701],[391,735],[490,694],[591,639],[718,605],[690,561],[570,539],[506,486],[443,443],[363,481],[331,580],[417,682],[528,662],[538,499],[512,413],[438,364],[318,389],[184,434]]
+    const outer=[[164,512],[212,459],[316,412],[421,449],[510,488],[607,542],[720,572],[653,624],[510,688],[392,735],[310,690],[264,570],[310,433],[405,360],[527,359],[547,448],[574,484],[483,410],[304,393],[191,431]]
     function spline(points:number[][],t:number,axis:number){
       const i=Math.floor(t), f=t-i, n=points.length
       const a=points[(i+n-1)%n][axis],b=points[i][axis],c=points[(i+1)%n][axis],d=points[(i+2)%n][axis]
@@ -26,7 +26,8 @@ export function Knot(){
     }
     for(let i=0;i<count;i++){
       const t=random()*inner.length, angle=random()*Math.PI*2
-      const v=(1+cos(angle))*.5
+      const c=cos(angle)
+      const v=.5+.5*Math.sign(c)*(1-(1-Math.abs(c))**1.75)
       const spread=random()<.14?32:3.8
       for(let axis=0;axis<2;axis++){
         const x=spline(inner,t,axis)*(1-v)+spline(outer,t,axis)*v

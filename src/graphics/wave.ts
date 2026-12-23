@@ -36,19 +36,21 @@ export function wave(count: number) {
     const r = random()
     const band = r<.29 ? 0 : r<.49 ? 1 : r<.68 ? 2 : r<.83 ? 3 : r<.94 ? 4 : 5
     const rims = sheets[band]
-    const u = random(), x = .55 + 14.72*(u + .063*Math.sin(u*2*Math.PI))
+    const u = random(), x = .55 + 14.72*(u + .043*Math.sin(u*2*Math.PI) + .036*Math.sin(u*Math.PI))
     const phase = random()*Math.PI*2
     const v = phase + x*.48, depth = Math.sin(v)
     const a = spline(rims[0],x), b = spline(rims[1],x)
-    const dust = random() < .21
+    const crest=Math.exp(-(((x-10.6)/2.2)**2))
+    const dust = random() < .21-.075*crest
     const scatter = dust ? 21+random()*19 : 1.25+random()**2*6
     const cosine = Math.cos(v)
-    const roll = Math.sign(cosine)*(1-(1-Math.abs(cosine))**2.6)
+    const roll = Math.sign(cosine)*(1-(1-Math.abs(cosine))**(2.45+2.2*crest))
     const y = a+(b-a)*(.5+.5*roll) + (1-roll*roll)*(12*Math.sin(x*1.6+band)+6*Math.sin(phase*8+x))
     const tail = Math.min(1, Math.pow(Math.sin(u*Math.PI),.33)*1.4)
     const taper = band===5 ? Math.min(1,Math.abs(x-5)*.6) : 1
     position.set([(x*100+gaussian()*scatter*.4)/1586,(y+gaussian()*scatter)/992,depth],i*3)
-    grain.set([phase, (.35+.65*random())*tail*taper*(dust?.73:1), 1.25+random()*1.52, band],i*4)
+    const highlight=.88+.36*crest*Math.abs(roll)
+    grain.set([phase, (.35+.65*random())*tail*taper*(dust?.73:highlight), 1.24+random()*1.54, band],i*4)
   }
   return {position,grain}
 }

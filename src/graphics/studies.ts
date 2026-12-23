@@ -122,7 +122,7 @@ export function createStudy(canvas:HTMLCanvasElement,slug:Study["slug"],preview:
       const age=t-plume.time
       if(age>7 && plume.time>=0)continue
       const base=plume.time<0
-      const strands=preview?230:315
+      const strands=preview?335:410
       const reach=base?1:Math.min(1,.14+age*.36)
       const alpha=base?1:Math.min(1,(7-age)/2)
       const steps=preview?164:208
@@ -130,16 +130,16 @@ export function createStudy(canvas:HTMLCanvasElement,slug:Study["slug"],preview:
         const v=stars[i*4]*2-1,phase=stars[i*4+1]*tau
         const shape=stars[i*4+2]
         const swirl=t*.37+phase*.04
-        ctx.strokeStyle=silver((.045+.087*shape)*alpha)
+        ctx.strokeStyle=silver((.061+.088*shape)*alpha)
         ctx.lineWidth=Math.max(.8,size/530)
         ctx.beginPath()
         for(let j=0;j<=steps;j++){
-          const u=j/steps*reach
+          const u=j/steps*reach*(shape<.58?.24+shape*.7:1)
           const q=u*8+swirl
-          const width=(.28-.208*u)*(.91+.24*sin(q*1.55))*(base?1:reach)
+          const width=(.25-.201*u)*(.91+.31*sin(q*1.55))*(base?1:reach)
           const a=v*3.8+q*1.6
-          let x=cos(a)*width+.27*u+.085*sin(q)+.035*cos(q*2.42+v*4)+.013*cos(phase+q)
-          let y=-u*.74+.084*sin(a*1.42+u*4)*(.9-u*.5)+.018*sin(v*9+phase+u*15)
+          let x=cos(a)*width+.27*u+.085*sin(q)+.035*cos(q*2.42+v*4)+.029*cos(phase+q)
+          let y=-u*.74+.084*sin(a*1.42+u*4)*(.9-u*.5)+.035*sin(v*9+phase+u*15)
           // Rotate the local velocity basis at successive spatial frequencies.
           for(let octave=0;octave<3;octave++){
             const k=12*2.32**octave

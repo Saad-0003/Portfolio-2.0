@@ -32,7 +32,7 @@ export default async function Detail(props: Props){
       <h1>{p.title}</h1>
       <p className="lede">{p.summary}</p>
       <figure>
-        <Image className="cover" src={p.cover} alt={p.alt} width={1912} height={823} loading="eager" sizes="(min-width:1300px) 1140px, 90vw"/>
+        <Image className="cover" src={p.cover} alt={p.alt} width={1912} height={823} loading="eager" fetchPriority="high" sizes="(min-width:1300px) 1140px, 90vw"/>
         <figcaption>Concept artwork for {p.title}</figcaption>
       </figure>
       <div className="case-body">

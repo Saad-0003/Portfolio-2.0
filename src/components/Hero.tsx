@@ -28,6 +28,7 @@ export function Hero(){
   const ready=useCallback((show:boolean)=>{
     if(surface.current && show!==surface.current.classList.contains("live"))
       surface.current.classList.toggle("live",show)
+    if(!show)redraw.current()
   },[])
   useEffect(()=>{
     const target=surface.current!
@@ -38,6 +39,7 @@ export function Hero(){
     let graph=false
     const draw=(value=graph)=>{
       graph=value
+      if(target.classList.contains('live'))return
       const w=canvas.width=target.clientWidth, h=canvas.height=target.clientHeight
       const ctx=canvas.getContext("2d")!
       ctx.fillStyle="white"
@@ -58,15 +60,22 @@ export function Hero(){
     const update=()=>setVisible(!document.hidden && target.getBoundingClientRect().bottom>0)
     const observe=new IntersectionObserver(update)
     observe.observe(target)
+    const home=()=>setNetwork(false)
+    window.addEventListener("home-wave",home)
     const preference=()=>setReduced(motion.matches)
     motion.addEventListener("change",preference)
     document.addEventListener("visibilitychange",update)
     const frame=requestAnimationFrame(()=>{
       preference()
       setField({...data,target:targetPositions})
-      setCapable(typeof WebGL2RenderingContext!=="undefined")
+      if(typeof WebGL2RenderingContext!=="undefined"){
+        const probe=document.createElement("canvas").getContext("webgl2")
+        setCapable(!!probe)
+        probe?.getExtension("WEBGL_lose_context")?.loseContext()
+      }
     })
     return ()=>{
+      window.removeEventListener("home-wave",home)
       cancelAnimationFrame(frame)
       resize.disconnect()
       observe.disconnect()

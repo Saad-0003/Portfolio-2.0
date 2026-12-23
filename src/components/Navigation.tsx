@@ -10,7 +10,10 @@ import { Toaster } from "sonner"
 
 export function Navigation() {
   const path = usePathname()
-  const { setTheme } = useTheme()
+  const { setTheme, theme } = useTheme()
+  useEffect(()=>{
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content",theme==="light"?"#f7f7f5":"#0d0d0e")
+  },[theme,path])
   const [inWork, setWork] = useState(false)
   useEffect(() => {
     const update = () => setWork((document.getElementById("projects")?.getBoundingClientRect().top ?? Infinity) < innerHeight / 2)
@@ -20,7 +23,7 @@ export function Navigation() {
   }, [path])
   return <MotionConfig reducedMotion="user">
     <header className="frame">
-      <Link className="brand" href="/" onClick={() => { if(path === "/") window.scrollTo(0, 0) }}>Saad Ali</Link>
+      <Link className="brand" href="/" onClick={() => { if(path === "/"){window.scrollTo(0, 0);window.dispatchEvent(new Event("home-wave"))} }}>Saad Ali</Link>
       <nav aria-label="Main">
         <motion.button aria-label="Toggle light and dark theme" whileTap={{scale:.86}}
           onClick={() => setTheme(document.documentElement.classList.contains("light") ? "dark" : "light")}>

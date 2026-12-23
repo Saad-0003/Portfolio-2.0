@@ -1,7 +1,8 @@
 "use client"
 import { Canvas, useFrame, useThree } from "@react-three/fiber"
 import { useEffect, useMemo, useRef } from "react"
-import { Vector2, ShaderMaterial } from "three"
+import { BufferGeometry, Vector2, ShaderMaterial } from "three"
+import { Quality } from "@/graphics/quality"
 import { advance } from "@/graphics/neural"
 import { fragment, vertex } from "@/graphics/shaders"
 import { mobileScale, wave } from "@/graphics/wave"
@@ -16,6 +17,9 @@ export type SceneProps = {
 
 function Grains({field,pointer,running,ready,network}:SceneProps) {
   const gl = useThree(s=>s.gl)
+  const geometry=useRef<BufferGeometry>(null)
+  const quality=useRef(new Quality())
+  const fraction=useRef(1)
   const speed=useRef(0)
   const material=useRef<ShaderMaterial>(null)
   const initial = useMemo(()=>({
@@ -33,11 +37,19 @@ function Grains({field,pointer,running,ready,network}:SceneProps) {
       canvas.removeEventListener("webglcontextrestored",restored)
     }
   },[gl,ready])
-  useFrame(({size},dt)=>{
+  useFrame(({size,setDpr},dt)=>{
     if(!material.current) return
     const uniform=material.current.uniforms as typeof initial
-    const delta=Math.min(dt,.05)
     const {width:w,height:h}=size
+    if(running && Reflect.get(window,"__waveTime")===undefined){
+      const tier=quality.current.sample(dt)
+      if(tier===1)fraction.current=.64
+      if(tier===2)setDpr(1)
+    }
+    const capacity=Math.min(field.position.length/3,Math.max(27000,Math.round(w*h*.085)))
+    const drawCount=Math.round(capacity*fraction.current)
+    if(geometry.current && geometry.current.drawRange.count!==drawCount)geometry.current.setDrawRange(0,drawCount)
+    const delta=Math.min(dt,.05)
     uniform.screenSize.value.set(w,h)
     uniform.dpr.value=gl.getPixelRatio()
     uniform.fit.value=mobileScale(w,h)
@@ -58,7 +70,7 @@ function Grains({field,pointer,running,ready,network}:SceneProps) {
     if(!gl.getContext().isContextLost()) ready(true)
   })
   return <points frustumCulled={false}>
-    <bufferGeometry>
+    <bufferGeometry ref={geometry}>
       <bufferAttribute attach="attributes-position" args={[field.position,3]} />
       <bufferAttribute attach="attributes-target" args={[field.target,4]} />
       <bufferAttribute attach="attributes-grain" args={[field.grain,4]} />

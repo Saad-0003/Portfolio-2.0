@@ -1,0 +1,53 @@
+import {test,expect} from "@playwright/test"
+import AxeBuilder from "@axe-core/playwright"
+import {studies,projects} from "../../src/content"
+
+const urls=["/","/#projects","/playground","/about",...studies.map(s=>"/playground/"+s.slug),...projects.map(p=>"/projects/"+p.slug)]
+test("accessibility in both themes",async({page,browserName})=>{
+  test.skip(browserName!=="chromium")
+  test.setTimeout(240000)
+  const issues:string[]=[]
+  for(const url of urls){
+    await page.goto(url)
+    await page.waitForTimeout(500)
+    for(const color of ["dark","light"]){
+      if(!await page.locator("html").evaluate((el,c)=>el.classList.contains(c),color)){
+        await page.getByLabel(/theme/).click()
+        await page.waitForTimeout(500)
+      }
+      const res=await new AxeBuilder({page}).analyze()
+      for(const v of res.violations) issues.push([url,color,v.id,v.nodes[0].target.join(),v.nodes[0].failureSummary].join(" "))
+    }
+  }
+  expect(issues).toEqual([])
+})
+
+test("deep links and local responses",async({page})=>{
+  test.setTimeout(150000)
+  const errors:string[]=[]
+  page.on("pageerror",e=>errors.push(e.message))
+  page.on("console",m=>{if(m.type()==="error")errors.push(m.text())})
+  page.on("response",r=>{if(r.status()>=400 && r.url().includes("127.0.0.1"))errors.push(r.url())})
+  for(const url of urls){
+    const res=await page.goto(url)
+    if(url!=="/#projects") expect(res?.status()).toBe(200)
+    await expect(page.locator("h1")).toHaveCount(1)
+    expect((await page.reload())?.status()).toBe(200)
+    await page.waitForTimeout(350)
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true)
+  }
+  expect(errors).toEqual([])
+})
+
+test("no WebGL and reduced motion",async({page})=>{
+  await page.addInitScript(()=>Object.defineProperty(window,"WebGL2RenderingContext",{value:undefined}))
+  await page.emulateMedia({reducedMotion:"reduce"})
+  await page.goto("/")
+  await page.locator(".art-hit").click()
+  await expect(page.locator(".art-hit")).toHaveAttribute("aria-pressed","true")
+  await expect(page.locator(".surface.live")).toHaveCount(0)
+  await page.getByText("view projects").click()
+  await expect(page.locator(".cards")).toBeInViewport()
+  await page.locator(".view-mode").click()
+  await expect(page.locator(".compact")).toBeVisible()
+})
