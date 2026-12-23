@@ -6,7 +6,7 @@
 | 1 Shell | Tested | Lint, types, unit, build and Chromium passed. 360px theme and focus check in evidence/shell-chromium.png. Preview npm run dev. |
 | 2 Wave | Tested | Lint, types, build, two unit tests and Chromium idle, pointer and scroll passed. Compared fixed-time evidence/wave.png and wave-phone.png. Software rendering. |
 | 3 Neural graph | Tested | Lint, types, build, Vitest and Chromium keyboard, touch, drag, rapid clicks, focus and theme checks passed. See evidence/midpoint.png, neural.png and morph.webm. Context recovery test in Phase 8. |
-| 4 Gallery | Planned | |
+| 4 Gallery | Tested | Build, types, lint, 8 unit tests and Chromium wheel, Index, keyboard, mobile and reduced paths passed. Compared evidence/gallery-chromium.png and index.png. Three illustrated covers. |
 | 5 Case studies | Planned | |
 | 6 Playground | Planned | |
 | 7 About | Planned | |

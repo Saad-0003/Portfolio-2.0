@@ -19,7 +19,7 @@ function Grains({field,pointer,running,ready,network}:SceneProps) {
   const speed=useRef(0)
   const material=useRef<ShaderMaterial>(null)
   const initial = useMemo(()=>({
-    blend:{value:0}, time:{value:0}, mouse:{value:new Vector2(.5,.5)}, velocity:{value:new Vector2()},
+    travel:{value:0},blend:{value:0}, time:{value:0}, mouse:{value:new Vector2(.5,.5)}, velocity:{value:new Vector2()},
     pull:{value:0}, screenSize:{value:new Vector2()}, fit:{value:1}, dpr:{value:1}
   }),[])
   useEffect(()=>{
@@ -41,6 +41,7 @@ function Grains({field,pointer,running,ready,network}:SceneProps) {
     uniform.screenSize.value.set(w,h)
     uniform.dpr.value=gl.getPixelRatio()
     uniform.fit.value=mobileScale(w,h)
+    uniform.travel.value=Math.max(0,Math.min(1,window.scrollY/h))
     const [next,velocity]=running ? advance(uniform.blend.value,speed.current,+network,delta) : [+network,0]
     uniform.blend.value=Reflect.get(window,"__blend") ?? next
     speed.current=velocity

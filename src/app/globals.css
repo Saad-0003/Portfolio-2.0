@@ -93,3 +93,36 @@ footer a:is(:hover,:focus-visible) svg {transform:translateY(3px)}
 .art-hit:focus-visible span {opacity:1}
 @media(hover:hover){.art-hit:hover span {opacity:1;transition-delay:.55s}}
 @media(max-height:600px){.art-hit {inset-block:22%}}
+.wheel-sticky {position:sticky;top:0;height:100svh;overflow:hidden;display:flex;flex-direction:column}
+.wheel-stage {position:absolute;inset:0;mask-image:linear-gradient(transparent 4%,black 22%,black 79%,transparent 94%)}
+.wheel-panel {position:absolute;left:50%;width:min(64.6vw,119svh);height:47.6svh;will-change:transform,opacity;clip-path:url(#bow);background:var(--edge)}
+.wheel-panel a {display:block;position:absolute;inset:1px;clip-path:url(#bow)}
+.wheel-panel[aria-hidden=true] {pointer-events:none}
+.wheel-panel img {width:100%;height:100%;object-fit:cover}
+.counter,.arrows,.caption {position:absolute;z-index:3}
+.counter,.arrows {top:47.8%;transform:translateY(-50%)}
+.counter {left:6.9%;font:14px ui-monospace,monospace;color:var(--muted);letter-spacing:.05em}
+.arrows {right:7.1%;display:grid;gap:5px}
+.arrows button {width:46px;height:46px;display:grid;place-items:center}
+.arrows button svg {height:32px;width:32px;stroke-width:1;transition:transform .18s}
+.arrows button:enabled:hover svg {transform:scale(1.18)}
+.caption {top:72.5%;left:50%;transform:translateX(-50%);width:min(60vw,111svh);display:flex;justify-content:space-between;align-items:center;line-height:1.25}
+.caption h3 {font-size:clamp(22px,1.73vw,30px)}
+.caption p {font-size:clamp(14px,1vw,16px);color:var(--muted)}
+.caption a {display:flex;align-items:center;gap:.35em;min-height:44px}
+.caption [aria-live]>div {animation:enter .24s ease-out}
+@keyframes enter {from {opacity:0;transform:translateY(5px)}}
+.project-list .screen {padding-top:max(135px,16svh)}
+.list-title,.cards,.compact {width:min(88%,960px);margin-inline:auto}
+.list-title {font-size:clamp(28px,2.5vw,40px);margin-bottom:32px}
+.project-list ol {padding-bottom:42px}
+.project-list img {width:100%;border-radius:10px;aspect-ratio:2.15;object-fit:cover}
+.project-list .row {position:relative;padding-right:40px;gap:.3em;border:0}
+.project-list .row strong {font-weight:350}
+.project-list .row svg {position:absolute;right:4px;top:20px}
+.compact li {border-top:1px solid var(--edge)}
+.cards li+li {margin-top:24px}
+.project-list li a {display:block}
+.project-list a:is(:hover,:focus-visible) strong {text-decoration:underline}
+@media(max-height:750px){.caption {top:72%}.caption h3{font-size:21px}.caption p{font-size:14px}}
+.compact [aria-current] strong::before {content:"";width:6px;height:6px;display:inline-block;border-radius:50%;margin:0 12px 4px 0;background:currentColor}

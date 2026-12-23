@@ -1,7 +1,7 @@
 export const vertex = `
 attribute vec4 grain;
 attribute vec4 target;
-uniform float blend;
+uniform float blend, travel;
 uniform vec2 screenSize;
 uniform vec2 mouse;
 uniform vec2 velocity;
@@ -24,6 +24,9 @@ void main(){
   vec2 delta=(mouse-p)*screenSize/screenSize.x;
   float local=exp(-dot(delta,delta)*95.)*pull;
   p+=(delta*.34+velocity*.07)*local*screenSize.x/screenSize;
+  float arc=1.19-.25*pow(x-.5,2.);
+  float carry=smoothstep(.04,.8,travel)*step(grain.w,1.);
+  p.y=mix(p.y,arc+position.z*.032,carry);
   gl_Position=vec4(p.x*2.-1.,1.-p.y*2.,z*.01,1.);
   gl_PointSize=max(1.,grain.z*dpr);
   float gain=target.w;
@@ -31,7 +34,7 @@ void main(){
     float impulse=exp(-pow(abs(target.z-fract(time*.21+floor(target.x*5.)*.21))*16.,2.));
     gain*=smoothstep(.4,.92,blend)*(1.+2.*local+1.3*impulse*smoothstep(.8,1.,blend));
   }
-  vLight=grain.y*(.95+.09*z+.24*local)*mix(1.,gain,blend);
+  vLight=(1.-travel*.82)*grain.y*(.95+.09*z+.24*local)*mix(1.,gain,blend);
 }`
 
 export const fragment = `
