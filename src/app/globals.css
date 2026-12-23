@@ -149,3 +149,27 @@ footer a:is(:hover,:focus-visible) svg {transform:translateY(3px)}
   .cover,.wheel-panel[aria-hidden=false] img {view-transition-name:project}
   ::view-transition-group(project) {animation-duration:.34s}
 }
+.exhibition {margin:0 6.2vw;padding: max(15.8svh,140px) 0 64px}
+.exhibition h1,.experiment h1 {font-size:clamp(26px,1.84vw,34px);font-weight:380;line-height:1.28}
+.exhibition p {font-size:clamp(17px,1.3vw,22px);margin-top:3px;color:var(--muted)}
+.exhibits {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.25vw;margin-top:5.2svh}
+.exhibits canvas {aspect-ratio:1;width:100%;height:auto;border:1px solid var(--edge);border-radius:10px;pointer-events:none}
+.exhibits span {display:flex;gap:7px;align-items:center;margin-top:15px;font-size:clamp(17px,1.3vw,22px)}
+.exhibits a:is(:focus-visible,:hover) canvas {border-color:var(--muted)}
+.experiment {width:min(90%,1440px);margin:0 auto;padding-top:max(126px,11svh)}
+.experiment h1 {text-align:center;margin:12px 0}
+.experiment canvas {display:block;touch-action:pinch-zoom;cursor:crosshair;width:100%;height:clamp(290px,57svh,820px)}
+.experiment p {text-align:center;font-size:17px;color:var(--muted);margin:12px auto 24px;text-wrap:balance}
+.tools,.tools>* {display:flex;align-items:center;gap:10px}
+.tools>* {min-height:44px;padding-inline:6px}
+.tools svg {width:17px}
+.tools a {margin-right:auto}
+.tools>*:hover {text-decoration:underline}
+@media(max-width:720px){
+  .exhibits {grid-template-columns:1fr;gap:40px}
+  .exhibits span {margin-top:10px}
+  .exhibition {padding-top:154px}
+  .tools {font-size:14px;gap:5px;flex-wrap:wrap}
+  .tools>* {gap:4px;padding:0 3px}
+  .experiment canvas {height:min(53svh,115vw)}
+}

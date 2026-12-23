@@ -1,4 +1,4 @@
-import Link from "next/link"
+import { Experiment } from "@/components/Studies"
 import { notFound } from "next/navigation"
 import { studies } from "@/content"
 import { Footer } from "@/components/Footer"
@@ -18,11 +18,7 @@ export async function generateMetadata(props: Props) {
 export default async function Detail(props: Props) {
   const item = await lookup(props)
   return <div className="screen">
-    <article className="reading">
-      <Link href="/playground">Back to playground</Link>
-      <h1>{item.title}</h1>
-      <p>{item.instruction}</p>
-    </article>
+    <Experiment study={item}/>
     <Footer/>
   </div>
 }

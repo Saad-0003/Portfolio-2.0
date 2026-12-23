@@ -8,7 +8,7 @@
 | 3 Neural graph | Tested | Lint, types, build, Vitest and Chromium keyboard, touch, drag, rapid clicks, focus and theme checks passed. See evidence/midpoint.png, neural.png and morph.webm. Context recovery test in Phase 8. |
 | 4 Gallery | Tested | Build, types, lint, 8 unit tests and Chromium wheel, Index, keyboard, mobile and reduced paths passed. Compared evidence/gallery-chromium.png and index.png. Three illustrated covers. |
 | 5 Case studies | Tested | Lint, types, 9 units, build and 4 Chromium flows passed including history, direct return, clipboard and true 404s. Demo titles HTTP 200. Captured live mug editor. See evidence/{vend3d,floodguard,smartaid}.png. |
-| 6 Playground | Planned | |
+| 6 Playground | Tested | Build, lint, types and nine units passed. Chromium compared paused frames before and after pointer and keyboard input and tested reset, exit and resume. Inspected evidence/playground.png and three study slug captures. |
 | 7 About | Planned | |
 | 8 Performance | Planned | |
 | 9 Release candidate | Planned | |

@@ -1,14 +1,13 @@
-import Link from "next/link"
 import { Footer } from "@/components/Footer"
-import { studies } from "@/content"
+import { Exhibition } from "@/components/Studies"
 
 export const metadata = { title: "Playground" }
 export default function Playground() {
   return <div className="screen">
-    <section className="reading">
+    <section className="exhibition">
       <h1>Playground</h1>
       <p>Small experiments in motion and interaction.</p>
-      {studies.map(s => <Link className="row" key={s.slug} href={"/playground/"+s.slug}>{s.title}</Link>)}
+      <Exhibition/>
     </section>
     <Footer/>
   </div>
