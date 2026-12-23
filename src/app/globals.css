@@ -173,3 +173,28 @@ footer a:is(:hover,:focus-visible) svg {transform:translateY(3px)}
   .tools>* {gap:4px;padding:0 3px}
   .experiment canvas {height:min(53svh,115vw)}
 }
+.about {display:grid;grid-template-columns:50% 41%;gap:6%;width:89%;margin:auto;align-items:center;padding:11svh 0 5svh}
+.portrait {position:relative}
+.portrait canvas {width:100%;aspect-ratio:1.07;height:auto}
+.portrait .pause {right:0;bottom:0}
+.about article>span {font-size:17px;color:var(--muted)}
+.about h1 {font-size:clamp(40px,3.65vw,68px);font-weight:245;line-height:1.1;margin:10px 0 .42em}
+.about p {font-size:clamp(18px,1.48vw,27px);line-height:1.42;color:color-mix(in srgb,var(--ink) 86%,var(--paper));text-wrap:pretty}
+.contact,.contact>div,.contact a,.contact button {display:flex;align-items:center}
+.contact {gap:6px clamp(16px,2.5vw,56px);flex-wrap:wrap;margin-top:5svh;font-size:clamp(16px,1.15vw,21px)}
+.contact :is(a,button) {min-height:44px;gap:6px}
+.contact button {width:38px;justify-content:center;color:var(--muted)}
+.contact .copy input {left:-64px;right:auto}
+.contact a:hover {text-decoration:underline}
+.contact button:hover {color:var(--ink)}
+@media(max-width:900px){
+  .about {display:flex;flex-direction:column;padding-top:max(124px,13svh);gap:2svh;max-width:600px}
+  .portrait {width:min(78vw,35svh)}
+  .about h1 {margin:5px 0 14px}
+  .about p {font-size:clamp(17px,3vw,21px)}
+  .contact {margin-top:20px;gap:2px 16px}
+}
+@media(max-width:460px){
+  .contact {display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
+  .about {padding-bottom:18px}
+}

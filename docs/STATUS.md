@@ -9,7 +9,7 @@
 | 4 Gallery | Tested | Build, types, lint, 8 unit tests and Chromium wheel, Index, keyboard, mobile and reduced paths passed. Compared evidence/gallery-chromium.png and index.png. Three illustrated covers. |
 | 5 Case studies | Tested | Lint, types, 9 units, build and 4 Chromium flows passed including history, direct return, clipboard and true 404s. Demo titles HTTP 200. Captured live mug editor. See evidence/{vend3d,floodguard,smartaid}.png. |
 | 6 Playground | Tested | Build, lint, types and nine units passed. Chromium compared paused frames before and after pointer and keyboard input and tested reset, exit and resume. Inspected evidence/playground.png and three study slug captures. |
-| 7 About | Planned | |
+| 7 About | Tested | Contact and manual fallback tests passed with exact PDF bytes, lint, types, build and units. Compared evidence/about.png and about-phone.png. GitHub HTTP 200. LinkedIn blocked automated access with 999. |
 | 8 Performance | Planned | |
 | 9 Release candidate | Planned | |
 
