@@ -9,9 +9,11 @@ test("project previews, notes, connectors and category filters", async ({ page }
   await expect(page.locator(".hero footer")).toContainText(/© \d{4} Saad Ali/)
   await expect(names).toHaveCount(projects.length)
   await expect(card).toHaveCount(0)
+  const widths = new Set<number>()
   for (const [i, project] of projects.entries()) {
     await names.nth(i).hover()
     await expect(card).toHaveAttribute("href", "/projects/" + project.slug)
+    widths.add(await card.evaluate((el: HTMLElement) => el.offsetWidth))
     await expect(page.locator(".project-line circle")).toHaveCount(2)
     await expect(page.locator(".project-note:visible")).toHaveText(project.note)
     await card.locator("img").evaluate((img: HTMLImageElement) => img.decode())
@@ -22,6 +24,7 @@ test("project previews, notes, connectors and category filters", async ({ page }
       return Math.abs(line.top + Number(dot.getAttribute("cy")) - card.top - card.height / 2)
     })).toBeLessThan(2)
   }
+  expect([...widths]).toEqual([600])
   const filter = (name: string) => page.getByRole("button", { name, exact: true })
   await filter("End-to-end").click()
   await expect(names).toHaveCount(2)

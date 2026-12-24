@@ -31,7 +31,12 @@ test("case studies, share, reload, direct return and 404", async ({ page }) => {
     await expect(page.locator("h1")).toHaveText(project.title)
     await page.getByRole("button", { name: "Copy link" }).click()
     await expect.poll(() => page.evaluate(() => Reflect.get(window, "share"))).toBe(page.url())
-    await expect(page.locator(".cover")).toBeVisible()
+    await expect(page.locator(".case img")).toHaveCount(0)
+    await expect(page.locator(".lede")).toHaveText(project.summary)
+    await expect(page.getByRole("link", { name: "Source on GitHub" })).toHaveAttribute("href", project.repo)
+    const live = page.getByRole("link", { name: "Visit live site" })
+    if (project.demo) await expect(live).toHaveAttribute("href", project.demo)
+    else await expect(live).toHaveCount(0)
     await page.screenshot({
       path: "evidence/" + project.slug + "-" + test.info().project.name + ".png",
     })

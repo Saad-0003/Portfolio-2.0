@@ -118,6 +118,12 @@ The filterable project list opens floating previews with a curved line. Click a 
 
 Local checks passed for lint, strict types, 14 unit tests and the production build. The focused Playwright run passed 35 checks across Chromium, Firefox and WebKit with four Chromium-only checks skipped on the other engines. Tested with browser emulation, including touch and both themes. No physical devices or deployment. Local evidence is in evidence/experiment-final.log, evidence/experiment-1440-0.png, evidence/experiment-768-1.png and evidence/experiment-430-2.png.
 
+### Equal previews and project colors
+
+All desktop cards share the wide layout. The detail pages use the project palettes and place direct links below the summary. Screenshots and concept covers stay out of the reading pages. SmartAid links to its repository because no hosted app was confirmed.
+
+Lint, typecheck, build and 14 unit tests passed. The focused browser suite passed 16 tests with two skips for the Chromium-only accessibility scan. Local responsive checks covered all three projects at nine widths from 320px through 1920px using browser emulation. See evidence/color-qa.log, evidence/equal-1440-1.png, evidence/tone-vend3d375.png, evidence/description-floodguard768.png and evidence/description-smartaid390.png.
+
 ## Open questions and owner replies
 
 24 Dec 2026 · Three projects confirmed. Smart-Aid README confirms team roles. Origin pending.

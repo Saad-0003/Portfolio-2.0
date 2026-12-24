@@ -31,7 +31,7 @@ export function ProjectLine({ slug }: { slug: string }) {
       })
       const [x, y, right, targetY] = point
       const span = right - x
-      const tension = Math.min(50, span * .1) + pull
+      const tension = Math.min(50, span * .1) + pull * Math.min(1, span / 270)
       sag += (tension - sag) * (reduced.matches ? 1 : 1 - Math.exp(-dt / 112))
       const bend = Math.min(Math.abs(y - targetY) * .6, span * .24)
       curve.setAttribute("d", `M${x} ${y} C${x + span * .35} ${y + sag - bend}
@@ -52,7 +52,7 @@ export function ProjectLine({ slug }: { slug: string }) {
       const a = name.getBoundingClientRect()
       // Ignore the temporary entrance transform when anchoring the endpoint.
       const cardLeft = card.offsetLeft
-      const margin = Math.min(24, (cardLeft + origin.left - a.right) / 5)
+      const margin = Math.min(24, (cardLeft + origin.left - a.right) / 9)
       goal = [a.right + margin - origin.left, a.top + a.height / 2 - origin.top,
         cardLeft - margin, card.offsetTop]
       mid = (a.top + a.bottom) / 2

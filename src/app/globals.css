@@ -512,14 +512,44 @@ footer a:is(:hover, :focus-visible) svg {
 @view-transition {
   navigation: auto;
 }
+.case-page[data-project="vend3d"] {
+  --accent: #dbff56;
+  --bloom: #b8dc32;
+  --haze: #e9ff9c;
+}
+.case-page[data-project="floodguard"] {
+  --accent: #8fdfff;
+  --bloom: #51bfff;
+  --haze: #e4f7ff;
+}
+.case-page[data-project="smartaid"] {
+  --accent: #e6c2ff;
+  --bloom: #8784ff;
+  --haze: #ffabd9;
+}
+.case-page {
+  --wash: 32%;
+  --mist: 16%;
+  --highlight: var(--accent);
+  background:
+    radial-gradient(ellipse 63% 100% at 90% 4%, color-mix(in srgb, var(--bloom) var(--wash), transparent), transparent 92%) top / 100% clamp(540px, 85svh, 890px) no-repeat,
+    radial-gradient(ellipse 62% 78% at 47% 0%, color-mix(in srgb, var(--haze) var(--mist), transparent), transparent) top / 100% 740px no-repeat,
+    color-mix(in srgb, var(--paper) 97%, var(--bloom));
+}
+.light .case-page {
+  --wash: 47%;
+  --mist: 55%;
+  --highlight: color-mix(in srgb, var(--bloom) 36%, var(--ink));
+}
 .case {
   width: min(88%, 1140px);
   margin: 0 auto;
-  padding-block: var(--content-top, max(140px, 15svh)) 10svh;
+  padding-block: var(--content-top, max(108px, 12svh)) 10svh;
 }
 .case-bar,
 .case-bar button,
-.case aside a,
+.case-bar a,
+.case-links a,
 .back {
   display: flex;
   align-items: center;
@@ -528,7 +558,7 @@ footer a:is(:hover, :focus-visible) svg {
 }
 .case-bar {
   justify-content: space-between;
-  color: var(--muted);
+  color: var(--ink);
 }
 .case h1 {
   font-size: clamp(42px, 5vw, 76px);
@@ -541,22 +571,29 @@ footer a:is(:hover, :focus-visible) svg {
   font-size: clamp(20px, 2vw, 29px);
   line-height: 1.35;
   max-width: 42ch;
-  color: var(--muted);
+  color: var(--ink);
 }
-.case figure {
-  margin-top: 36px;
+.case-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px clamp(16px, 2vw, 28px);
+  margin-block: 28px clamp(44px, 7svh, 80px);
+  font-weight: 420;
 }
-.case img {
-  width: 100%;
-  border-radius: 10px;
+.case-links a:first-child {
+  background: var(--accent);
+  color: #15151b;
+  border-radius: 100px;
+  padding-inline: 20px;
 }
-.case figcaption {
-  margin-top: 12px;
-  color: var(--muted);
-  font-size: 15px;
+.light .case-links a:first-child {
+  background: var(--highlight);
+  color: white;
 }
 .case-body {
-  margin-top: 8svh;
+  border-top: 1px solid var(--edge);
+  padding-top: clamp(32px, 6svh, 64px);
   display: grid;
   grid-template-columns: 1fr 2.5fr;
   gap: 9vw;
@@ -565,6 +602,10 @@ footer a:is(:hover, :focus-visible) svg {
 .case-body aside {
   font-size: 17px;
 }
+.case-body aside h2,
+.case-body .back {
+  color: var(--highlight);
+}
 .case-body h2 {
   font-size: 1.32em;
   font-weight: 400;
@@ -572,7 +613,7 @@ footer a:is(:hover, :focus-visible) svg {
 }
 .case-body p {
   line-height: 1.58;
-  color: var(--muted);
+  color: color-mix(in srgb, var(--ink) 83%, var(--paper));
   margin-bottom: 1em;
 }
 .case-body section,
@@ -580,8 +621,8 @@ footer a:is(:hover, :focus-visible) svg {
 .back {
   margin-top: 2.6em;
 }
-.case-body a svg {
-  width: 18px;
+.case-body .back {
+  width: fit-content;
 }
 .case a:hover,
 .case button:hover {
@@ -601,6 +642,19 @@ footer a:is(:hover, :focus-visible) svg {
   z-index: 5;
 }
 @media (max-width: 800px) {
+  .case-page::before {
+    content: "";
+    position: fixed;
+    z-index: 2;
+    inset: 0 0 auto;
+    height: calc(var(--cap) + 60px);
+    backdrop-filter: blur(12px);
+    mask-image: linear-gradient(black 72%, transparent);
+    pointer-events: none;
+  }
+  .case {
+    width: calc(100% - 2 * var(--gutter));
+  }
   .case-body {
     display: flex;
     flex-direction: column;
@@ -609,12 +663,16 @@ footer a:is(:hover, :focus-visible) svg {
     order: 1;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .cover {
-    view-transition-name: project;
+@media (max-width: 540px) {
+  .case-links {
+    font-size: 15px;
+    gap: 6px 16px;
   }
-  ::view-transition-group(project) {
-    animation-duration: 0.34s;
+  .case-links a {
+    gap: 6px;
+  }
+  .case-links a:first-child {
+    padding-inline: 14px;
   }
 }
 .exhibition {
@@ -957,7 +1015,7 @@ main :is(a, button, canvas) {
   }
 }
 @media (max-width: 900px) {
-  body:has(.reading, .case) .frame {
+  body:has(.reading) .frame {
     background: linear-gradient(var(--paper) 70%, transparent);
     padding-bottom: 14px;
   }

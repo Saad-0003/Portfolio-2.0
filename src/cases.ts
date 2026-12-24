@@ -1,28 +1,9 @@
-type Evidence = {
-  file: string
-  width: number
-  height: number
-  caption: string
-}
 export type Case = {
   goal: string
   process: [string, string][]
   outcome: string
   limit: string
-  screens: Evidence[]
 }
-const vend = (file: string, caption: string, height = 900) => ({
-  file: "/work/vend3d/" + file + ".png",
-  caption,
-  width: 1440,
-  height,
-})
-const flood = (file: string, caption: string) => ({
-  file: "/work/floodguard/" + file + ".png",
-  caption,
-  width: 1362,
-  height: 766,
-})
 export const cases: Record<string, Case> = {
   vend3d: {
     goal: "A shopper can spend time getting a design just right. How do you carry those choices from a rotating preview into the cart and back again?",
@@ -42,14 +23,6 @@ export const cases: Record<string, Case> = {
     ],
     outcome: "The demo takes a configured product through checkout to a printable receipt.",
     limit: "Checkout is simulated. The demo does not take payment or fulfill orders.",
-    screens: [
-      vend("mug", "The live mug editor with the color and material controls open.", 1000),
-      vend(
-        "custom-1440",
-        "Decal upload, product options and the controls for saving or adding to the cart.",
-      ),
-      vend("final-1440", "The shop catalog with a T-shirt, mug and insulated bottle."),
-    ],
   },
   floodguard: {
     goal: "A point on a map looks precise. The historical data describes a whole tehsil, an administrative area in Pakistan. The interface needs to make that difference clear.",
@@ -71,17 +44,6 @@ export const cases: Record<string, Case> = {
       "The project report records 84.62% accuracy and 87.75% F1 on 78 held-out tehsils. The team split 520 labeled tehsils into 364 for training, 78 for validation and 78 for testing. The final refit used 442. These are reported evaluation results.",
     limit:
       "The classification describes 2022–2025 history at tehsil scale. It cannot tell you the risk to a particular property, issue live warnings or forecast a flood. The score is uncalibrated. Some maps are illustrative.",
-    screens: [
-      flood("02-ai-prediction-input", "Coordinates are the only required input."),
-      flood(
-        "03-ai-prediction-result-sukkur",
-        "The Sukkur result highlights a simplified boundary around the entire tehsil.",
-      ),
-      flood(
-        "04-result-features-and-importance",
-        "Stored features and global feature importance for the decision tree.",
-      ),
-    ],
   },
   smartaid: {
     goal: "A roadside problem can happen far from a reliable connection. SmartAid brings text and image processing onto an Android phone so people can ask for information after setup.",
@@ -103,6 +65,5 @@ export const cases: Record<string, Case> = {
       "The team’s offline tests recorded approximately 13–36 seconds per response. Timing depends on the device and input.",
     limit:
       "Setup needs connectivity. SmartAid provides general information only. It cannot dispatch help or replace professional medical advice or emergency services.",
-    screens: [],
   },
 }
