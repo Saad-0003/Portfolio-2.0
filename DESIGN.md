@@ -118,7 +118,8 @@ Use a 1px outline around the navigation capsule and study previews. Round static
 - **Playground** previews respond to hover and focus on desktop. On phones and tablets, use the Projects swipe controls and animate only the centered, visible preview. With reduced motion, keep previews still and navigation instant. Each study pairs pointer interaction with arrow keys and Space, visible instructions, pause and reset. Omit the footer on the Playground and its studies. Living Fabric uses matte white woven cloth.
 - **About** shows the opening sentence of the biography through 560px and gives the particle portrait more room. Keep the full biography on larger screens. Show the location and copyright only above 1024px.
 - **About links** use a compact rounded Links button on phones and tablets. Extend its outline horizontally to reveal Email, GitHub and Résumé in one row. Above 560px, include LinkedIn before Résumé and show the outbound arrows. Tap again or press Escape to close.
-- **Home footers** show the location and copyright on the hero. Center the Index or Gallery action by itself in Projects.
+- **Compact navigation** keeps the full name above the pill at the top of Home through 540px. After scrolling 24px and on other pages, use an accessible Home icon beside the raised pill. Tablets keep the name and pill side by side. Allow for the browser controls and safe area.
+- **Home footers** show the location and copyright on the hero. On phones and tablets, fade the labels before they reach the navigation. Hide them immediately at the clearance threshold with reduced motion. Center the Index or Gallery action by itself in Projects.
 - **Copy link** on case studies confirms success with a toast. On failure, focus and select the value in a read-only field.
 
 ## Do's and Don'ts

@@ -85,6 +85,11 @@ The navigation and contact changes were committed locally as `5660e96`. The Abou
 - Centered the slide numbers and progress line in both responsive galleries. Swipe, keyboard commands and taps on the line select slides. Removed the Playground footer across all sizes and individual studies. Living Fabric now uses diffuse shading, woven texture and a stitched edge.
 - Production build, lint, typecheck and 17 unit tests passed. The final targeted Playwright run passed 47 checks across Chromium, Firefox and WebKit. Ten Chromium-only checks were skipped on the other two engines. Mobile axe checks passed in both themes. Reviewed the 3× phone captures under `evidence/phone-*.png` as well as desktop and landscape views. Mobile results are emulated. No physical device measurements.
 
+## Compact header and hero footer · Improvements
+
+- Preserved vertical scrolling and the Projects link. At widths through 1024px the hero labels fade over 72px of travel, finishing 16px before the compact header. Reduced motion uses an immediate visibility change. The phone header retains the name at the top of Home and uses a Home icon beside the pill elsewhere. Tablet layouts keep the full name. Desktop behavior is unchanged.
+- Build, lint, typecheck and 17 unit tests passed. Chromium, Firefox and WebKit passed 43 targeted browser checks, with eight engine-specific skips. Covered shortened viewports, rotation, direct links, keyboard and touch navigation, mobile accessibility in both themes and restoring desktop width. Screenshots include `evidence/overlap-430.png` and `evidence/compact-Projects.png`. Viewports were emulated. Physical browser toolbar transitions were not tested.
+
 ## Decisions to retain
 
 - Name alone at upper left. Fresh visits start in dark mode unless a theme was saved. Each activation turns the grains clockwise, alternating between the wave and one silver gravity well.

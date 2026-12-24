@@ -4,7 +4,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useTheme } from "next-themes"
 import { motion, MotionConfig } from "motion/react"
-import { Moon, Sun } from "lucide-react"
+import { House, Moon, Sun } from "lucide-react"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { Toaster } from "sonner"
 
@@ -19,6 +19,57 @@ export function Navigation() {
   const [inWork, setWork] = useState(false)
   const nav = useRef<HTMLElement>(null)
   const pill = useRef<HTMLSpanElement>(null)
+  const header = useRef<HTMLElement>(null)
+
+  useLayoutEffect(() => {
+    const frame = header.current!
+    const footer = document.querySelector<HTMLElement>(".hero footer")
+    if (!footer) return
+
+    const compact = matchMedia("(max-width: 1024px)")
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)")
+    let fadeEnd = 0
+    const scroll = () => {
+      const y = window.scrollY
+      frame.toggleAttribute("data-scrolled", y > 24)
+      // Preserve a clear gap between the labels and the fixed navigation.
+      const remaining = fadeEnd - y
+      const opacity = reduced.matches ? Number(remaining > 0) : Math.min(1, Math.max(0, remaining / 72))
+      if (footer.style.opacity !== String(opacity)) footer.style.opacity = String(opacity)
+    }
+    const measure = () => {
+      // Read layout only on resize. The compact header is one row tall.
+      const top = footer.getBoundingClientRect().top + window.scrollY
+      fadeEnd = top - frame.getBoundingClientRect().bottom - 16
+      scroll()
+    }
+    const resize = new ResizeObserver(measure)
+    const disconnect = () => {
+      resize.disconnect()
+      window.removeEventListener("scroll", scroll)
+      window.removeEventListener("resize", measure)
+      reduced.removeEventListener("change", scroll)
+      frame.removeAttribute("data-scrolled")
+      footer.style.removeProperty("opacity")
+    }
+    const update = () => {
+      disconnect()
+      if (!compact.matches) return
+      measure()
+      resize.observe(footer.parentElement!)
+      resize.observe(footer)
+      resize.observe(frame)
+      window.addEventListener("scroll", scroll, { passive: true })
+      window.addEventListener("resize", measure)
+      reduced.addEventListener("change", scroll)
+    }
+    update()
+    compact.addEventListener("change", update)
+    return () => {
+      compact.removeEventListener("change", update)
+      disconnect()
+    }
+  }, [path])
 
   // Measure in the fixed nav's local coordinates. A hash jump or a route
   // change can move the page by several screens without moving this track.
@@ -61,10 +112,11 @@ export function Navigation() {
   }, [path])
   return (
     <MotionConfig reducedMotion="user">
-      <header className="frame">
+      <header className="frame" ref={header} data-home={path === "/" || undefined}>
         <Link
           className="brand"
           href="/"
+          aria-label="Saad Ali — Home"
           onClick={() => {
             if (path === "/") {
               window.scrollTo(0, 0)
@@ -72,7 +124,8 @@ export function Navigation() {
             }
           }}
         >
-          Saad Ali
+          <span>Saad Ali</span>
+          <House size={20} aria-hidden="true" />
         </Link>
         <nav aria-label="Main" ref={nav}>
           <span className="nav-pill" ref={pill} aria-hidden="true" />
