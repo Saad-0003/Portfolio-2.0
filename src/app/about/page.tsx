@@ -26,9 +26,11 @@ export default function About() {
           <span>About</span>
           <h1>I’m Saad Ali.</h1>
           <p>
-            I’m a computer science student in Pakistan working on software and AI. I like building
-            interfaces that let people explore things for themselves, from a product they can
-            customize in 3D to a map of historical flooding.
+            I’m a computer science student in Pakistan working on software and AI.
+            <span className="bio-detail">
+              {" "}I like building interfaces that let people explore things for themselves, from a
+              product they can customize in 3D to a map of historical flooding.
+            </span>
           </p>
           <ContactDrawer>
             {links.map(([text, url]) => (

@@ -30,6 +30,31 @@ test("contact links, simple email action and exact PDF", async ({ page, request 
   await expect(page.locator(".contact a").first()).toHaveAttribute("href", urls[0])
 })
 
+test("About shortens the phone bio and keeps the footer on desktop only", async ({ page, browserName }) => {
+  await page.goto("/about")
+  const bio = page.locator(".about p")
+  const footer = page.locator("footer")
+  const full = await bio.innerText()
+  const intro = "I’m a computer science student in Pakistan working on software and AI."
+  expect(full).toContain("I like building interfaces")
+  for (const [width, height] of [
+    [320, 568], [375, 812], [425, 900], [560, 844], [561, 844],
+    [768, 1024], [1024, 768], [1025, 768], [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await expect(bio).toHaveText(width <= 560 ? intro : full, { useInnerText: true })
+    await expect(footer).toBeVisible({ visible: width > 1024 })
+    if (width <= 560) {
+      await expect(page.getByRole("button", { name: "Links", exact: true })).toBeInViewport({ ratio: 1 })
+    }
+    if (browserName === "chromium" && [320, 375, 425, 768, 1440].includes(width)) {
+      if (width === 425) await page.getByLabel(/theme/).click()
+      await page.waitForTimeout(400)
+      await page.screenshot({ path: `evidence/about-layout-${width}.png` })
+    }
+  }
+})
+
 test("project URL remains selectable when clipboard access is unavailable", async ({ page }) => {
   await page.addInitScript(() =>
     Object.defineProperty(navigator, "clipboard", { value: undefined }),

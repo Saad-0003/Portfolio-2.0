@@ -999,6 +999,9 @@ footer a:is(:hover, :focus-visible) svg {
   display: none;
 }
 @media (max-width: 1024px) {
+  .about + footer {
+    display: none;
+  }
   .about {
     display: flex;
     flex-direction: column;
@@ -1089,14 +1092,17 @@ footer a:is(:hover, :focus-visible) svg {
   }
 }
 @media (max-width: 560px) {
+  .about {
+    margin-block: auto;
+    padding-bottom: max(5svh, env(safe-area-inset-bottom));
+  }
+  .portrait {
+    width: min(100%, clamp(35svh, 100svh - 375px, 42svh));
+  }
+  .bio-detail,
   .contact a[href^="https://www.linkedin.com/"],
   .contact a svg {
     display: none;
-  }
-}
-@media (max-width: 460px) {
-  .about {
-    padding-bottom: 18px;
   }
 }
 h1,

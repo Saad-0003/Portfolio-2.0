@@ -61,6 +61,13 @@ The previous footer, tray and grain changes were committed locally as `381e8b4`.
 - Lint, TypeScript, 16 unit tests and the production build passed. Chromium, Firefox and WebKit passed 20 targeted browser checks, with four Chromium-only cases skipped in the other engines. Chromium axe reported no violations on the tested mobile views in either theme.
 - Chromium touch emulation at 3× device scale verified the contact lists at 320, 375, 425 and 768px and alignment across all three navigation links. See `evidence/about-phone-tray.png` and `evidence/about-pill-3x.png`. Physical devices were not tested.
 
+## Responsive About layout review
+
+The navigation and contact changes were committed locally as `5660e96`. The About page now keeps just the introductory sentence through 560px and gives the portrait more room on taller phones. The full biography remains on tablets and desktops. Both footer labels are hidden through 1024px on About only.
+
+- Lint, strict TypeScript, the production build and 16 unit tests passed. Chromium, Firefox and WebKit passed 11 targeted checks, with four Chromium-only cases skipped on other engines. The phone axe checks passed in both themes.
+- Captures include `evidence/about-layout-320.png`, `evidence/about-layout-375.png`, `evidence/about-layout-425.png` and `evidence/about-layout-768.png`. Phone and tablet widths were emulated.
+
 ## Decisions to retain
 
 - Name alone at upper left. Fresh visits start in dark mode unless a theme was saved. Each activation turns the grains clockwise, alternating between the wave and one silver gravity well.
