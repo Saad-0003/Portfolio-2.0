@@ -1,6 +1,9 @@
 import { Footer } from "@/components/Footer"
 import { Hero } from "@/components/Hero"
 import { Gallery } from "@/components/Gallery"
+import { canonical } from "@/origin"
+
+export const metadata = { alternates: canonical("/") }
 
 export default function Home() {
   return (

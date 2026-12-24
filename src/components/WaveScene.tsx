@@ -7,10 +7,11 @@ import { grainCount } from "@/graphics/grainCount"
 import { Collapse, gravityScale } from "@/graphics/gravity"
 import { Wake } from "@/graphics/wake"
 import { fragment, vertex } from "@/graphics/shaders"
-import { mobileScale, wave } from "@/graphics/wave"
+import { mobileScale } from "@/graphics/wave"
+import type { Field } from "@/graphics/field"
 
 export type SceneProps = {
-  field: ReturnType<typeof wave> & { target: Float32Array }
+  field: Field
   active: boolean
   tap: React.RefObject<{ x: number; y: number }>
   reduced: boolean

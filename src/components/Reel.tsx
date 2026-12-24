@@ -40,7 +40,47 @@ export function Reel({
     measure()
     const resize = new ResizeObserver(measure)
     resize.observe(el)
-    return () => resize.disconnect()
+
+    // A touch release can occasionally leave the browser between snap points
+    // without a scrollend event. Let native momentum finish before correcting.
+    let timer: number | undefined
+    function cancel() {
+      clearTimeout(timer)
+      timer = undefined
+    }
+    function settle() {
+      timer = undefined
+      const distance = step.current
+      if (!distance || el.clientWidth !== measuredWidth.current) return
+      const left = Math.max(0, Math.min(last, Math.round(el.scrollLeft / distance))) * distance
+      if (Math.abs(left - el.scrollLeft) < 2) return
+      el.scrollTo({
+        left,
+        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      })
+    }
+    function schedule() {
+      clearTimeout(timer)
+      timer = window.setTimeout(settle, 180)
+    }
+    function release(event: TouchEvent) {
+      if (!event.touches.length) schedule()
+    }
+    function scrolling() {
+      if (timer !== undefined) schedule()
+    }
+    el.addEventListener("touchstart", cancel, { passive: true })
+    el.addEventListener("touchend", release, { passive: true })
+    el.addEventListener("touchcancel", release, { passive: true })
+    el.addEventListener("scroll", scrolling, { passive: true })
+    return () => {
+      resize.disconnect()
+      cancel()
+      el.removeEventListener("touchstart", cancel)
+      el.removeEventListener("touchend", release)
+      el.removeEventListener("touchcancel", release)
+      el.removeEventListener("scroll", scrolling)
+    }
   }, [enabled, last])
 
   function move(i: number) {

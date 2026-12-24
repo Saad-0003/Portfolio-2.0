@@ -1,11 +1,13 @@
 "use client"
 import dynamic from "next/dynamic"
 import { Component, useCallback, useEffect, useRef, useState } from "react"
-import { gravity, gravityScale } from "@/graphics/gravity"
+import { createField, type Field } from "@/graphics/field"
+import { gravityScale } from "@/graphics/gravity"
 import { grainCount } from "@/graphics/grainCount"
-import { mobileScale, wave } from "@/graphics/wave"
+import { mobileScale } from "@/graphics/wave"
 
-const Scene = dynamic(() => import("./WaveScene"), { ssr: false })
+const loadScene = () => import("./WaveScene")
+const Scene = dynamic(loadScene, { ssr: false })
 class RenderBoundary extends Component<{ children: React.ReactNode }> {
   state = { failed: false }
   static getDerivedStateFromError() {
@@ -19,13 +21,13 @@ class RenderBoundary extends Component<{ children: React.ReactNode }> {
 export function Hero() {
   const poster = useRef<HTMLCanvasElement>(null)
   const surface = useRef<HTMLDivElement>(null)
-  const [field, setField] = useState<ReturnType<typeof wave> & { target: Float32Array }>()
+  const [field, setField] = useState<Field>()
   const [active, setActive] = useState(false)
   const gesture = useRef({ down: false, x: 0, y: 0, cancel: false })
   const redraw = useRef<(value?: boolean) => void>(() => {})
   useEffect(() => redraw.current(active), [active])
   const pointer = useRef({ x: 0, y: 0, active: false })
-  const [visible, setVisible] = useState(true)
+  const [visible, setVisible] = useState(false)
   const tap = useRef({ x: 0.5, y: 0.5 })
   const [reduced, setReduced] = useState(false)
   const [capable, setCapable] = useState(false)
@@ -38,16 +40,19 @@ export function Hero() {
     const target = surface.current!
     const canvas = poster.current!
     const motion = matchMedia("(prefers-reduced-motion: reduce)")
-    // Reserve enough samples to rotate a phone without rebuilding the field.
-    const capacity = innerWidth < 700 ? Math.max(27000, grainCount(innerHeight, innerWidth)) : 95000
-    const data = wave(capacity)
-    const targetPositions = gravity(data.position)
+    let data: Field | undefined
+    let worker: Worker | undefined
+    let timeout: number | undefined
+    let started = false
+    let disposed = false
     let collapsed = false
     const draw = (value = collapsed) => {
       collapsed = value
-      if (target.classList.contains("live")) return
-      const w = (canvas.width = target.clientWidth),
-        h = (canvas.height = target.clientHeight)
+      if (!data || target.classList.contains("live")) return
+      const targetPositions = data.target
+      const w = target.clientWidth, h = target.clientHeight
+      canvas.width = w
+      canvas.height = h
       const ctx = canvas.getContext("2d")!
       ctx.fillStyle = "white"
       const scale = collapsed ? gravityScale(w, h) : mobileScale(w, h)
@@ -75,26 +80,67 @@ export function Hero() {
     redraw.current = draw
     const resize = new ResizeObserver(() => draw())
     resize.observe(target)
-    const update = () => setVisible(!document.hidden && target.getBoundingClientRect().bottom > 0)
-    const observe = new IntersectionObserver(update)
+    const finish = (field: Field) => {
+      clearTimeout(timeout)
+      worker?.terminate()
+      worker = undefined
+      if (disposed || data) return
+      data = field
+      draw()
+      setField(field)
+    }
+    const start = () => {
+      // Reserve enough samples to rotate a phone without rebuilding the field.
+      const count = innerWidth < 700 ? Math.max(27000, grainCount(innerHeight, innerWidth)) : 95000
+      const fallback = () => {
+        if (!disposed && !data) finish(createField(count))
+      }
+      try {
+        worker = new Worker(new URL("../graphics/field.worker.ts", import.meta.url))
+        worker.onmessage = (event: MessageEvent<Field>) => finish(event.data)
+        worker.onerror = (event) => {
+          event.preventDefault()
+          fallback()
+        }
+        worker.onmessageerror = fallback
+        worker.postMessage(count)
+        timeout = window.setTimeout(fallback, 3000)
+      } catch {
+        // Restrictive browser policies can disable workers.
+        fallback()
+      }
+      if (typeof WebGL2RenderingContext !== "undefined") {
+        const probe = document.createElement("canvas").getContext("webgl2")
+        setCapable(!!probe)
+        // Start the graphics download while the worker generates the coordinates.
+        // The render boundary keeps the poster visible if the chunk fails.
+        if (probe) void loadScene().catch(() => {})
+        probe?.getExtension("WEBGL_lose_context")?.loseContext()
+      }
+    }
+    const update = () => {
+      if (disposed) return
+      const visible = !document.hidden && target.getBoundingClientRect().bottom > 0
+      setVisible(visible)
+      if (visible && !started) {
+        started = true
+        start()
+      }
+    }
+    // A direct Projects visit can skip both particle generation and the WebGL bundle.
+    const observe = new IntersectionObserver(update, { threshold: [0, 0.001] })
     observe.observe(target)
     const home = () => setActive(false)
     window.addEventListener("home-wave", home)
     const preference = () => setReduced(motion.matches)
     motion.addEventListener("change", preference)
     document.addEventListener("visibilitychange", update)
-    const frame = requestAnimationFrame(() => {
-      preference()
-      setField({ ...data, target: targetPositions })
-      if (typeof WebGL2RenderingContext !== "undefined") {
-        const probe = document.createElement("canvas").getContext("webgl2")
-        setCapable(!!probe)
-        probe?.getExtension("WEBGL_lose_context")?.loseContext()
-      }
-    })
+    preference()
     return () => {
+      disposed = true
+      clearTimeout(timeout)
+      worker?.terminate()
       window.removeEventListener("home-wave", home)
-      cancelAnimationFrame(frame)
       resize.disconnect()
       observe.disconnect()
       motion.removeEventListener("change", preference)

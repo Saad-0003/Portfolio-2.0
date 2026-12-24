@@ -68,6 +68,17 @@ The navigation and contact changes were committed locally as `5660e96`. The Abou
 - Lint, strict TypeScript, the production build and 16 unit tests passed. Chromium, Firefox and WebKit passed 11 targeted checks, with four Chromium-only cases skipped on other engines. The phone axe checks passed in both themes.
 - Captures include `evidence/about-layout-320.png`, `evidence/about-layout-375.png`, `evidence/about-layout-425.png` and `evidence/about-layout-768.png`. Phone and tablet widths were emulated.
 
+## Deployment readiness · 24 Dec 2026
+
+- Kept the existing design, particle counts, interaction controls and animation timing. The hero now waits for visibility, generates geometry in a worker and loads the WebGL scene concurrently. Worker failure falls back to the same seeded calculation. Project covers no longer trigger full scroll recalculations. Double Vortex reuses its strand geometry.
+- A Chromium touch release occasionally stopped 95px before the next project without firing `scrollend`. The reel now checks centering after touch release and 180ms without scrolling. Native motion continues uninterrupted. The regression case reproduces the release offset with native snap disabled.
+- Node 24.15.0, npm 11.12.1 on Windows. Lint, typecheck, 17 unit tests, production build and an offline Linux x64 lockfile dry run passed. Vitest and Playwright needed worker privileges outside the Windows sandbox. The dry run did not install packages or execute a Linux build.
+- Checked all nine canonical links against a local build with `SITE_URL=https://portfolio.example` and `INDEX_SITE=true`. Verified that the default build omits canonicals, emits noindex and blocks crawling. Verified the résumé response, content-type protection and referrer policy locally. No deployment or remote writes.
+- In two local Chromium samples per mode at 1586×992, the longest observed main-thread task was 113–116ms with the worker and 246–259ms with it blocked. The first WebGL frame was ready at about 1.1s in both modes. Results vary with machine load. The browser checks use emulated viewports and software WebGL. Physical phones and live hosting remain untested.
+
+- Browser results across the initial run and targeted reruns cover 37 passing Chromium checks and 48 passing Firefox/WebKit checks. The latter skipped 26 Chromium-specific checks. Both Chromium axe scans passed. The copy-link test now uses the button's accessible name. Chromium sometimes consumed a tap after an abrupt emulated fling without issuing a click. The native swipe test now decelerates before release. That test and the interrupted snap regression both passed four consecutive runs.
+- Two Chromium samples measured median frame intervals of 16.6–16.7ms at 390px and 35.1–40ms at 1586px. Both reported zero layout shift. These measurements do not guarantee 60fps on desktop. See `evidence/performance.json` for the latest sample.
+
 ## Decisions to retain
 
 - Name alone at upper left. Fresh visits start in dark mode unless a theme was saved. Each activation turns the grains clockwise, alternating between the wave and one silver gravity well.

@@ -163,10 +163,6 @@ export function Gallery() {
           scrollTrigger: { trigger: el, start: "top 97%", end: "top 15%", scrub: true },
         },
       )
-      const refresh = () => ScrollTrigger.refresh()
-      document.fonts.ready.then(() => {
-        if (el.isConnected) refresh()
-      })
       return () => {
         move.tween.kill()
         intro.kill()
@@ -243,9 +239,6 @@ export function Gallery() {
                       height={823}
                       alt={p.alt}
                       sizes="(min-width: 900px) 65vw, 90vw"
-                      onLoad={() => {
-                        if (show) ScrollTrigger.refresh()
-                      }}
                     />
                   )}
                   {!show && (

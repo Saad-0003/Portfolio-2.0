@@ -20,8 +20,11 @@ test("phone gallery uses native horizontal swipes and remembers the selected pro
     type: "touchStart", touchPoints: [{ x: 326, y }],
   })
   for (let i = 1; i <= 12; i++) {
+    // Slow down before lifting. A synthetic fling can consume the next tap
+    // to stop inertia even after the scroll offset has reached its target.
+    const progress = 1 - (1 - i / 12) ** 2
     await session.send("Input.dispatchTouchEvent", {
-      type: "touchMove", touchPoints: [{ x: 326 - 21 * i, y }],
+      type: "touchMove", touchPoints: [{ x: 326 - 252 * progress, y }],
     })
     await page.waitForTimeout(18)
   }
@@ -43,6 +46,24 @@ test("phone gallery uses native horizontal swipes and remembers the selected pro
   await expect(active).toBeInViewport()
   await expect(active).toHaveText("FloodGuard AI")
   await context.close()
+})
+
+test("a touch release between snap points recovers without scrollend", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium")
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto("/#projects")
+  const track = page.locator(".reel-track")
+  await expect(track).toBeInViewport()
+  // Simulate an interrupted native snap at the observed release offset.
+  await track.evaluate((el) => {
+    el.style.scrollSnapType = "none"
+    el.scrollLeft = 237
+    el.dispatchEvent(new TouchEvent("touchend", { bubbles: true }))
+  })
+  await expect.poll(() => track.evaluate((el) =>
+    Math.abs(el.scrollLeft - (el.scrollWidth - el.clientWidth) / 2),
+  )).toBeLessThan(2)
+  await expect(track.locator("[aria-current] h3")).toHaveText("FloodGuard AI")
 })
 
 test("project controls and keyboard work through tablet rotation", async ({ page }) => {

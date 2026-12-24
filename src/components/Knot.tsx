@@ -83,7 +83,9 @@ export function Knot() {
             sin(angle) * sin(t * 0.7 + axis) * 14) /
           (axis ? 660 : 700)
       }
-      field.set([sin((t * Math.PI) / 5) * 0.15 + sin(angle) * 0.13, random(), random()], i * 5 + 2)
+      field[i * 5 + 2] = sin((t * Math.PI) / 5) * 0.15 + sin(angle) * 0.13
+      field[i * 5 + 3] = random()
+      field[i * 5 + 4] = random()
     }
     let id = 0,
       last = 0
@@ -124,8 +126,9 @@ export function Knot() {
       cancelAnimationFrame(id)
       if (!visible || document.hidden) return
       const dpr = Math.min(1.4, devicePixelRatio)
-      canvas.width = canvas.clientWidth * dpr
-      canvas.height = canvas.clientHeight * dpr
+      const w = Math.floor(canvas.clientWidth * dpr), h = Math.floor(canvas.clientHeight * dpr)
+      if (canvas.width !== w) canvas.width = w
+      if (canvas.height !== h) canvas.height = h
       last = 0
       frame(performance.now())
     }

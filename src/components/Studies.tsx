@@ -24,8 +24,9 @@ function Artwork({
     live.current = engine
     const resize = new ResizeObserver(() => {
       const dpr = Math.min(devicePixelRatio, 1.5)
-      el.width = Math.round(el.clientWidth * dpr)
-      el.height = Math.round(el.clientHeight * dpr)
+      const w = Math.round(el.clientWidth * dpr), h = Math.round(el.clientHeight * dpr)
+      if (el.width !== w) el.width = w
+      if (el.height !== h) el.height = h
       engine.draw(0)
     })
     resize.observe(el)

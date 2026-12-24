@@ -24,7 +24,8 @@ export function createStudy(canvas: HTMLCanvasElement, slug: Study["slug"], prev
   ]
   const plumes = [{ x: 0.38, y: 0.83, time: -3.7 }]
   const count = vortex ? (preview ? 14000 : 25800) : 180
-  const stars = Float32Array.from({ length: count * 4 }, random)
+  const stars = new Float32Array(count * 4)
+  for (let i = 0; i < stars.length; i++) stars[i] = random()
   const cloth = fabric ? createCloth(preview) : null
 
   function inject(p: Point) {
@@ -72,7 +73,21 @@ export function createStudy(canvas: HTMLCanvasElement, slug: Study["slug"], prev
   // Bake the radius, phase, luminosity and diameter once. A coherent
   // spiral pattern carries a faster stream of particles through each arm.
   const bridge = Math.floor(count * 0.092)
+  const strands = 38, samples = 113
+  const paths = new Float64Array(vortex ? strands * samples * 2 : 0)
   if (vortex) {
+    // Both spirals share the same strand geometry. Only the angle evolves.
+    for (let strand = 0; strand < strands; strand++) {
+      const jitter = stars[4 * strand + 2]
+      const v = (strand % 2) * 0.5 + 0.5 * jitter
+      for (let j = 0; j < samples; j++) {
+        const k = (strand * samples + j) * 2
+        const r = 0.032 + (0.49 + jitter * 0.35) * j / (samples - 1)
+        paths[k] = r
+        paths[k + 1] = 3.85 * Math.log(r + 0.075) + PI * Math.floor(v * 2)
+          + 0.12 * Math.floor(v * 8) + 0.15 * sin(12 * r + 3 * v)
+      }
+    }
     for (let i = bridge; i < count; i++) {
       const k = i * 4
       const u = stars[k], seed = stars[k + 1], v = stars[k + 2], dust = stars[k + 3]
@@ -113,15 +128,13 @@ export function createStudy(canvas: HTMLCanvasElement, slug: Study["slug"], prev
       // even when the canvas is small or the device scale is low.
       ctx.strokeStyle = "#fff"
       ctx.lineWidth = Math.max(0.65, scale / 770)
-      for (let strand = 0; strand < 38; strand++) {
+      for (let strand = 0; strand < strands; strand++) {
         ctx.beginPath()
         const jitter = stars[4 * strand + 2]
         ctx.globalAlpha = 0.032 + 0.06 * jitter
-        for (let j = 0; j <= 112; j++) {
-          const r = 0.032 + (0.49 + jitter * 0.35) * j / 112
-          const v = (strand % 2) * 0.5 + 0.5 * jitter
-          const base = 3.85 * Math.log(r + 0.075) + PI * Math.floor(v * 2)
-            + 0.12 * Math.floor(v * 8) + 0.15 * sin(12 * r + 3 * v)
+        for (let j = 0; j < samples; j++) {
+          const k = (strand * samples + j) * 2
+          const r = paths[k], base = paths[k + 1]
           const a = dir * (base + t * 0.34 + 0.18 * sin(13 * r - t * 1.8 + base))
           ctx.lineTo(radius * r * cos(a), radius * r * sin(a))
         }

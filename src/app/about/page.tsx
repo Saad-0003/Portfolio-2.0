@@ -2,9 +2,11 @@ import { ArrowUpRight } from "lucide-react"
 import { ContactDrawer } from "@/components/ContactDrawer"
 import { Footer } from "@/components/Footer"
 import { Knot } from "@/components/Knot"
+import { canonical } from "@/origin"
 
 export const metadata = {
   title: "About",
+  alternates: canonical("/about"),
   description:
     "Saad Ali, Software Developer & AI Engineer and computer science student at Air University, Kamra Campus, Pakistan.",
 }

@@ -56,16 +56,38 @@ test("deep links and local responses", async ({ page }) => {
 })
 
 test("no WebGL and reduced motion", async ({ page }) => {
-  await page.addInitScript(() =>
-    Object.defineProperty(window, "WebGL2RenderingContext", { value: undefined }),
-  )
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "WebGL2RenderingContext", { value: undefined })
+    Object.defineProperty(window, "Worker", { value: undefined })
+  })
   await page.emulateMedia({ reducedMotion: "reduce" })
   await page.goto("/")
+  const poster = page.locator(".surface > canvas")
+  const pixels = () => poster.evaluate((el: HTMLCanvasElement) =>
+    el.getContext("2d")!.getImageData(0, 0, el.width, el.height).data.some(Boolean),
+  )
+  await expect.poll(pixels).toBe(true)
+  const wave = await poster.screenshot()
   await page.locator(".art-hit").click()
   await expect(page.locator(".art-hit")).toHaveAttribute("aria-pressed", "true")
   await expect(page.locator(".surface.live")).toHaveCount(0)
+  expect(wave.equals(await poster.screenshot())).toBe(false)
   await page.getByRole("link", { name: "Projects", exact: true }).click()
   await expect(page.locator(".cards")).toBeInViewport()
   await page.locator(".view-mode").click()
   await expect(page.locator(".compact")).toBeVisible()
+})
+
+test("direct Projects visits defer the wave until Home is visible", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium")
+  const workers: string[] = []
+  page.on("worker", (worker) => workers.push(worker.url()))
+  await page.goto("/#projects")
+  await expect(page.locator(".caption h3")).toBeInViewport()
+  await page.waitForLoadState("networkidle")
+  expect(workers).toHaveLength(0)
+  await expect(page.locator(".surface.live")).toHaveCount(0)
+  await page.locator(".brand").click()
+  await expect(page.locator(".surface.live")).toBeVisible()
+  expect(workers).toHaveLength(1)
 })

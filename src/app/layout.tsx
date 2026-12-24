@@ -6,21 +6,28 @@ import "./globals.css"
 
 const outfit = localFont({ src: "./outfit.woff2", weight: "100 900", display: "swap" })
 
-export const viewport={themeColor:"#0d0d0e",viewportFit:"cover"}
+export const viewport = { themeColor: "#0d0d0e", viewportFit: "cover" }
 export const metadata = {
   title: { default: "Saad Ali · Software Developer & AI Engineer", template: "%s · Saad Ali" },
-  description: "Explore Saad Ali’s software, AI projects and interactive graphics. Computer science student in Pakistan.",
+  description:
+    "Explore Saad Ali’s software, AI projects and interactive graphics. Computer science student in Pakistan.",
   robots: { index: !!origin, follow: !!origin },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="en" suppressHydrationWarning className={outfit.className}>
-    <body>
-      <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
-        <a href="#main" className="skip">Skip to content</a>
-        <Navigation />
-        <main id="main" tabIndex={-1}>{children}</main>
-      </ThemeProvider>
-    </body>
-  </html>
+  return (
+    <html lang="en" suppressHydrationWarning className={outfit.className}>
+      <body>
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+          <a href="#main" className="skip">
+            Skip to content
+          </a>
+          <Navigation />
+          <main id="main" tabIndex={-1}>
+            {children}
+          </main>
+        </ThemeProvider>
+      </body>
+    </html>
+  )
 }

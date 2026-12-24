@@ -47,7 +47,7 @@ Replace `public/resume/Saad-Ali-Resume.pdf` only with a reviewed public PDF. Che
 
 ## Rendering
 
-The hero uses one Fiber scene with an orthographic camera, a single points draw and a clockwise half-turn controller and a shader-controlled blend. Its Canvas fallback samples the same geometry. On phones and tablets, the grain count follows the projected wave area. Adjust the draw range in `src/graphics/grainCount.ts` and timing thresholds in `src/graphics/quality.ts`. After sustained slow frames the renderer trims the draw range, waits through a cooldown, then drops DPR to 1. Initial DPR caps are 1.5 on desktop and 1.25 on phones. The studies and knot use Canvas 2D. Motion preferences, viewport visibility and page visibility determine animation activity.
+The hero uses one Fiber scene with an orthographic camera, a single points draw and a clockwise half-turn controller and a shader-controlled blend. Its Canvas fallback samples the same geometry. On first visibility a web worker generates the particle buffers while the browser loads the WebGL scene. If workers are blocked, the same calculation runs locally on the main thread. On phones and tablets, the grain count follows the projected wave area. Adjust the draw range in `src/graphics/grainCount.ts` and timing thresholds in `src/graphics/quality.ts`. After sustained slow frames the renderer trims the draw range, waits through a cooldown, then drops DPR to 1. Initial DPR caps are 1.5 on desktop and 1.25 on phones. The studies and knot use Canvas 2D. Motion preferences, viewport visibility and page visibility determine animation activity.
 
 ## Art and evidence
 
@@ -59,5 +59,9 @@ The hero uses one Fiber scene with an orthographic camera, a single points draw 
 - Outfit variable Latin from Fontsource, distributed under the [SIL Open Font License](src/app/OFL.txt). Lucide icons via lucide-react.
 
 ## Optional Vercel release
+
+Deploy from `saad-portfolio`, including the lockfile, `public/` and all source files. Use `npm ci` with dev dependencies available during the build. The prebuild checks use Vitest and the build uses Tailwind and TypeScript. Use `npm run build` with the default Next.js output. A self-hosted Node server runs `npm start`. The site expects the domain root and the Next.js image optimizer.
+
+For search indexing, use a bare origin such as `https://your-domain.example` for `SITE_URL`. Missing or invalid settings leave indexing off. These settings are read at build time. A noindex directive does not restrict access to a public deployment.
 
 Get explicit owner approval before creating a remote, publishing or deploying. Select the Next.js preset with this directory as root, npm, Node 24 and the default build output. Keep previews private. Only after approval, set `SITE_URL` to the HTTPS site origin and `INDEX_SITE=true` in the production environment. Leave both unset on previews. Rebuild and verify canonical URLs, sitemap, robots, the PDF, social destinations and all direct links on the approved origin.
