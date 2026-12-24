@@ -1,8 +1,10 @@
-import { useLayoutEffect, useRef, useState } from "react"
+import { useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react"
 import { projects } from "@/content"
 import { ProjectCard } from "./ProjectCard"
 
-export function ProjectDeck() {
+export type DeckHandle = { go: (index: number) => void }
+
+export function ProjectDeck({ ref }: { ref: Ref<DeckHandle> }) {
   const deck = useRef<HTMLDivElement>(null)
   const [active, setActive] = useState(0)
   const current = useRef(0)
@@ -48,11 +50,16 @@ export function ProjectDeck() {
 
   function go(index: number) {
     const el = deck.current!
+    if (!el.offsetWidth) return
+    current.current = index
+    setActive(index)
     const section = el.closest("section")!
     const range = section.offsetHeight - el.parentElement!.offsetHeight
     window.scrollTo({ top: section.offsetTop + range * index / Math.max(1, projects.length - 1),
       behavior: "instant" })
   }
+
+  useImperativeHandle(ref, () => ({ go }))
 
   return (
     <div className="project-deck" ref={deck} role="group" aria-label="Project cards"

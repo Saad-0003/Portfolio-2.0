@@ -23,11 +23,12 @@ export async function generateMetadata(props: Props) {
 export default async function Detail(props: Props) {
   const p = await lookup(props)
   const story = cases[p.slug]
+  const backToProjects = `/?project=${encodeURIComponent(p.slug)}#projects`
   return (
     <div className="screen case-page" data-project={p.slug}>
       <article className="case">
         <div className="case-bar">
-          <Link href="/#projects">Back to projects</Link>
+          <Link href={backToProjects}>Back to projects</Link>
           <Copy />
         </div>
         <h1>{p.title}</h1>
@@ -62,7 +63,7 @@ export default async function Detail(props: Props) {
             <h2>Results and limits</h2>
             <p>{story.outcome}</p>
             <p>{story.limit}</p>
-            <Link className="back" href="/#projects">
+            <Link className="back" href={backToProjects}>
               Back to projects
             </Link>
           </div>

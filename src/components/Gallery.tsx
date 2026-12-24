@@ -5,7 +5,7 @@ import { categories, projects, type Category, type Project } from "@/content"
 import { Footer } from "./Footer"
 import { ProjectCard } from "./ProjectCard"
 import { ProjectLine } from "./ProjectLine"
-import { ProjectDeck } from "./ProjectDeck"
+import { ProjectDeck, type DeckHandle } from "./ProjectDeck"
 import "./projects.css"
 
 export function Gallery() {
@@ -14,6 +14,8 @@ export function Gallery() {
   const [pinned, pin] = useState<Project | null>(null)
   const active = hover ?? pinned
   const root = useRef<HTMLElement>(null)
+  const deck = useRef<DeckHandle>(null)
+  const restoring = useRef(false)
   const leave = useRef<number>(undefined)
   const visible = projects.filter(p => filters.every(tag => p.categories.includes(tag)))
 
@@ -32,6 +34,15 @@ export function Gallery() {
 
   useEffect(() => {
     const section = root.current
+    if (!section || !pinned || !restoring.current) return
+    restoring.current = false
+    const name = section.querySelector<HTMLElement>(".project-name[data-pinned]")
+    if (name?.offsetWidth) name.focus({ preventScroll: true })
+    else section.querySelector<HTMLElement>(".project-deck li:not([inert]) a")?.focus({ preventScroll: true })
+  }, [pinned])
+
+  useEffect(() => {
+    const section = root.current
     if (!section) return
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) clear()
@@ -41,16 +52,26 @@ export function Gallery() {
       if (!(event.target as Element).closest(".project-name, .project-card")) clear()
     }
     const restore = () => {
+      const url = new URL(location.href)
+      const requested = url.hash === "#projects" ? url.searchParams.get("project") : null
       const saved = history.state?.projectIndex
-      const project = projects.find(p => p.slug === saved?.slug)
-      if (!project) return
-      if (Array.isArray(saved.filters)) setFilters(project.categories.filter(tag => saved.filters.includes(tag)))
+      const index = projects.findIndex(p => p.slug === (requested ?? saved?.slug))
+      if (index < 0) return
+      const project = projects[index]
+      const filters = saved?.slug === project.slug && Array.isArray(saved.filters)
+        ? project.categories.filter(tag => saved.filters.includes(tag))
+        : []
+      if (requested) {
+        // Keep the ordinary section URL and preserve the selection on this history entry.
+        url.searchParams.delete("project")
+        history.replaceState({ ...history.state, projectIndex: { slug: project.slug, filters } }, "", url)
+        section.scrollIntoView({ behavior: "instant" })
+      }
+      restoring.current = true
+      setFilters(filters)
+      preview(null)
       pin(project)
-      requestAnimationFrame(() => {
-        const name = section.querySelector<HTMLElement>(".project-name[data-active]")
-        if (name?.offsetWidth) name.focus({ preventScroll: true })
-        else section.querySelector<HTMLElement>(".project-deck li:not([inert]) a")?.focus({ preventScroll: true })
-      })
+      deck.current?.go(index)
     }
     const frame = requestAnimationFrame(restore)
     window.addEventListener("pageshow", restore)
@@ -99,6 +120,8 @@ export function Gallery() {
             if ((event.target as Element).closest(".project-card")) clearTimeout(leave.current)
           }}
           onBlur={event => {
+            // WebKit may focus <main> between pressing a link and dispatching its click.
+            if (event.currentTarget.querySelector(".project-card:active, .project-name:active")) return
             if (!event.currentTarget.contains(event.relatedTarget)) clear()
           }}>
           <div className="project-filters" role="group" aria-label="Filter projects"
@@ -150,7 +173,7 @@ export function Gallery() {
             </>
           )}
         </div>
-        <ProjectDeck />
+        <ProjectDeck ref={deck} />
         <Footer />
       </div>
     </section>

@@ -124,6 +124,12 @@ All desktop cards share the wide layout. The detail pages use the project palett
 
 Lint, typecheck, build and 14 unit tests passed. The focused browser suite passed 16 tests with two skips for the Chromium-only accessibility scan. Local responsive checks covered all three projects at nine widths from 320px through 1920px using browser emulation. See evidence/color-qa.log, evidence/equal-1440-1.png, evidence/tone-vend3d375.png, evidence/description-floodguard768.png and evidence/description-smartaid390.png.
 
+### Returning to project cards
+
+Both Back to projects links restore the matching desktop preview or scroll the mobile deck to the matching card. Keyboard focus follows the selection. The final URL stays at `/#projects`.
+
+Lint, typecheck, the production build and 14 unit tests passed. All 24 focused browser tests passed in Chromium, Firefox and WebKit, including both links and reopening FloodGuard AI and SmartAid. Mobile checks used a 390 × 844 touch viewport in Playwright. No physical device testing. See evidence/return4-qa.log, evidence/return-1366.png and evidence/return-390.png.
+
 ## Open questions and owner replies
 
 24 Dec 2026 · Three projects confirmed. Smart-Aid README confirms team roles. Origin pending.

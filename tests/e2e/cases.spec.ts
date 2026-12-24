@@ -18,6 +18,38 @@ test("pinned cards and filtered names return on Back", async ({ page }) => {
   await expect(page.locator("h1")).toHaveText("FloodGuard AI")
 })
 
+for (const mobile of [false, true]) {
+  test("both return links reopen the right " + (mobile ? "mobile" : "desktop") + " card", async ({ browser }) => {
+    const context = await browser.newContext({
+      viewport: mobile ? { width: 390, height: 844 } : { width: 1366, height: 768 },
+      hasTouch: mobile,
+    })
+    const page = await context.newPage()
+    const card = page.locator(mobile ? ".project-deck li:not([inert]) a" : ".project-stage .project-card")
+    const selected = page.locator(mobile ? ".project-dots [aria-current]" : ".project-name[data-pinned]")
+    const back = page.getByRole("link", { name: "Back to projects" })
+    for (const project of projects.slice(1)) {
+      const path = "/projects/" + project.slug
+      await page.goto(path)
+      for (const link of [back.first(), back.last()]) {
+        await expect(page.locator("h1")).toHaveText(project.title)
+        if (mobile) await link.tap()
+        else await link.click()
+        await expect(page).toHaveURL("/#projects")
+        await expect(card).toHaveAttribute("href", path)
+        await expect(card).toBeInViewport({ ratio: .95 })
+        await expect(mobile ? card : selected).toBeFocused()
+        if (mobile) await expect(selected).toHaveAttribute("aria-label", "Show " + project.title)
+        else await expect(selected).toHaveAttribute("data-slug", project.slug)
+        if (mobile) await card.tap()
+        else await card.click()
+        await expect(page).toHaveURL(path)
+      }
+    }
+    await context.close()
+  })
+}
+
 test("case studies, share, reload, direct return and 404", async ({ page }) => {
   await page.addInitScript(() =>
     Object.defineProperty(navigator, "clipboard", {
