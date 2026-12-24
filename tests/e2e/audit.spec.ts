@@ -22,6 +22,10 @@ test("accessibility in both themes", async ({ page, browserName }) => {
         await page.getByLabel(/theme/).click()
         await page.waitForTimeout(500)
       }
+      if (url === "/#projects") {
+        await page.locator(".project-name").nth(1).focus()
+        await expect(page.locator(".project-stage .project-card")).toBeVisible()
+      }
       const res = await new AxeBuilder({ page }).analyze()
       for (const v of res.violations)
         issues.push(
@@ -73,9 +77,9 @@ test("no WebGL and reduced motion", async ({ page }) => {
   await expect(page.locator(".surface.live")).toHaveCount(0)
   expect(wave.equals(await poster.screenshot())).toBe(false)
   await page.getByRole("link", { name: "Projects", exact: true }).click()
-  await expect(page.locator(".cards")).toBeInViewport()
-  await page.locator(".view-mode").click()
-  await expect(page.locator(".compact")).toBeVisible()
+  await expect(page.locator(".project-names")).toBeInViewport()
+  await page.locator(".project-name").first().focus()
+  await expect(page.locator(".project-stage .project-card")).toBeVisible()
 })
 
 test("direct Projects visits defer the wave until Home is visible", async ({ page, browserName }) => {
@@ -83,7 +87,7 @@ test("direct Projects visits defer the wave until Home is visible", async ({ pag
   const workers: string[] = []
   page.on("worker", (worker) => workers.push(worker.url()))
   await page.goto("/#projects")
-  await expect(page.locator(".caption h3")).toBeInViewport()
+  await expect(page.locator(".project-names")).toBeInViewport()
   await page.waitForLoadState("networkidle")
   expect(workers).toHaveLength(0)
   await expect(page.locator(".surface.live")).toHaveCount(0)

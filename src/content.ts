@@ -1,8 +1,13 @@
+export const categories = ["Design System", "AI Native", "3D", "Android", "End-to-end"] as const
+export type Category = typeof categories[number]
+
 export type Project = {
   slug: string
   title: string
   summary: string
   scope: string
+  categories: Category[]
+  note: string
   role: string
   team?: string
   stack: string[]
@@ -17,6 +22,8 @@ const catalog: Project[] = [
   {
     title: "Vend3D",
     slug: "vend3d",
+    categories: ["3D"],
+    note: "Put your design on a mug",
     published: true,
     scope: "3D product studio · E-commerce",
     summary: "Customize a product in 3D, save a design and take it through a demo checkout.",
@@ -30,6 +37,8 @@ const catalog: Project[] = [
   {
     title: "FloodGuard AI",
     slug: "floodguard",
+    categories: ["Design System", "AI Native", "End-to-end"],
+    note: "Four monsoons on one map",
     published: true,
     scope: "Historical flood frequency · Pakistan",
     summary: "Explore how often a tehsil flooded during Pakistan’s 2022–2025 monsoon seasons.",
@@ -44,6 +53,8 @@ const catalog: Project[] = [
   {
     title: "SmartAid",
     slug: "smartaid",
+    categories: ["Android", "End-to-end"],
+    note: "Offline after setup",
     published: true,
     scope: "Offline emergency companion · Android",
     summary:

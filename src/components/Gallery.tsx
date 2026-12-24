@@ -1,313 +1,157 @@
 "use client"
 
-import Image from "next/image"
-import { useRef, useState } from "react"
-import { useGSAP } from "@gsap/react"
-import { gsap } from "gsap"
-import { ScrollTrigger } from "gsap/ScrollTrigger"
-import { ArrowUpRight, ChevronUp, ChevronDown, List, GalleryVerticalEnd } from "lucide-react"
-import { projects } from "@/content"
-import { panel, wheel } from "@/graphics/wheel"
-import { ProjectRail } from "./ProjectRail"
-
-gsap.registerPlugin(useGSAP, ScrollTrigger)
-const number = (i: number) => String(i).padStart(2, "0")
-const path = (i: number) => "/projects/" + projects[i].slug
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react"
+import { categories, projects, type Category, type Project } from "@/content"
+import { Footer } from "./Footer"
+import { ProjectCard } from "./ProjectCard"
+import { ProjectLine } from "./ProjectLine"
+import { ProjectDeck } from "./ProjectDeck"
+import "./projects.css"
 
 export function Gallery() {
+  const [filters, setFilters] = useState<Category[]>([])
+  const [hover, preview] = useState<Project | null>(null)
+  const [pinned, pin] = useState<Project | null>(null)
+  const active = hover ?? pinned
   const root = useRef<HTMLElement>(null)
-  const [mode, setMode] = useState<"wheel" | "rail" | "list">("list")
-  const [index, setIndex] = useState(false)
-  const [active, setActive] = useState(0)
-  const selected = useRef(0)
-  const switching = useRef(false)
-  const pending = useRef<number | null>(null)
-  const total = projects.length
-  const large = mode === "wheel"
-  const show = large && !index
-  const rail = mode === "rail" && !index
-  const project = projects[active]
+  const leave = useRef<number>(undefined)
+  const visible = projects.filter(p => filters.every(tag => p.categories.includes(tag)))
 
-  function select(i: number) {
-    if (i === selected.current) return
-    selected.current = i
-    setActive(i)
+  function clear() {
+    clearTimeout(leave.current)
+    preview(null)
+    pin(null)
   }
 
-  function remember(i: number) {
-    const url = new URL(location.href)
-    url.searchParams.set("work", projects[i].slug)
-    if (index) url.searchParams.set("view", "index")
-    url.hash = ""
-    history.replaceState(
-      { ...history.state, portfolio: { slug: projects[i].slug, index } },
-      "",
-      url,
-    )
+  function toggle(tag: Category) {
+    clear()
+    if (filters.includes(tag)) setFilters(filters.filter(t => t !== tag))
+    else if (visible.some(p => p.categories.includes(tag))) setFilters([...filters, tag])
+    else setFilters([tag])
   }
 
-  function go(i: number, instant = false) {
-    const el = root.current
-    if (!el || i < 0 || i >= total) return
-    const distance = el.offsetHeight - innerHeight
-    window.scrollTo({
-      top: el.offsetTop + (distance * i) / Math.max(1, total - 1),
-      behavior: instant ? "instant" : "smooth",
+  useEffect(() => {
+    const section = root.current
+    if (!section) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) clear()
     })
+    observer.observe(section)
+    const dismiss = (event: PointerEvent) => {
+      if (!(event.target as Element).closest(".project-name, .project-card")) clear()
+    }
+    const restore = () => {
+      const saved = history.state?.projectIndex
+      const project = projects.find(p => p.slug === saved?.slug)
+      if (!project) return
+      if (Array.isArray(saved.filters)) setFilters(project.categories.filter(tag => saved.filters.includes(tag)))
+      pin(project)
+      requestAnimationFrame(() => {
+        const name = section.querySelector<HTMLElement>(".project-name[data-active]")
+        if (name?.offsetWidth) name.focus({ preventScroll: true })
+        else section.querySelector<HTMLElement>(".project-deck li:not([inert]) a")?.focus({ preventScroll: true })
+      })
+    }
+    const frame = requestAnimationFrame(restore)
+    window.addEventListener("pageshow", restore)
+    document.addEventListener("pointerdown", dismiss)
+    return () => {
+      clearTimeout(leave.current)
+      cancelAnimationFrame(frame)
+      window.removeEventListener("pageshow", restore)
+      document.removeEventListener("pointerdown", dismiss)
+      observer.disconnect()
+    }
+  }, [])
+
+  function remember(event: MouseEvent<HTMLElement>) {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+    const link = (event.target as Element).closest<HTMLAnchorElement>("a[data-slug]")
+    if (link) history.replaceState({ ...history.state, projectIndex: { slug: link.dataset.slug, filters } }, "")
   }
 
-  useGSAP(
-    () => {
-      const query = matchMedia(
-        "(min-width: 1025px) and (min-height: 630px) and (prefers-reduced-motion: no-preference)",
-      )
-      const reduced = matchMedia("(prefers-reduced-motion: reduce)")
-      const change = () => {
-        const next = reduced.matches || total < 2 ? "list" : query.matches ? "wheel" : "rail"
-        if (next === "wheel" && root.current && root.current.getBoundingClientRect().top <= 0)
-          pending.current = selected.current
-        setMode(next)
-      }
-      change()
-      const url = new URL(location.href)
-      const saved = history.state?.portfolio ?? {
-        slug: url.searchParams.get("work"),
-        index: url.searchParams.get("view") === "index",
-      }
-      const restoredIndex = projects.findIndex((p) => p.slug === saved?.slug)
-      if (restoredIndex >= 0) {
-        selected.current = restoredIndex
-        setActive(restoredIndex)
-        setIndex(saved.index)
-        if (query.matches && !saved.index) pending.current = restoredIndex
-        else
-          requestAnimationFrame(() => {
-            const item = root.current?.querySelectorAll("li")[restoredIndex]
-            if (saved.index || !reduced.matches) root.current?.scrollIntoView()
-            else item?.scrollIntoView({ block: "center" })
-            item?.querySelector("a")?.focus({ preventScroll: true })
-          })
-        const state = { ...history.state }
-        delete state.portfolio
-        url.searchParams.delete("work")
-        url.searchParams.delete("view")
-        history.replaceState(state, "", url)
-      }
-      query.addEventListener("change", change)
-      reduced.addEventListener("change", change)
-      return () => {
-        query.removeEventListener("change", change)
-        reduced.removeEventListener("change", change)
-      }
-    },
-    { scope: root },
-  )
-
-  useGSAP(
-    () => {
-      const el = root.current
-      if (!el || !show) return
-      switching.current = false
-      const restore = pending.current
-      pending.current = null
-      if (restore !== null) {
-        go(restore, true)
-        el.querySelector<HTMLAnchorElement>(".caption a")?.focus({ preventScroll: true })
-      }
-      const cards = Array.from(el.querySelectorAll<HTMLElement>(".wheel-panel"))
-      function paint(progress: number) {
-        if (switching.current || !cards[0]?.isConnected) return
-        const { active: i, t } = wheel(total, progress)
-        select(i)
-        cards.forEach((card, j) => {
-          const diff = j - t
-          card.hidden = Math.abs(diff) > 1.29
-          if (card.hidden) return
-          const { y, scale, angle, opacity } = panel(diff)
-          card.style.transform =
-            "translate(-50%,-50%) translateY(" +
-            y +
-            "svh) perspective(145svh) rotateX(" +
-            -angle +
-            "deg) scale(" +
-            scale +
-            ")"
-          card.style.opacity = String(opacity)
-          card.style.zIndex = String(j === i ? 2 : 1)
-        })
-      }
-      const proxy = { progress: 0 }
-      const move = gsap.quickTo(proxy, "progress", {
-        duration: 0.14,
-        ease: "power2.out",
-        onUpdate: () => paint(proxy.progress),
-      })
-      const animation = ScrollTrigger.create({
-        trigger: el,
-        start: "top top",
-        end: "bottom bottom",
-        onUpdate: (self) => move(self.progress),
-        onRefresh: (self) => {
-          move.tween.pause()
-          proxy.progress = self.progress
-          paint(self.progress)
-        },
-      })
-      paint(animation.progress)
-      const intro = gsap.fromTo(
-        ".wheel-stage",
-        { opacity: 0 },
-        {
-          opacity: 1,
-          ease: "none",
-          scrollTrigger: { trigger: el, start: "top 97%", end: "top 15%", scrub: true },
-        },
-      )
-      return () => {
-        move.tween.kill()
-        intro.kill()
-        animation.kill()
-      }
-    },
-    { scope: root, dependencies: [show], revertOnUpdate: true },
-  )
-
-  function switchView() {
-    switching.current = true
-    if (index && large) pending.current = selected.current
-    setIndex(!index)
-    requestAnimationFrame(() => {
-      if (!index || !large) root.current?.scrollIntoView()
-      root.current?.querySelector<HTMLButtonElement>(".view-mode")?.focus({ preventScroll: true })
-    })
+  function activate(event: MouseEvent, project: Project) {
+    // Firefox also reports detail=1 for Enter. Preserve native keyboard activation.
+    if (event.currentTarget.matches(":focus-visible")) return
+    if (!event.detail || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+    if (pinned !== project) {
+      event.preventDefault()
+      preview(null)
+      pin(project)
+    }
   }
 
+  if (!projects.length) return null
   return (
-    <section
-      ref={root}
-      id="projects"
-      aria-label="Projects"
-      className={show ? "wheel" : rail ? "project-rail" : "project-list"}
-      style={show ? { height: 100 + 80 * (total - 1) + "svh" } : undefined}
-      onKeyDown={(e) => {
-        if (!show || (e.key !== "ArrowDown" && e.key !== "ArrowUp")) return
-        const next = active + (e.key === "ArrowDown" ? 1 : -1)
-        if (next >= 0 && next < total) {
-          e.preventDefault()
-          go(next)
+    <section id="projects" ref={root} aria-label="Projects" onClick={remember}
+      style={{ "--pages": projects.length - 1 } as CSSProperties}
+      onKeyDown={event => {
+        if (event.key === "Escape") {
+          if ((event.target as HTMLElement).closest(".project-stage .project-card"))
+            root.current?.querySelector<HTMLElement>(".project-name[data-active]")?.focus()
+          clear()
         }
-      }}
-    >
-      <div className={show ? "wheel-sticky" : "screen"}>
-        <h2 className={show || rail ? "sr-only" : "list-title"}>Projects</h2>
-        {show && (
-          <svg width="0" height="0" aria-hidden="true" className="absolute">
-            <defs>
-              <clipPath id="bow" clipPathUnits="objectBoundingBox">
-                <path d="M.041 .004 Q.027 0 .023 .033 Q-.023 .5 .023 .966 Q.026 1 .043 .997 Q.5 .911 .957 .997 Q.974 1 .977 .966 Q1.023 .5 .977 .033 Q.973 0 .959 .004 Q.5 .116 .041 .004Z" />
-              </clipPath>
-            </defs>
-          </svg>
-        )}
-        {rail ? (
-          <ProjectRail active={active} select={select} remember={remember} />
-        ) : (
-          <ol
-            key={show ? "wheel" : "list"}
-            className={show ? "wheel-stage" : index ? "compact" : "cards"}
-          >
-            {projects.map((p, i) => (
-              <li
-                key={p.slug}
-                className={show ? "wheel-panel" : ""}
-                aria-hidden={show && i !== active}
-              >
-                <a
-                  onClick={() => remember(i)}
-                  aria-current={!show && i === active ? "true" : undefined}
-                  href={path(i)}
-                  tabIndex={show ? -1 : 0}
-                  aria-label={p.title}
+      }}>
+      <h2 className="sr-only">Projects</h2>
+      <div className="project-screen">
+        <div className="project-stage" onPointerLeave={() => preview(null)}
+          onPointerOver={event => {
+            if ((event.target as Element).closest(".project-card")) clearTimeout(leave.current)
+          }}
+          onBlur={event => {
+            if (!event.currentTarget.contains(event.relatedTarget)) clear()
+          }}>
+          <div className="project-filters" role="group" aria-label="Filter projects"
+            onPointerEnter={() => preview(null)}>
+            {categories.map(tag => (
+              <button key={tag} aria-pressed={filters.includes(tag)} onClick={() => toggle(tag)}>
+                <span>{tag}</span>
+              </button>
+            ))}
+          </div>
+          <span className="sr-only" role="status">{visible.length} of {projects.length} projects</span>
+          <ol className="project-names" data-previewing={active ? "" : undefined}>
+            {visible.map(project => (
+              <li key={project.slug}>
+                <a className="project-name" href={"/projects/" + project.slug}
+                  data-active={active === project ? "" : undefined}
+                  data-slug={project.slug}
+                  data-pinned={pinned === project ? "" : undefined}
                   onFocus={() => {
-                    if (!show) select(i)
+                    clearTimeout(leave.current)
+                    preview(project)
                   }}
-                >
-                  {(!index || show) && (
-                    <Image
-                      src={p.cover}
-                      width={1912}
-                      height={823}
-                      alt={p.alt}
-                      sizes="(min-width: 900px) 65vw, 90vw"
-                    />
-                  )}
-                  {!show && (
-                    <div className="row">
-                      <strong>{p.title}</strong>
-                      <span>{p.scope}</span>
-                      <ArrowUpRight className="out" />
-                    </div>
-                  )}
+                  onPointerEnter={event => {
+                    clearTimeout(leave.current)
+                    if (event.pointerType === "mouse") preview(project)
+                  }}
+                  onPointerLeave={event => {
+                    if (event.pointerType === "mouse" && !event.currentTarget.matches(":focus-visible"))
+                      leave.current = window.setTimeout(() => preview(null), 240)
+                  }}
+                  onPointerMove={event => {
+                    if (event.pointerType !== "mouse") return
+                    const el = event.currentTarget
+                    const rect = el.getBoundingClientRect()
+                    el.style.setProperty("--cursor-x", event.clientX - rect.left + "px")
+                    el.style.setProperty("--cursor-y", event.clientY - rect.top + "px")
+                  }}
+                  onClick={event => activate(event, project)}>
+                  <span>{project.title}</span>
+                  <span className="project-note" aria-hidden>{project.note}</span>
                 </a>
               </li>
             ))}
           </ol>
-        )}
-        {show && project && (
-          <>
-            <div className="counter">
-              {number(active + 1)} / {number(total)}
-            </div>
-            <div className="arrows">
-              <button
-                aria-label="Previous project"
-                disabled={!active}
-                onClick={() => go(active - 1)}
-              >
-                <ChevronUp />
-              </button>
-              <button
-                aria-label="Next project"
-                disabled={active === total - 1}
-                onClick={() => go(active + 1)}
-              >
-                <ChevronDown />
-              </button>
-            </div>
-            <div className="caption">
-              <div aria-live="polite" aria-atomic="true">
-                <div key={project.slug}>
-                  <h3>{project.title}</h3>
-                  <p>{project.scope}</p>
-                </div>
-              </div>
-              <a
-                onClick={() => remember(active)}
-                href={path(active)}
-                aria-label={"View project " + project.title}
-              >
-                View project <ArrowUpRight className="out" size={18} />
-              </a>
-            </div>
-          </>
-        )}
-        <footer>
-          {total > 1 && (
-            <button className="view-mode" onClick={switchView}>
-              {index ? (
-                <>
-                  <GalleryVerticalEnd size={18} />
-                  Gallery
-                </>
-              ) : (
-                <>
-                  <List size={20} />
-                  Index
-                </>
-              )}
-            </button>
+          {active && (
+            <>
+              <ProjectLine slug={active.slug} />
+              <ProjectCard project={active} key={active.slug} />
+            </>
           )}
-        </footer>
+        </div>
+        <ProjectDeck />
+        <Footer />
       </div>
     </section>
   )

@@ -11,7 +11,7 @@ test("hero labels clear the header on scroll, resize and return at every width",
   const footer = page.locator(".hero footer")
   await expect(name).toBeVisible()
   await expect(footer).toHaveCSS("opacity", "1")
-  await expect(page.locator(".project-rail")).toBeAttached()
+  await expect(page.locator(".project-deck")).toBeAttached()
   const start = (await nav.boundingBox())!.y
   await page.evaluate(() => scrollTo(0, 120))
   await expect(name).toBeHidden()
@@ -64,10 +64,10 @@ test("short phone browser keeps the Home link and the content accessible", async
   await page.goto("/#projects")
   const header = page.locator("nav")
   for (const [title, selector] of [
-    ["Projects", ".reel-track a[aria-current] img"],
+    ["Projects", ".project-deck li:not([inert]) img"],
     ["Playground", ".exhibition h1"],
     ["About", ".portrait"],
-    ["Projects", ".reel-track a[aria-current] img"],
+    ["Projects", ".project-deck li:not([inert]) img"],
   ]) {
     await header.getByText(title).click()
     const content = page.locator(selector)
@@ -76,8 +76,8 @@ test("short phone browser keeps the Home link and the content accessible", async
     await expect.poll(async () => (await header.boundingBox())!.y).toBeLessThan(18)
     expect((await content.boundingBox())!.y).toBeGreaterThan(56)
     if (title === "Projects" || title === "Playground") {
-      const progress = page.locator(".reel-progress")
-      await expect(progress.locator("i")).toHaveCSS("width", "112px")
+      const progress = page.locator(title === "Projects" ? ".project-dots" : ".reel-progress")
+      if (title === "Playground") await expect(progress.locator("i")).toHaveCSS("width", "112px")
       const targets = progress.locator("button")
       await expect(targets).toHaveCount(3)
       for (const target of await targets.all()) {

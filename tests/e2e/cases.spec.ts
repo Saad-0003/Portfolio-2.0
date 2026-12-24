@@ -1,23 +1,21 @@
 import { test, expect } from "@playwright/test"
 import { projects } from "../../src/content"
 
-test("gallery and index restore on Back", async ({ page }) => {
+test("pinned cards and filtered names return on Back", async ({ page }) => {
   await page.goto("/#projects")
-  await page.getByLabel("Next project").click()
-  await expect(page.locator(".caption h3")).toHaveText("FloodGuard AI")
-  await page.waitForTimeout(700)
-  await page.locator(".caption a").click()
+  await page.getByRole("button", { name: "End-to-end" }).click()
+  const name = page.locator(".project-name").first()
+  await name.click()
+  await page.mouse.move(8, 8)
+  const card = page.locator(".project-stage .project-card")
+  await expect(card).toHaveAttribute("href", "/projects/floodguard")
+  await card.click()
   await expect(page.locator("h1")).toHaveText("FloodGuard AI")
   await page.goBack()
-  await page.waitForSelector(".wheel-sticky", { timeout: 30000 })
-  await expect(page.locator(".caption h3")).toHaveText("FloodGuard AI")
-  await page.waitForTimeout(600)
-  await expect(page.locator(".counter")).toHaveText("02 / 03")
-  await page.getByRole("button", { name: "Index" }).click()
-  await page.locator(".compact a").last().click()
-  await expect(page.locator("h1")).toHaveText("SmartAid")
-  await page.goBack()
-  await expect(page.locator(".compact [aria-current] strong")).toHaveText("SmartAid")
+  await expect(name).toContainText("FloodGuard AI")
+  await expect(card).toHaveAttribute("href", "/projects/floodguard")
+  await page.goForward()
+  await expect(page.locator("h1")).toHaveText("FloodGuard AI")
 })
 
 test("case studies, share, reload, direct return and 404", async ({ page }) => {

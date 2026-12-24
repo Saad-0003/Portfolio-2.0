@@ -112,6 +112,12 @@ The navigation and contact changes were committed locally as `5660e96`. The Abou
 - Test 1586×992, 1440×900, 1280×720, 768×1024, 390×844 and 360×800. Evidence lives in ignored evidence/.
 - Start with npm and Next 16 on Node 24, then Motion, theme, Lucide, Sonner and testing libraries. Add Three.js with Fiber for the wave and GSAP with ScrollTrigger for gallery travel.
 
+## Experiments · Projects
+
+The filterable project list opens floating previews with a curved line. Click a name to pin it, then open the card or click the same name again. Below 720px the vertical deck uses native scrolling and side buttons. The generated illustrations are concept art for the cards only. The original hero and case-study artwork remain in place.
+
+Local checks passed for lint, strict types, 14 unit tests and the production build. The focused Playwright run passed 35 checks across Chromium, Firefox and WebKit with four Chromium-only checks skipped on the other engines. Tested with browser emulation, including touch and both themes. No physical devices or deployment. Local evidence is in evidence/experiment-final.log, evidence/experiment-1440-0.png, evidence/experiment-768-1.png and evidence/experiment-430-2.png.
+
 ## Open questions and owner replies
 
 24 Dec 2026 · Three projects confirmed. Smart-Aid README confirms team roles. Origin pending.

@@ -1,101 +1,39 @@
 import { test, expect } from "@playwright/test"
 
-test("phone gallery uses native horizontal swipes and remembers the selected project", async ({
-  browser, browserName,
-}) => {
-  test.skip(browserName !== "chromium")
+test("touch deck changes by scroll, tap and keyboard", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true })
   const page = await context.newPage()
   await page.goto("/#projects")
-  const track = page.locator(".reel-track")
-  const active = track.locator("[aria-current] h3")
-  await expect(active).toHaveText("Vend3D")
-  await expect(active).toBeInViewport()
-  await page.waitForTimeout(550)
-  await page.screenshot({path: "evidence/projects-phone.png"})
-  const session = await context.newCDPSession(page)
-  const start = await track.boundingBox()
-  const y = start!.y + 130
-  await session.send("Input.dispatchTouchEvent", {
-    type: "touchStart", touchPoints: [{ x: 326, y }],
-  })
-  for (let i = 1; i <= 12; i++) {
-    // Slow down before lifting. A synthetic fling can consume the next tap
-    // to stop inertia even after the scroll offset has reached its target.
-    const progress = 1 - (1 - i / 12) ** 2
-    await session.send("Input.dispatchTouchEvent", {
-      type: "touchMove", touchPoints: [{ x: 326 - 252 * progress, y }],
-    })
-    await page.waitForTimeout(18)
-  }
-  await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] })
-  await expect(active).toHaveText("FloodGuard AI")
-  // Selection updates at the midpoint. Wait for the native snap before tapping.
-  await expect.poll(() => track.evaluate((el) =>
-    Math.abs(el.scrollLeft - (el.scrollWidth - el.clientWidth) / 2),
-  )).toBeLessThan(2)
-  await page.screenshot({path: "evidence/projects-swipe.png"})
-  await active.tap()
-  await expect(page).toHaveURL(/projects\/floodguard/)
+  const card = page.locator(".project-deck li:not([inert]) a")
+  await expect(card).toContainText("Vend3D")
+  await page.evaluate(() => scrollBy(0, 420))
+  await expect(card).toContainText("FloodGuard AI")
+  await expect(card).toBeInViewport()
+  await page.getByRole("button", { name: "Show SmartAid" }).tap()
+  await expect(card).toContainText("SmartAid")
+  await page.getByRole("button", { name: "Show SmartAid" }).press("ArrowUp")
+  await expect(card).toContainText("FloodGuard AI")
+  await card.tap()
+  await expect(page.locator("h1")).toHaveText("FloodGuard AI")
   await page.goBack()
-  await expect(active).toHaveText("FloodGuard AI")
-  await expect(active).toBeInViewport()
-  await page.getByRole("button", { name: "Index" }).tap()
-  await expect(page.locator(".compact [aria-current] strong")).toHaveText("FloodGuard AI")
-  await page.getByRole("button", { name: "Gallery" }).tap()
-  await expect(active).toBeInViewport()
-  await expect(active).toHaveText("FloodGuard AI")
+  await expect(card).toContainText("FloodGuard AI")
   await context.close()
 })
 
-test("a touch release between snap points recovers without scrollend", async ({ page, browserName }) => {
-  test.skip(browserName !== "chromium")
-  await page.setViewportSize({ width: 390, height: 844 })
+test("all layouts fit on resize and tablet taps can pin a preview", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 768, height: 1024 }, hasTouch: true })
+  const page = await context.newPage()
   await page.goto("/#projects")
-  const track = page.locator(".reel-track")
-  await expect(track).toBeInViewport()
-  // Simulate an interrupted native snap at the observed release offset.
-  await track.evaluate((el) => {
-    el.style.scrollSnapType = "none"
-    el.scrollLeft = 237
-    el.dispatchEvent(new TouchEvent("touchend", { bubbles: true }))
-  })
-  await expect.poll(() => track.evaluate((el) =>
-    Math.abs(el.scrollLeft - (el.scrollWidth - el.clientWidth) / 2),
-  )).toBeLessThan(2)
-  await expect(track.locator("[aria-current] h3")).toHaveText("FloodGuard AI")
-})
-
-test("project controls and keyboard work through tablet rotation", async ({ page }) => {
-  await page.setViewportSize({ width: 768, height: 1024 })
-  await page.goto("/#projects")
-  const active = page.locator(".reel-track [aria-current]")
-  await expect(active).toBeInViewport()
-  await expect(page.getByRole("button", { name: /^(Next|Previous) project/ })).toHaveCount(0)
-  await page.getByRole("button", { name: /Show project 2/ }).click()
-  await expect(active).toContainText("FloodGuard AI")
-  await page.waitForTimeout(550)
-  await page.screenshot({ path: "evidence/projects-tablet.png" })
-  await active.press("ArrowRight")
-  await expect(active).toContainText("SmartAid")
-  await expect(page.getByRole("button", { name: /Show project 3/ })).toHaveAttribute("aria-current", "true")
-  await page.getByLabel(/theme/).click()
-  for (const [width, height] of [[1024, 768], [844, 390], [360, 800], [320, 640]]) {
+  await page.locator(".project-name").nth(1).tap()
+  await expect(page.locator(".project-stage .project-card")).toBeInViewport()
+  for (const [width, height] of [[1024, 768], [844, 390], [375, 812], [320, 568], [430, 932]]) {
     await page.setViewportSize({ width, height })
     await page.locator("#projects").evaluate(el => el.scrollIntoView())
-    await page.waitForTimeout(500)
-    await expect(active).toContainText("SmartAid")
-    await expect(active).toBeInViewport()
-    const offset = await page.locator(".reel-count").evaluate((el) => {
-      const box = el.getBoundingClientRect()
-      return box.left + box.width / 2 - document.documentElement.clientWidth / 2
-    })
-    expect(Math.abs(offset)).toBeLessThan(1)
+    const selector = width < 720 ? ".project-deck li:not([inert]) a" : ".project-names"
+    await expect(page.locator(selector)).toBeInViewport()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
-    await page.screenshot({ path: "evidence/projects-" + width + "-" + test.info().project.name + ".png" })
   }
-  await page.getByRole("button", { name: /Show project 2/ }).click()
-  await expect(active).toContainText("FloodGuard AI")
+  await context.close()
 })
 
 test("About keeps circular ends and even spacing inside the navigation", async ({ page, browserName }) => {
