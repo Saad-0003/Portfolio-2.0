@@ -97,6 +97,12 @@ The navigation and contact changes were committed locally as `5660e96`. The Abou
 - Production build, lint, typecheck and 19 unit tests passed. Chromium, Firefox and WebKit passed 36 targeted checks with 12 engine-specific skips. These covered widths from 320px to 1920px, keyboard navigation and motion preferences. Chromium also checked scatter locality, touch and mobile accessibility in both themes.
 - Headless Chromium recorded median animation frame intervals of 16.6–16.8 ms at 1440×900 and 390×844, sampling 60 frames each with and without pointer movement. Mobile viewports were emulated. Physical device performance remains unmeasured.
 
+## Front-facing About motion · Improvements
+
+- Replaced the full revolution with a 12-second loop at the original tilt and roll limits. The two movements peak a quarter-cycle apart. The same projection is used at every width. Reviewed the four poses in `evidence/knot-settled.png` and `evidence/knot-quarter-1.png` through `knot-quarter-3.png`.
+- Production build, lint, typecheck, 19 unit tests and five targeted browser checks passed. Chromium, Firefox and WebKit covered motion and reduced motion. Chromium also checked scatter locality and phone artwork, with four skips on the other engines.
+- Headless Chromium averaged 59.9–60.1 canvas draws per second at 390×844, 768×1024, 1440×900 and 1920×1080. Each sample covered 120 intervals, once idle and once during pointer motion. Physical device performance was not measured.
+
 ## Decisions to retain
 
 - Name alone at upper left. Fresh visits start in dark mode unless a theme was saved. Each activation turns the grains clockwise, alternating between the wave and one silver gravity well.

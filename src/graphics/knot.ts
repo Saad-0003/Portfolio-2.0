@@ -1,14 +1,18 @@
 import { Wake, segments } from "./wake"
 
-// First two rows of a rotation around a tilted unit axis. A constant angular
-// speed keeps the silhouette turning even as a fold moves toward the viewer.
+export const knotPeriodSeconds = 12
+
+// Keep the ribbon facing forward. Tilt and roll are a quarter-cycle apart
+// so each is moving fastest while the other changes direction.
 export function knotProjection(seconds: number) {
-  const angle = seconds * Math.PI / 45
-  const c = Math.cos(angle), s = Math.sin(angle), t = 1 - c
-  const x = 0.3, y = 0.4, z = Math.sqrt(0.75)
+  const phase = seconds * 2 * Math.PI / knotPeriodSeconds
+  const tilt = 0.045 + 0.12 * Math.sin(phase)
+  const roll = 0.015 + 0.055 * Math.cos(phase)
+  const ct = Math.cos(tilt), st = Math.sin(tilt)
+  const cr = Math.cos(roll), sr = Math.sin(roll)
   return {
-    xx: c + t * x * x, xy: t * x * y - s * z, xz: t * x * z + s * y,
-    yx: t * y * x + s * z, yy: c + t * y * y, yz: t * y * z - s * x,
+    xx: cr, xy: -sr * ct, xz: -sr * st,
+    yx: sr, yy: cr * ct, yz: cr * st,
   }
 }
 

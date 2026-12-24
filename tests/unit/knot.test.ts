@@ -1,23 +1,25 @@
 import { expect, test } from "vitest"
-import { knotProjection, KnotWake } from "../../src/graphics/knot"
+import { knotPeriodSeconds, knotProjection, KnotWake } from "../../src/graphics/knot"
 
-test("the portrait keeps turning in one direction through a full 3D revolution", () => {
-  let previous = knotProjection(0)
-  for (let second = 1; second <= 90; second++) {
-    const next = knotProjection(second)
-    // An initially horizontal radius must always advance clockwise on screen.
-    const cross = previous.xx * next.yx - previous.yx * next.xx
-    const dot = previous.xx * next.xx + previous.yx * next.yx
-    const degrees = Math.atan2(cross, dot) * 180 / Math.PI
-    expect(degrees).toBeGreaterThan(2)
-    expect(degrees).toBeLessThan(6)
-    expect(Math.hypot(next.xx, next.xy, next.xz)).toBeCloseTo(1)
-    expect(Math.hypot(next.yx, next.yy, next.yz)).toBeCloseTo(1)
+test("the portrait stays front-facing and in motion through both turns and the loop seam", () => {
+  const start = knotProjection(0)
+  let previous = start
+  for (let frame = 1; frame <= knotPeriodSeconds * 60; frame++) {
+    const next = knotProjection(frame / 60)
+    // The front face retains at least 98% of its projected area.
+    expect(next.xx * next.yy - next.xy * next.yx).toBeGreaterThan(0.98)
+    expect(Math.abs(next.yx)).toBeLessThan(0.071)
+    // Measure the combined travel of a point on the rim and a fold in depth.
+    const travel = Math.hypot(
+      0.3 * (next.xx - previous.xx), 0.3 * (next.yx - previous.yx),
+      0.14 * (next.xz - previous.xz), 0.14 * (next.yz - previous.yz),
+    )
+    expect(travel).toBeGreaterThan(0.00013)
+    expect(travel).toBeLessThan(0.00016)
     previous = next
   }
-  expect(previous.xx).toBeCloseTo(1)
-  expect(previous.yy).toBeCloseTo(1)
-  expect(previous.xz).toBeCloseTo(0)
+  expect(previous.yx).toBeCloseTo(start.yx, 10)
+  expect(previous.yz).toBeCloseTo(start.yz, 10)
 })
 
 test("the wake parts nearby grains and settles even when the cursor stays put", () => {

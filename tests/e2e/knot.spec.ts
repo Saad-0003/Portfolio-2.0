@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test"
+import { knotPeriodSeconds } from "../../src/graphics/knot"
 
-test("About rotates on phones and desktops and respects reduced motion", async ({ page }) => {
+test("About moves on phones, tablets and desktops and respects reduced motion", async ({ page }) => {
   await page.goto("/about")
   const canvas = page.locator(".portrait canvas")
   const sample = () => canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL().length)
@@ -22,7 +23,7 @@ test("About rotates on phones and desktops and respects reduced motion", async (
   expect(await sample()).toBe(still)
 })
 
-test("a stroke scatters only its part of the rotating portrait", async ({ page, browserName }) => {
+test("a stroke scatters only its part of the moving portrait", async ({ page, browserName }) => {
   test.skip(browserName !== "chromium")
   await page.clock.install({ time: new Date("2026-01-01T12:00:00Z") })
   await page.goto("/about")
@@ -40,13 +41,14 @@ test("a stroke scatters only its part of the rotating portrait", async ({ page, 
   })
   const wake = await shot("wake")
   const untouched = await far()
-  // Compare the exact same orientation a revolution later, with the wake gone.
-  await page.clock.fastForward(90000)
+  // Compare the exact same orientation one loop later, with the wake gone.
+  const period = knotPeriodSeconds * 1000
+  await page.clock.fastForward(period)
   const settled = await shot("settled")
   expect(settled.equals(wake)).toBe(false)
   expect((await far()).equals(untouched)).toBe(true)
-  for (const seconds of [15, 30, 45, 60, 75]) {
-    await page.clock.fastForward(15000)
-    await shot(String(seconds))
+  for (const quarter of [1, 2, 3]) {
+    await page.clock.fastForward(period / 4)
+    await shot("quarter-" + quarter)
   }
 })
