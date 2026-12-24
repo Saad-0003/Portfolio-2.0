@@ -37,7 +37,8 @@ export class Collapse {
 
 // Preserve a shallow horizontal opening even on tall phone screens.
 export function gravityScale(width: number, height: number) {
-  return Math.min(1, Math.max(0.29, 0.72 * width / Math.max(1, height)))
+  const opening = width < 700 ? 0.75 : 0.72
+  return Math.min(1, Math.max(0.26, opening * width / Math.max(1, height)))
 }
 
 // Projected cross sections of the long upper stream, from its feathered tail

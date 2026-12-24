@@ -83,5 +83,7 @@ export function wave(count: number) {
 }
 
 export function mobileScale(w: number, h: number) {
-  return Math.min(1, Math.max(0.6, (w / Math.max(1, h)) * 0.82))
+  // Keep the folds proportional to the width, even on tall phone displays.
+  if (w > 1024) return Math.min(1, Math.max(0.6, (w / Math.max(1, h)) * 0.82))
+  return Math.min(1, Math.max(0.32, (w / Math.max(1, h)) * 1.04))
 }

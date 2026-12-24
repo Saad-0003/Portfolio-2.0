@@ -79,6 +79,12 @@ The navigation and contact changes were committed locally as `5660e96`. The Abou
 - Browser results across the initial run and targeted reruns cover 37 passing Chromium checks and 48 passing Firefox/WebKit checks. The latter skipped 26 Chromium-specific checks. Both Chromium axe scans passed. The copy-link test now uses the button's accessible name. Chromium sometimes consumed a tap after an abrupt emulated fling without issuing a click. The native swipe test now decelerates before release. That test and the interrupted snap regression both passed four consecutive runs.
 - Two Chromium samples measured median frame intervals of 16.6–16.7ms at 390px and 35.1–40ms at 1586px. Both reported zero layout shift. These measurements do not guarantee 60fps on desktop. See `evidence/performance.json` for the latest sample.
 
+## Mobile artwork and galleries · Improvements
+
+- Increased the resolution and contrast of phone particles, fitted the wave to narrow viewports and curved the inner streams around the gravity well. The mobile portrait now uses a denser field. The existing frame-time safeguards remain active.
+- Centered the slide numbers and progress line in both responsive galleries. Swipe, keyboard commands and taps on the line select slides. Removed the Playground footer across all sizes and individual studies. Living Fabric now uses diffuse shading, woven texture and a stitched edge.
+- Production build, lint, typecheck and 17 unit tests passed. The final targeted Playwright run passed 47 checks across Chromium, Firefox and WebKit. Ten Chromium-only checks were skipped on the other two engines. Mobile axe checks passed in both themes. Reviewed the 3× phone captures under `evidence/phone-*.png` as well as desktop and landscape views. Mobile results are emulated. No physical device measurements.
+
 ## Decisions to retain
 
 - Name alone at upper left. Fresh visits start in dark mode unless a theme was saved. Each activation turns the grains clockwise, alternating between the wave and one silver gravity well.

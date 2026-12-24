@@ -20,6 +20,7 @@ vec2 rotatePoint(vec2 p, float angle) {
 void main(){
   vec2 p=position.xy;
   float x=p.x, z=position.z;
+  float compact=1.-smoothstep(440.,760.,screenSize.x);
   float shift=grain.w*.52+z*.35;
   p.y+=.009*sin(13.*x+time*.56+shift)+.006*cos(21.*x-time*.39+z)+.0015*sin(time*.7+grain.x);
   p.x+=.0025*cos(time*.31+x*15.+z+shift);
@@ -50,6 +51,13 @@ void main(){
     float band=exp(-abs(radius-1.13)*7.);
     float facing=clamp(.48-.4*disk.x+.22*disk.y,.07,1.);
     gain+=blend*band*(.45+1.8*facing);
+    // Curl the inner streams around the eye on narrow displays. Rotate in
+    // elliptical coordinates to preserve the opening and feather the tails.
+    if(compact>0.){
+      float curl=compact*(.68-.96*smoothstep(1.1,8.5,radius));
+      orbit=rotatePoint(disk,curl)*vec2(.052,.046);
+      gain*=1.-compact*blend*smoothstep(7.8,9.5,radius);
+    }
     orbit.y*=orbitFit;
     // Stagger the rotation by fold and distance. The outer streams take
     // the long arc while the inner grains lead the turn.
@@ -95,8 +103,8 @@ void main(){
     p+=offset*best*width*mix(1.,.38*clearance,blend)/screenSize;
   }
   gl_Position=vec4(p.x*2.-1.,1.-p.y*2.,z*.01,1.);
-  gl_PointSize=max(1.,grain.z*dpr);
-  vLight=grain.y*(.95+.09*z)*gain*(1.-light*.07);
+  gl_PointSize=max(1.,grain.z*dpr*(1.-.09*compact));
+  vLight=grain.y*(.95+.09*z)*gain*(1.-light*.07)*(1.+compact*(.33+.2*blend));
 }`
 
 export const fragment = `

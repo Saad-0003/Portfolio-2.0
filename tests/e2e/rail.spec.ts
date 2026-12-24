@@ -71,13 +71,14 @@ test("project controls and keyboard work through tablet rotation", async ({ page
   await page.goto("/#projects")
   const active = page.locator(".reel-track [aria-current]")
   await expect(active).toBeInViewport()
-  await page.getByRole("button", { name: "Next project" }).click()
+  await expect(page.getByRole("button", { name: /^(Next|Previous) project/ })).toHaveCount(0)
+  await page.getByRole("button", { name: /Show project 2/ }).click()
   await expect(active).toContainText("FloodGuard AI")
   await page.waitForTimeout(550)
   await page.screenshot({ path: "evidence/projects-tablet.png" })
   await active.press("ArrowRight")
   await expect(active).toContainText("SmartAid")
-  await expect(page.getByRole("button", { name: "Next project" })).toBeDisabled()
+  await expect(page.getByRole("button", { name: /Show project 3/ })).toHaveAttribute("aria-current", "true")
   await page.getByLabel(/theme/).click()
   for (const [width, height] of [[1024, 768], [844, 390], [360, 800], [320, 640]]) {
     await page.setViewportSize({ width, height })
@@ -85,10 +86,15 @@ test("project controls and keyboard work through tablet rotation", async ({ page
     await page.waitForTimeout(500)
     await expect(active).toContainText("SmartAid")
     await expect(active).toBeInViewport()
+    const offset = await page.locator(".reel-count").evaluate((el) => {
+      const box = el.getBoundingClientRect()
+      return box.left + box.width / 2 - document.documentElement.clientWidth / 2
+    })
+    expect(Math.abs(offset)).toBeLessThan(1)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
     await page.screenshot({ path: "evidence/projects-" + width + "-" + test.info().project.name + ".png" })
   }
-  await page.getByRole("button", { name: "Previous project" }).click()
+  await page.getByRole("button", { name: /Show project 2/ }).click()
   await expect(active).toContainText("FloodGuard AI")
 })
 

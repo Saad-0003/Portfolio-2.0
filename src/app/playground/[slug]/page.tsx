@@ -1,7 +1,6 @@
 import { Experiment } from "@/components/Studies"
 import { notFound } from "next/navigation"
 import { studies } from "@/content"
-import { Footer } from "@/components/Footer"
 import { canonical } from "@/origin"
 
 export const dynamicParams = false
@@ -22,7 +21,6 @@ export default async function Detail(props: Props) {
   return (
     <div className="screen">
       <Experiment study={item} />
-      <Footer />
     </div>
   )
 }

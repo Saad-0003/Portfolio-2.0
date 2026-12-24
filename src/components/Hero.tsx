@@ -51,11 +51,14 @@ export function Hero() {
       if (!data || target.classList.contains("live")) return
       const targetPositions = data.target
       const w = target.clientWidth, h = target.clientHeight
-      canvas.width = w
-      canvas.height = h
+      const dpr = w < 700 ? Math.min(devicePixelRatio, 2) : 1
+      canvas.width = Math.round(w * dpr)
+      canvas.height = Math.round(h * dpr)
       const ctx = canvas.getContext("2d")!
+      ctx.scale(dpr, dpr)
       ctx.fillStyle = "white"
       const scale = collapsed ? gravityScale(w, h) : mobileScale(w, h)
+      const size = w < 700 ? 1.28 : 1.1
       const count = Math.min(data.position.length / 3, w <= 1024 ? grainCount(w, h) : 95000)
       for (let i = 0; i < count; i++) {
         if (collapsed) {
@@ -63,17 +66,17 @@ export function Hero() {
           ctx.fillRect(
             targetPositions[4 * i] * w,
             ((targetPositions[4 * i + 1] - 0.5) * scale + 0.5) * h,
-            1.1,
-            1.1,
+            size,
+            size,
           )
           continue
         }
-        ctx.globalAlpha = data.grain[4 * i + 1] * 0.87
+        ctx.globalAlpha = Math.min(1, data.grain[4 * i + 1] * (w < 700 ? 1.14 : 0.87))
         ctx.fillRect(
           data.position[3 * i] * w,
           ((data.position[3 * i + 1] - 0.5) * scale + 0.5) * h,
-          1.1,
-          1.1,
+          size,
+          size,
         )
       }
     }
@@ -91,7 +94,9 @@ export function Hero() {
     }
     const start = () => {
       // Reserve enough samples to rotate a phone without rebuilding the field.
-      const count = innerWidth < 700 ? Math.max(27000, grainCount(innerHeight, innerWidth)) : 95000
+      const count = innerWidth < 700
+        ? Math.max(27000, grainCount(innerWidth, innerHeight), grainCount(innerHeight, innerWidth))
+        : 95000
       const fallback = () => {
         if (!disposed && !data) finish(createField(count))
       }

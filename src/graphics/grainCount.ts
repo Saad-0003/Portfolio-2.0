@@ -5,5 +5,7 @@ import { mobileScale } from "./wave"
 export function grainCount(width: number, height: number) {
   const area = width * height
   if (width > 1024) return Math.min(95000, Math.max(27000, Math.round(area * 0.085)))
-  return Math.min(95000, Math.max(5500, Math.round(area * mobileScale(width, height) * 0.07)))
+  // Fine, tightly spaced points keep the ridges continuous on small screens.
+  const density = 0.09 + 0.075 * Math.max(0, Math.min(1, (820 - width) / 400))
+  return Math.min(95000, Math.max(8500, Math.round(area * mobileScale(width, height) * density)))
 }

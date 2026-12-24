@@ -3,11 +3,13 @@ import { studies } from "../../src/content"
 
 test("exhibit, controls and distinct inputs", async ({ page }) => {
   await page.goto("/playground")
+  await expect(page.locator("footer")).toHaveCount(0)
   await page.waitForTimeout(800)
   await page.screenshot({ path: "evidence/playground-" + test.info().project.name + ".png" })
   for (const study of studies) {
     await page.getByRole("link", { name: study.title }).click()
     await page.getByRole("button", { name: "Pause" }).click()
+    await expect(page.locator("footer")).toHaveCount(0)
     const art = page.locator(".experiment canvas")
     const sample = () => art.evaluate((c: HTMLCanvasElement) => c.toDataURL().length)
     await page.mouse.move(0, 0)

@@ -1,4 +1,3 @@
-import { ChevronLeft, ChevronRight } from "lucide-react"
 import { useLayoutEffect, useRef, type ReactNode } from "react"
 
 const number = (value: number) => String(value).padStart(2, "0")
@@ -104,6 +103,9 @@ export function Reel({
         if (next < 0 || next > last) return
         if (track.current?.contains(e.target as Node)) {
           track.current.querySelectorAll("a")[next].focus({ preventScroll: true })
+        } else {
+          e.currentTarget.querySelectorAll<HTMLButtonElement>(".reel-progress button")[next]
+            ?.focus({ preventScroll: true })
         }
         move(next)
       }}
@@ -144,19 +146,22 @@ export function Reel({
           <span className="sr-only" aria-live="polite" aria-atomic="true">
             {entries[active].title}, {active + 1} of {entries.length}
           </span>
-          <div className="reel-count" aria-hidden="true">
-            {number(active + 1)}
-            <span>
-              <i style={{ transform: `scaleX(${(active + 1) / entries.length})` }} />
-            </span>
-            {number(entries.length)}
+          <div className="reel-count">
+            <span aria-hidden="true">{number(active + 1)}</span>
+            <div className="reel-progress">
+              <i aria-hidden="true" style={{ transform: `scaleX(${(active + 1) / entries.length})` }} />
+              {entries.map((entry, i) => (
+                <button
+                  key={entry.slug}
+                  type="button"
+                  aria-label={`Show ${item} ${i + 1} of ${entries.length}, ${entry.title}`}
+                  aria-current={i === active ? "true" : undefined}
+                  onClick={() => move(i)}
+                />
+              ))}
+            </div>
+            <span aria-hidden="true">{number(entries.length)}</span>
           </div>
-          <button aria-label={"Previous " + item} disabled={active === 0} onClick={() => move(active - 1)}>
-            <ChevronLeft aria-hidden="true" />
-          </button>
-          <button aria-label={"Next " + item} disabled={active === last} onClick={() => move(active + 1)}>
-            <ChevronRight aria-hidden="true" />
-          </button>
         </div>
       )}
     </div>

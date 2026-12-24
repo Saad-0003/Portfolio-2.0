@@ -34,9 +34,9 @@ Playwright starts its own production server on loopback port 3219. Keep that por
 ## Routes and input
 
 - `/` starts in Cosmic Wave. Click, tap, Enter or Space moves the same particles clockwise into a gravity well and clockwise again back to the wave. Hover scatters nearby grains. Home and About follow the system motion preference.
-- `/#projects` connects native scroll to the project wheel. Use the arrows, arrow keys while focused, or Index. Phones, tablets and short windows use a horizontal snap gallery with swipe, arrow keys and buttons. Reduced motion uses a static list.
+- `/#projects` connects native scroll to the project wheel. Use the arrows, arrow keys while focused, or Index. Phones, tablets and short windows use a horizontal snap gallery. Swipe, use the arrow keys or tap a segment of the centered progress line. Reduced motion uses a static list.
 - `/projects/vend3d`, `/projects/floodguard` and `/projects/smartaid` are standalone case studies. Browser Back restores the originating selection.
-- `/playground` opens `double-vortex`, `living-fabric` and `ink-bloom` under that path. At 1024px and below, swipe or use the controls or left and right arrow keys to browse previews. Each canvas has instructions, pause and reset. Focus the art to use keyboard input.
+- `/playground` opens `double-vortex`, `living-fabric` and `ink-bloom` under that path. At 1024px and below, swipe, tap the progress line or use left and right arrow keys to browse previews. Each canvas has instructions, pause and reset. Focus the art to use keyboard input.
 - `/about` has the approved résumé and contact actions. On phones and tablets, Links expands horizontally beneath the biography. Tap again or press Escape to close.
 
 ## Editing
@@ -47,7 +47,7 @@ Replace `public/resume/Saad-Ali-Resume.pdf` only with a reviewed public PDF. Che
 
 ## Rendering
 
-The hero uses one Fiber scene with an orthographic camera, a single points draw and a clockwise half-turn controller and a shader-controlled blend. Its Canvas fallback samples the same geometry. On first visibility a web worker generates the particle buffers while the browser loads the WebGL scene. If workers are blocked, the same calculation runs locally on the main thread. On phones and tablets, the grain count follows the projected wave area. Adjust the draw range in `src/graphics/grainCount.ts` and timing thresholds in `src/graphics/quality.ts`. After sustained slow frames the renderer trims the draw range, waits through a cooldown, then drops DPR to 1. Initial DPR caps are 1.5 on desktop and 1.25 on phones. The studies and knot use Canvas 2D. Motion preferences, viewport visibility and page visibility determine animation activity.
+The hero uses one Fiber scene with an orthographic camera, a single points draw and a clockwise half-turn controller and a shader-controlled blend. Its Canvas fallback samples the same geometry. On first visibility a web worker generates the particle buffers while the browser loads the WebGL scene. If workers are blocked, the same calculation runs locally on the main thread. On phones and tablets, the grain count follows the projected wave area. Adjust the draw range in `src/graphics/grainCount.ts` and timing thresholds in `src/graphics/quality.ts`. After sustained slow frames the renderer trims the draw range, waits through a cooldown, then drops DPR to 1. Initial DPR caps are 1.5 on desktop and 2 on phones. The studies and knot use Canvas 2D. Motion preferences, viewport visibility and page visibility determine animation activity.
 
 ## Art and evidence
 

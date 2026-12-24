@@ -10,5 +10,7 @@ test("seed repeats and coordinates stay finite", () => {
     [8192, 100],
     [0, 0],
   ])
-    expect(mobileScale(w, h)).toBeGreaterThan(0.5)
+    expect(mobileScale(w, h)).toBeGreaterThanOrEqual(0.32)
+  for (const h of [740, 844, 920])
+    expect(mobileScale(390, h) * h).toBeCloseTo(390 * 1.04)
 })

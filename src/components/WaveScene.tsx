@@ -130,7 +130,7 @@ export default function WaveScene(props: SceneProps) {
   return (
     <Canvas
       orthographic
-      dpr={[1, innerWidth < 700 ? 1.25 : 1.5]}
+      dpr={[1, innerWidth < 700 ? 2 : 1.5]}
       frameloop={props.running ? "always" : "demand"}
       gl={{ alpha: true, antialias: false, powerPreference: "low-power" }}
       fallback={null}

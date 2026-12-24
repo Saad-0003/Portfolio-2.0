@@ -14,6 +14,15 @@ export function createCloth(preview: boolean) {
   const raster = surface.getContext("2d")!
   let image: ImageData
   let depth = new Float32Array(0)
+  // A repeatable plain weave, anchored to material coordinates as the folds move.
+  const weave = new Int8Array(128 * 128)
+  for (let i = 0; i < weave.length; i++) {
+    const x = i % 128, y = i >> 7
+    const over = ((x >> 1) + (y >> 1)) % 2
+    const yarn = (over ? x : y) % 2
+    const fleck = (Math.imul(i ^ (i >> 4), 2654435761) >>> 28) - 8
+    weave[i] = (yarn ? 5 : -5) + fleck * 0.7
+  }
 
   return function cloth(
     ctx: CanvasRenderingContext2D, time: number, pin: { x: number; y: number },
@@ -36,17 +45,17 @@ export function createCloth(preview: boolean) {
       const u = i / cols
       for (let j = 0; j <= rows; j++) {
         const v = j / rows, k = i * stride + j
-        const a = u * 8 - 2.4 * v - time * 0.82
-        const b = 14 * u + 4.2 * v + 1.35 * sin(a) - time * 0.48
-        const fold = b + 1.9 * sin(5.4 * v - 2.1 * u + time * 0.67)
-        const flutter = sin(25 * u - v * 7 + time * 1.2 + sin(b))
+        const a = u * 8 - 2.4 * v - time * 0.65
+        const fold = 19 * u + 2.4 * v + 1.7 * sin(4 * v + 3 * u - time * 0.55)
+        const ripple = 36 * u - 6 * v + 1.6 * sin(a) + time * 0.75
+        const crease = 2 * fold + 2.1 * sin(5 * v + a)
         const x = 0.09 + 0.82 * u
-        let py = 0.49 + (v - 0.5) * (0.45 + 0.08 * sin(a))
-          - 0.16 * (u - 0.5) + 0.106 * sin(a + 0.5) + 0.051 * cos(b)
-          + 0.026 * sin(6 * v + a) + 0.014 * flutter
-        let pz = 0.129 * cos(a) + 0.076 * sin(fold) + 0.017 * cos(2 * fold + v)
-          + 0.018 * flutter + 0.033 * cos(v * 8 - 2.5 * u)
-          + 0.005 * sin(41 * u + 7 * v - time + 1.3 * sin(fold))
+        let py = 0.5 + (v - 0.5) * (0.56 + 0.036 * sin(a))
+          - 0.13 * (u - 0.5) + 0.082 * sin(a + 0.35) + 0.03 * cos(fold)
+          + 0.014 * sin(ripple) + 0.009 * sin(crease)
+        let pz = 0.1 * cos(a) + 0.054 * sin(fold) + 0.015 * cos(crease)
+          + 0.012 * sin(ripple) + 0.028 * cos(v * 8 - 2.5 * u)
+          + 0.004 * sin(72 * u + 9 * v - time + 1.8 * sin(fold))
         if (held || age < 3.5) {
           const dx = (pin.x - x + 0.15 * (py - 0.5)) * aspect, dy = pin.y - py
           const r = sqrt(dx * dx + dy * dy)
@@ -60,8 +69,7 @@ export function createCloth(preview: boolean) {
       }
     }
 
-    // Normals from neighboring points drive broad highlights, fine satin
-    // sheen and the deeper shadows where the surface folds back on itself.
+    // Broad diffuse light and soft reflected light keep the cotton matte.
     for (let i = 0; i <= cols; i++) {
       const left = i ? stride : 0, right = i < cols ? stride : 0
       const dx = aspect * 0.82 * (left + right) / (stride * cols)
@@ -72,11 +80,9 @@ export function createCloth(preview: boolean) {
         const nx = (y[k + right] - y[k - left]) * dz - (z[k + right] - z[k - left]) * dy
         const ny = -dx * dz, nz = dx * dy
         const inv = (nz < 0 ? -1 : 1) / sqrt(nx * nx + ny * ny + nz * nz + 1e-15)
-        const diffuse = max(0, (-0.54 * nx - 0.68 * ny + 0.49 * nz) * inv)
-        const spec = max(0, (-0.32 * nx - 0.39 * ny + 0.86 * nz) * inv)
-        const rim = 1 - nz * inv
-        const ambient = 0.76 + 0.7 * z[k] + 0.12 * (1 - j / rows)
-        tone[k] = min(249, (27 + 125 * diffuse + 110 * (spec * spec * spec) ** 4 + 68 * rim ** 3) * ambient)
+        const diffuse = (-0.43 * nx - 0.56 * ny + 0.71 * nz) * inv
+        const ambient = 174 + 96 * z[k] - 12 * (j / rows)
+        tone[k] = min(248, ambient + 78 * diffuse)
       }
     }
 
@@ -117,12 +123,18 @@ export function createCloth(preview: boolean) {
             const coverage = min(1, (u0 - hem) * span, (0.95 + hem - u0) * span)
             if (coverage <= 0) continue
             depth[row] = distance
-            const fiber = ((row * 13 + x * 7) % 11) - 5
-            const color = shade + v * (nextTone - shade) + fiber
+            const along = (j - 1 + v) / rows
+            const threads = Math.floor(along * height * 0.56)
+            const fiber = weave[((threads & 127) << 7) + (x & 127)]
+            const seam = min((u0 - hem) * span, (0.95 + hem - u0) * span,
+              min(along, 1 - along) * height * 0.56)
+            const border = preview ? 4 : 8
+            const stitch = seam < border ? -9 : seam < border + 1 ? -32 : seam < border + 2 ? 8 : 0
+            const color = shade + v * (nextTone - shade) + fiber + stitch
             const index = (row * width + x) * 4
             pixels[index] = color
             pixels[index + 1] = color
-            pixels[index + 2] = color + 2
+            pixels[index + 2] = color - 3
             pixels[index + 3] = coverage * 255
           }
         }

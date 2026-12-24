@@ -2,10 +2,11 @@ import { expect, test } from "vitest"
 import { grainCount } from "../../src/graphics/grainCount"
 import { mobileScale } from "../../src/graphics/wave"
 
-test("phone and tablet waves keep a consistent density across rotations", () => {
+test("small screens draw denser folds within the particle budget", () => {
   for (const [w, h] of [[320, 640], [390, 844], [844, 390], [768, 1024], [1024, 768]]) {
     const density = grainCount(w, h) / (w * h * mobileScale(w, h))
-    expect(density).toBeCloseTo(0.07, 4)
+    expect(density).toBeCloseTo(w <= 420 ? 0.165 : w === 768 ? 0.09975 : 0.09, 4)
+    expect(grainCount(w, h)).toBeLessThanOrEqual(95000)
   }
 })
 

@@ -11,7 +11,7 @@ export function Knot() {
     const ctx = canvas.getContext("2d")!
     const random = randomSequence(420)
     const { cos, sin } = Math
-    const count = innerWidth < 600 ? 16000 : 44000
+    const count = innerWidth < 600 ? 23500 : 44000
     const field = new Float32Array(count * 5)
     // Two periodic splines define the twisting edges of a closed ribbon.
     const inner = [
@@ -102,7 +102,10 @@ export function Knot() {
           turn = 0.015 + 0.055 * sin(a * 0.35)
         const scale = 1 + 0.013 * sin(a * 0.6)
         const ct = cos(tilt), st = sin(tilt), cr = cos(turn), sr = sin(turn)
-        const pixel = Math.max(0.85, Math.min(1.4, w / 680))
+        const compact = innerWidth < 600
+        const pixel = compact
+          ? Math.max(1, Math.min(2.25, w / 360))
+          : Math.max(0.85, Math.min(1.4, w / 680))
         ctx.clearRect(0, 0, w, h)
         ctx.fillStyle = "#fff"
         for (let i = 0; i < count; i++) {
@@ -110,7 +113,7 @@ export function Knot() {
           const x = field[k],
             y = field[k + 1] * ct + field[k + 2] * st
           const size = (0.55 + field[k + 3] * 1.08) * pixel
-          ctx.globalAlpha = 0.1 + 0.49 * field[k + 4]
+          ctx.globalAlpha = compact ? 0.23 + 0.64 * field[k + 4] : 0.1 + 0.49 * field[k + 4]
           ctx.fillRect(
             w * (0.5 + scale * (x * cr - y * sr)),
             h * (0.51 + scale * (x * sr + y * cr)),
@@ -125,7 +128,7 @@ export function Knot() {
     const update = () => {
       cancelAnimationFrame(id)
       if (!visible || document.hidden) return
-      const dpr = Math.min(1.4, devicePixelRatio)
+      const dpr = Math.min(innerWidth < 600 ? 2 : 1.4, devicePixelRatio)
       const w = Math.floor(canvas.clientWidth * dpr), h = Math.floor(canvas.clientHeight * dpr)
       if (canvas.width !== w) canvas.width = w
       if (canvas.height !== h) canvas.height = h

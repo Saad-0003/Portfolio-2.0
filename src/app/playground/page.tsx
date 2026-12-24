@@ -1,4 +1,3 @@
-import { Footer } from "@/components/Footer"
 import { Exhibition } from "@/components/Studies"
 import { canonical } from "@/origin"
 
@@ -11,7 +10,6 @@ export default function Playground() {
         <p>Small experiments in motion and interaction.</p>
         <Exhibition />
       </section>
-      <Footer />
     </div>
   )
 }
