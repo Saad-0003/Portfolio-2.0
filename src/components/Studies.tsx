@@ -73,6 +73,7 @@ function Artwork({
     <canvas
       ref={canvas}
       className="study-art"
+      data-study={study.slug}
       aria-hidden={preview || undefined}
       tabIndex={preview ? undefined : 0}
       role={preview ? undefined : "application"}

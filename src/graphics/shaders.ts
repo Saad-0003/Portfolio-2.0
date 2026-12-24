@@ -1,9 +1,14 @@
+import { segments } from "./wake"
+
 export const vertex = `
 attribute vec4 grain;
 attribute vec4 target;
 uniform float blend, phase, impulse, light;
-uniform vec2 screenSize, mouse, origin, center;
-uniform float pull, time, dpr, fit, orbitFit;
+uniform vec2 screenSize, origin;
+uniform bool moving;
+uniform vec4 strokes[${segments}];
+uniform float forces[${segments}];
+uniform float time, dpr, fit, orbitFit;
 varying float vLight;
 
 const float PI = 3.14159265;
@@ -20,16 +25,6 @@ void main(){
   p.x+=.0025*cos(time*.31+x*15.+z+shift);
   p.y=.5+(p.y-.5)*fit;
   float gain=1.;
-
-  // Scatter individual grains with independent bearings. No displacement
-  // of an entire sheet, periodic ripple, cursor lens or hover highlight.
-  if(pull>0.001 && blend<1.){
-    vec2 delta=(p-mouse)*screenSize;
-    float radius=clamp(screenSize.x*.061,45.,98.);
-    float strength=max(0.,1.-dot(delta,delta)/(radius*radius));
-    vec2 scatter=vec2(cos(grain.x), sin(grain.x));
-    p+=(scatter*.24+delta/radius*.55)*radius*strength*strength*pull/screenSize;
-  }
 
   if(blend>0. || phase>0.){
     float distanceFromTap=length(position.xy-origin);
@@ -48,6 +43,13 @@ void main(){
       orbit=rotatePoint(orbit,.018*current);
       gain+=.17*blend*current;
     }
+    // A narrow accretion band with a brighter approaching side. The
+    // outer filaments feed into the same elliptical opening.
+    vec2 disk=orbit/vec2(.052,.046);
+    float radius=length(disk);
+    float band=exp(-abs(radius-1.13)*7.);
+    float facing=clamp(.48-.4*disk.x+.22*disk.y,.07,1.);
+    gain+=blend*band*(.45+1.8*facing);
     orbit.y*=orbitFit;
     // Stagger the rotation by fold and distance. The outer streams take
     // the long arc while the inner grains lead the turn.
@@ -60,14 +62,41 @@ void main(){
     local.y/=axis;
     local=rotatePoint(local,PI*turn);
     local.y*=axis;
-    float follow=1.-smoothstep(.13,.44,abs(orbit.x));
-    p=.5+local+m*(center*follow+vec2(.01,0.));
+    p=.5+local+vec2(.01*m,0.);
     float tip=smoothstep(.365,.47,abs(x-.5));
     gain*=mix(1.,target.w,m)*(1.-tip*4.*part*(1.-part));
   }
+  if(moving){
+    vec2 pixel=p*screenSize;
+    float width=clamp(screenSize.x*.033,23.,51.);
+    vec2 offset=vec2(0.);
+    float best=0.;
+    // Part grains across the swept path, carrying a little momentum
+    // downstream. Each grain has its own drag and lateral drift.
+    for(int i=0;i<${segments};i++){
+      if(forces[i]<.018) continue;
+      vec4 stroke=strokes[i];
+      vec2 v=stroke.zw-stroke.xy;
+      vec2 a=pixel-stroke.xy;
+      float len2=max(dot(v,v),1.);
+      vec2 d=a-v*clamp(dot(a,v)/len2,0.,1.);
+      float falloff=max(0.,1.-dot(d,d)/(width*width));
+      float force=forces[i]*falloff*falloff;
+      if(force>best){
+        best=force;
+        vec2 tangent=v*inversesqrt(len2);
+        vec2 normal=vec2(-tangent.y,tangent.x);
+        float seed=fract(grain.x*17.34+grain.z*5.7);
+        float side=sign(dot(d,normal)+z*3.);
+        offset=normal*side*(.2+.72*seed)+tangent*(.15+.28*z);
+      }
+    }
+    float clearance=smoothstep(1.02,1.6,length((p-vec2(.51,.5))/vec2(.052,.046*orbitFit)));
+    p+=offset*best*width*mix(1.,.38*clearance,blend)/screenSize;
+  }
   gl_Position=vec4(p.x*2.-1.,1.-p.y*2.,z*.01,1.);
   gl_PointSize=max(1.,grain.z*dpr);
-  vLight=grain.y*(.95+.09*z)*gain*(1.+light*.18);
+  vLight=grain.y*(.95+.09*z)*gain*(1.-light*.07);
 }`
 
 export const fragment = `
@@ -75,6 +104,6 @@ uniform float light;
 varying float vLight;
 void main(){
   float r=length(gl_PointCoord-.5)*2.;
-  vec3 graphite=mix(vec3(.045,.063,.102),vec3(.27,.31,.38),smoothstep(.18,.93,vLight));
+  vec3 graphite=vec3(mix(.12,.28,smoothstep(.16,.95,vLight)));
   gl_FragColor=vec4(mix(vec3(1.),graphite,light),vLight*(1.-smoothstep(.05,1.,r)));
 }`

@@ -52,8 +52,8 @@ const catalog: Project[] = [
     team: "Muhammad Ali designed the interface, Umair Haroon handled quality assurance and testing, and Muhammad Danish wrote the technical documentation.",
     stack: ["Flutter", "Dart", "llama.cpp", "SmolVLM2", "Qwen 2.5"],
     repo: "https://github.com/Saad-0003/Smart-Aid",
-    cover: "/art/smartaid.webp",
-    alt: "A phone above city streets with a pulse of orange light",
+    cover: "/art/smartaid-navy.webp",
+    alt: "SmartAid’s navy SOS screen above a city map traced by a blue route",
   },
 ]
 
@@ -68,7 +68,7 @@ export const studies = [
     slug: "living-fabric",
     title: "Living Fabric",
     instruction:
-      "Press and release to pluck the mesh, or move with the arrow keys and press Space.",
+      "Press and release to pluck the cloth, or move with the arrow keys and press Space.",
   },
   {
     slug: "ink-bloom",

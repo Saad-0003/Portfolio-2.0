@@ -73,17 +73,19 @@ export function gravity(position: Float32Array) {
     const side = x > 0 ? 1 : -1
     const u = Math.min(1, Math.abs(x) * 2.13)
     const k = 4 * i
-    if (u < 0.052) {
+    if (u < 0.087) {
       const angle = random() * Math.PI * 2
-      const radius = 1 + 0.055 * random() + 0.86 * random() ** 1.35
+      const radius = u < 0.029
+        ? 1.05 + 0.13 * random() + 0.024 * Math.cos(angle * 2)
+        : 1.03 + 0.97 * random() ** 1.3
       target[k] = 0.51 + 0.052 * radius * Math.cos(angle)
       target[k + 1] = 0.5 + 0.046 * radius * Math.sin(angle)
-      target[k + 2] = 0.74 / radius
-      target[k + 3] = 0.38
+      target[k + 2] = 1.08 / radius ** 1.5
+      target[k + 3] = u < 0.029 ? 0.53 : 0.37
       continue
     }
     // Give the broad outer folds more samples than the narrow inner lip.
-    const t = Math.abs(10.6 * ((1 - u) / 0.948) ** 1.42 + (random() - 0.5) * 0.85)
+    const t = Math.abs(10.6 * ((1 - u) / 0.913) ** 1.42 + (random() - 0.5) * 0.85)
     const roll = Math.cos(Math.PI * position[i * 3 + 2] + t * 0.33)
     const fold = 0.5 + 0.5 * Math.sign(roll) * (1 - (1 - Math.abs(roll)) ** 2.5)
     const layer = random()

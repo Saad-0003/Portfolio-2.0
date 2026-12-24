@@ -1,28 +1,33 @@
-import {expect,test} from "@playwright/test"
+import { expect, test } from "@playwright/test"
 
-test("wheel, index and native return",async({page})=>{
+test("wheel, index and native return", async ({ page }) => {
   await page.goto("/#projects")
   await expect(page.locator(".caption h3")).toHaveText("Vend3D")
   await page.getByLabel("Next project").click()
   await expect(page.locator(".counter")).toHaveText("02 / 03")
   await expect(page.locator(".caption h3")).toHaveText("FloodGuard AI")
   await page.waitForTimeout(950)
-  await page.screenshot({path:"evidence/gallery-"+test.info().project.name+".png"})
-  await page.getByRole("button",{name:"Index"}).click()
+  await page.screenshot({ path: "evidence/gallery-" + test.info().project.name + ".png" })
+  await page.getByRole("button", { name: "Index" }).click()
   await expect(page.locator(".compact li")).toHaveCount(3)
-  await expect(page.locator('.compact [aria-current] strong')).toHaveText('FloodGuard AI')
-  await page.screenshot({path:"evidence/index.png"})
-  await page.getByRole("button",{name:"Gallery"}).click()
+  await expect(page.locator(".compact [aria-current] strong")).toHaveText("FloodGuard AI")
+  await page.screenshot({ path: "evidence/index-" + test.info().project.name + ".png" })
+  await page.getByRole("button", { name: "Gallery" }).click()
   await expect(page.locator(".caption h3")).toHaveText("FloodGuard AI")
   await page.waitForTimeout(500)
   await page.locator(".caption a").press("ArrowDown")
   await expect(page.locator(".caption h3")).toHaveText("SmartAid")
+  const cover = page.getByAltText(/SmartAid.*navy SOS screen/)
+  await expect(cover).toBeInViewport()
+  await cover.evaluate((el: HTMLImageElement) => el.decode())
+  await page.waitForTimeout(650)
+  await page.screenshot({ path: "evidence/smartaid-gallery-" + test.info().project.name + ".png" })
   await page.keyboard.press("Control+Home")
-  await page.evaluate(()=>scrollTo(0,0))
+  await page.evaluate(() => scrollTo(0, 0))
   await expect(page.locator(".hero")).toBeInViewport()
 })
-test("reduced motion project list",async({page})=>{
-  await page.emulateMedia({reducedMotion:"reduce"})
+test("reduced motion project list", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
   await page.goto("/#projects")
   await expect(page.locator(".cards li")).toHaveCount(3)
   await expect(page.locator(".wheel")).toHaveCount(0)

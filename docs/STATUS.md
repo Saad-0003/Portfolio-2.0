@@ -23,6 +23,13 @@ The gravity well supersedes the Phase 3 network. The idle wave uses the same sam
 - Headless Chromium with software WebGL recorded median frame intervals of 23.6 ms at 1586 x 992 and 16.9 ms at 390 x 844. The desktop run did not sustain 60 fps. Mobile sizes and touch were emulated.
 - The local Ink Bloom comparison used a 1228 x 500 Canvas 2D surface with a forced readback, five warmup frames and 25 measured draws. With three added plumes the median was 263.6 ms before and 5.5 ms after. These are draw times, not end-to-end display latency.
 
+## Artwork review
+
+- SmartAid now uses navy concept artwork informed by the app's Flutter palette and SOS screen. The project gallery and case study share the same image. See `evidence/smartaid-gallery-chromium.png` and `evidence/smartaid-chromium.png`.
+- The wave and gravity well use a short history of pointer strokes. Grains part and settle while the eye stays fixed. Projects remains accessible through the header and ordinary scrolling. Light mode uses neutral graphite particles.
+- Double Vortex has layered spiral streams and two draggable centers. Living Fabric shades a deforming surface using its depth and normals. Ink Bloom keeps its previous rendering.
+- The review capture is `evidence/interaction-review.webm`. Lint, TypeScript, the production build, 14 unit tests and the two-theme Chromium accessibility audit passed. Phone coverage uses emulation.
+
 ## Decisions to retain
 
 - Name alone at upper left. Fresh visits start in dark mode unless a theme was saved. Each activation turns the grains clockwise, alternating between the wave and one silver gravity well.

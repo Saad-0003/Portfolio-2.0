@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef } from "react"
 import { BufferGeometry, Vector2, ShaderMaterial } from "three"
 import { Quality } from "@/graphics/quality"
 import { Collapse, gravityScale } from "@/graphics/gravity"
-import { useTheme } from "next-themes"
+import { Wake } from "@/graphics/wake"
 import { fragment, vertex } from "@/graphics/shaders"
 import { mobileScale, wave } from "@/graphics/wave"
 
@@ -25,7 +25,7 @@ function Grains({ field, pointer, tap, reduced, running, ready, active }: SceneP
   const quality = useRef(new Quality())
   const fraction = useRef(1)
   const motion = useMemo(() => new Collapse(), [])
-  const { resolvedTheme } = useTheme()
+  const wake = useMemo(() => new Wake(), [])
   const material = useRef<ShaderMaterial>(null)
   const initial = useMemo(
     () => ({
@@ -33,22 +33,26 @@ function Grains({ field, pointer, tap, reduced, running, ready, active }: SceneP
       impulse: { value: 0 },
       light: { value: 0 },
       origin: { value: new Vector2(0.5, 0.5) },
-      center: { value: new Vector2() },
+      strokes: { value: wake.path },
+      forces: { value: wake.strength },
       blend: { value: 0 },
       time: { value: 0 },
-      mouse: { value: new Vector2(0.5, 0.5) },
-      pull: { value: 0 },
+      moving: { value: false },
       screenSize: { value: new Vector2() },
       fit: { value: 1 },
       orbitFit: { value: 1 },
       dpr: { value: 1 },
     }),
-    [],
+    [wake],
   )
   useEffect(() => {
     // In demand mode a changed uniform alone does not schedule a render.
-    if (reduced) invalidate()
-  }, [active, reduced, resolvedTheme, invalidate])
+    if (!reduced) return
+    invalidate()
+    const observer = new MutationObserver(() => invalidate())
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] })
+    return () => observer.disconnect()
+  }, [active, reduced, invalidate])
   useEffect(() => {
     const lost = (e: Event) => {
       e.preventDefault()
@@ -81,7 +85,7 @@ function Grains({ field, pointer, tap, reduced, running, ready, active }: SceneP
     uniform.dpr.value = gl.getPixelRatio()
     uniform.fit.value = mobileScale(w, h)
     uniform.orbitFit.value = gravityScale(w, h)
-    uniform.light.value = Number(resolvedTheme === "light")
+    uniform.light.value = Number(document.documentElement.classList.contains("light"))
     if (running || reduced) motion.step(active, delta, reduced)
     uniform.blend.value = motion.blend
     uniform.phase.value = motion.phase
@@ -91,21 +95,12 @@ function Grains({ field, pointer, tap, reduced, running, ready, active }: SceneP
     if (running) {
       uniform.time.value = Reflect.get(window, "__waveTime") ?? uniform.time.value + delta
       const { x, y, active: hovering } = pointer.current
-      const mouse = uniform.mouse.value
-      const k = uniform.pull.value < 0.01 ? 1 : 1 - Math.exp(-delta * 24)
-      mouse.x += (x - mouse.x) * k
-      mouse.y += (y - mouse.y) * k
-      uniform.pull.value += (Number(hovering) - uniform.pull.value) * (1 - Math.exp(-delta * 12))
-      const center = uniform.center.value
-      const drift = 1 - Math.exp(-delta * 3.5)
-      const strength = hovering ? (w < 700 ? 0.45 : 0.8) : 0
-      center.x += ((x - 0.5) * 0.08 * strength - center.x) * drift
-      center.y += ((y - 0.5) * 0.06 * strength - center.y) * drift
+      uniform.moving.value = wake.update(x * w, y * h, hovering, delta)
       const flash = active && motion.phase < 0.52 ? 1 : 0
       uniform.impulse.value += (flash - uniform.impulse.value) * (1 - Math.exp(-delta * 18))
     } else if (reduced) {
-      uniform.pull.value = uniform.impulse.value = 0
-      uniform.center.value.set(0, 0)
+      uniform.impulse.value = 0
+      uniform.moving.value = wake.update(0, 0, false, 2)
     }
     if (!gl.getContext().isContextLost()) ready(true)
   })

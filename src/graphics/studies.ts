@@ -1,3 +1,4 @@
+import { createCloth } from "./cloth"
 import { randomSequence } from "./wave"
 import type { Study } from "../content"
 
@@ -18,13 +19,13 @@ export function createStudy(canvas: HTMLCanvasElement, slug: Study["slug"], prev
     release = -8
   const pin = { x: 0.5, y: 0.5 }
   const centers = [
-    { x: 0.36, y: 0.395 },
-    { x: 0.705, y: 0.68 },
+    { x: 0.338, y: 0.395 },
+    { x: 0.674, y: 0.65 },
   ]
   const plumes = [{ x: 0.38, y: 0.83, time: -3.7 }]
-  const count = vortex ? (preview ? 16600 : 32000) : 180
+  const count = vortex ? (preview ? 14000 : 25800) : 180
   const stars = Float32Array.from({ length: count * 4 }, random)
-  const grid = new Float32Array(fabric ? 2 * 161 * 101 : 0)
+  const cloth = fabric ? createCloth(preview) : null
 
   function inject(p: Point) {
     if (plumes.length >= 6) plumes.splice(1, 1)
@@ -68,92 +69,96 @@ export function createStudy(canvas: HTMLCanvasElement, slug: Study["slug"], prev
     }
   }
 
-  function spirals(w: number, h: number) {
-    const scale = Math.min(w, h)
-    ctx.fillStyle = "#fff"
-    for (let i = 0; i < count; i++) {
-      const side = i % 2,
-        dir = side ? 1 : -1,
-        center = centers[side]
-      const a = stars[4 * i],
-        b = stars[4 * i + 1],
-        c = stars[4 * i + 2],
-        d = stars[4 * i + 3]
-      let x, y
-      if (a < 0.12) {
-        // The bridge follows the live centers, carrying grains in both directions.
-        const u = (c + t * 0.13) % 1
-        const v = side ? u : 1 - u
-        x = (centers[0].x * (1 - v) + centers[1].x * v) * w
-        y =
-          (centers[0].y * (1 - v) + centers[1].y * v) * h +
-          sin(v * tau) * scale * 0.093 +
-          (d - 0.5) * scale * (0.025 + b ** 4 * 0.19)
-      } else {
-        const radius = ((side ? 0.275 : 0.345) * (a - 0.12)) / 0.88
-        const r = radius * (0.82 + b * 0.37)
-        const angle =
-          dir *
-            (Math.log(0.034 + r) * 3.15 +
-              t * (0.33 + 0.022 / (0.06 + r)) +
-              (Math.floor(c * 3) * tau) / 3 +
-              (b - 0.5) * (0.47 + 3.4 * d ** 4)) +
-          0.6
-        x = center.x * w + cos(angle) * r * scale
-        y = center.y * h + sin(angle) * r * scale * 0.87
-      }
-      ctx.globalAlpha = (0.34 + 0.65 * d) * (1 - 0.63 * a)
-      const size = (0.74 + 1.46 * b * b) * Math.max(0.85, scale / 680)
-      ctx.fillRect(x, y, size, size)
+  // Bake the radius, phase, luminosity and diameter once. A coherent
+  // spiral pattern carries a faster stream of particles through each arm.
+  const bridge = Math.floor(count * 0.092)
+  if (vortex) {
+    for (let i = bridge; i < count; i++) {
+      const k = i * 4
+      const u = stars[k], seed = stars[k + 1], v = stars[k + 2], dust = stars[k + 3]
+      const r = 0.022 + 0.978 * u ** 1.04
+      const scatter = (seed - 0.5) * (0.12 + 0.22 * r + 2.2 * dust ** 4)
+      stars[k] = r
+      stars[k + 1] = 3.85 * Math.log(r + 0.075) + PI * Math.floor(v * 2)
+        + scatter + 0.12 * Math.floor(v * 8) + 0.15 * sin(12 * r + 3 * v)
+      stars[k + 2] = (0.74 + 0.26 * seed) * (1 - r ** 3) * (1 - 0.15 * dust)
+      stars[k + 3] = 0.97 + 1.48 * dust ** 3
     }
-    ctx.globalAlpha = 1
   }
 
-  function mesh(w: number, h: number) {
-    const nx = preview ? 106 : 160,
-      ny = preview ? 68 : 100
-    const age = t - release
-    for (let i = 0; i <= nx; i++)
-      for (let j = 0; j <= ny; j++) {
-        const u = i / nx,
-          v = j / ny
-        const a = v * 5.8 + u * 2.1 - 0.65 + 0.16 * sin(t * 0.81 + u * 7)
-        const r = 0.112 + 0.196 * u + 0.09 * sin(9 * u + v * 3 + t * 0.4)
-        const x = 0.07 + u * 0.86 + 0.06 * sin(a * 1.6 + u * 5)
-        let y =
-          0.48 +
-          0.018 * u +
-          0.115 * sin(u * 5.6 - 0.6 + v * 1.9 + t * 0.45) +
-          r * sin(a + u * 2) +
-          0.071 * cos(12 * u + v * 4) +
-          0.062 * sin(v * 10 - u * 6 + t * 0.5)
-        if (held || age < 3.5) {
-          const dx = ((pin.x - x) * w) / h, dy = pin.y - y
-          const d2 = dx * dx + dy * dy
-          if (held) y -= 0.18 * exp(-d2 * 24)
-          else {
-            const d = Math.sqrt(d2)
-            y += 0.128 * cos(34 * d - age * 11) * exp(-age * 1.7 - 16 * (d - age * 0.37) ** 2)
-          }
-        }
-        const k = 2 * (i * (ny + 1) + j)
-        grid[k] = w * x
-        grid[k + 1] = h * (0.5 + (y - 0.47) * (preview ? 0.92 : 0.91))
-      }
-    for (let pass = 0; pass < 2; pass++) {
-      const rows = pass ? nx : ny,
-        cols = pass ? ny : nx
-      for (let i = 0; i <= rows; i++) {
-        ctx.strokeStyle = silver((pass ? 0.31 : 0.48) * (0.74 + 0.24 * cos(i * 0.042 + t * 0.24)))
-        ctx.lineWidth = Math.max(0.72, h / 850)
+  function spirals(w: number, h: number) {
+    const scale = Math.min(w, h)
+    const size = Math.max(0.95, scale / 465)
+    const x0 = centers[0].x * w, y0 = centers[0].y * h
+    const dx = centers[1].x * w - x0, dy = centers[1].y * h - y0
+    const separation = Math.max(1, Math.hypot(dx, dy))
+    const bend = Math.min(scale * 0.13, separation * 0.18)
+    for (let side = 0; side < 2; side++) {
+      const cx = x0 + side * dx, cy = y0 + side * dy
+      const radius = (side ? 0.372 : 0.42) * scale
+      const dir = side ? -1 : 1
+      const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, radius)
+      glow.addColorStop(0, silver(0.98))
+      glow.addColorStop(0.055, silver(0.78))
+      glow.addColorStop(0.16, silver(0.28))
+      glow.addColorStop(0.46, silver(0.105))
+      glow.addColorStop(1, silver(0))
+      ctx.save()
+      ctx.translate(cx, cy)
+      ctx.rotate(side ? -0.34 : 0.31)
+      ctx.scale(1, side ? 0.72 : 0.82)
+      ctx.fillStyle = glow
+      ctx.fillRect(-radius, -radius, radius * 2, radius * 2)
+      // Fine continuous streams between the grains make the arms visible
+      // even when the canvas is small or the device scale is low.
+      ctx.strokeStyle = "#fff"
+      ctx.lineWidth = Math.max(0.65, scale / 770)
+      for (let strand = 0; strand < 38; strand++) {
         ctx.beginPath()
-        for (let j = 0; j <= cols; j++) {
-          const k = 2 * (pass ? i * (ny + 1) + j : j * (ny + 1) + i)
-          ctx.lineTo(grid[k], grid[k + 1])
+        const jitter = stars[4 * strand + 2]
+        ctx.globalAlpha = 0.032 + 0.06 * jitter
+        for (let j = 0; j <= 112; j++) {
+          const r = 0.032 + (0.49 + jitter * 0.35) * j / 112
+          const v = (strand % 2) * 0.5 + 0.5 * jitter
+          const base = 3.85 * Math.log(r + 0.075) + PI * Math.floor(v * 2)
+            + 0.12 * Math.floor(v * 8) + 0.15 * sin(12 * r + 3 * v)
+          const a = dir * (base + t * 0.34 + 0.18 * sin(13 * r - t * 1.8 + base))
+          ctx.lineTo(radius * r * cos(a), radius * r * sin(a))
         }
         ctx.stroke()
       }
+      ctx.restore()
+      // Transform points instead of rotating thousands of tiny rectangles.
+      const tilt = side ? -0.34 : 0.31
+      const cr = cos(tilt), sr = sin(tilt), squash = side ? 0.72 : 0.82
+      ctx.fillStyle = "#fff"
+      for (let i = bridge + side; i < count; i += 2) {
+        const k = i * 4, r = stars[k]
+        const current = 13 * r - t * 1.8 + stars[k + 1]
+        const a = dir * (stars[k + 1] + t * 0.34 + 0.18 * sin(current))
+        const dist = radius * r
+        const light = 0.84 + 0.16 * cos(current)
+        ctx.globalAlpha = stars[k + 2] * light
+        const grain = size * stars[k + 3]
+        const px = dist * cos(a), py = dist * sin(a) * squash
+        ctx.fillRect(cx + cr * px - sr * py, cy + sr * px + cr * py, grain, grain)
+      }
+      ctx.globalAlpha = 1
     }
+    // A curved tidal bridge bends with the line between the two draggable cores.
+    ctx.fillStyle = "#fff"
+    for (let i = 0; i < bridge; i++) {
+      const k = i * 4
+      const flow = (stars[k] + t * 0.12) % 1
+      const u = i % 2 ? flow : 1 - flow
+      const offset = bend * (sin(u * tau) + (stars[k + 1] - 0.5) *
+        (0.34 + 1.7 * stars[k + 2] ** 3) + 0.105 * sin(u * 13 + t + stars[k + 3]))
+      const grain = (0.81 + stars[k + 3]) * size
+      ctx.globalAlpha = (0.17 + stars[k + 3] * 0.4) * Math.min(1, separation / (scale * 0.55))
+      ctx.fillRect(x0 + dx * u - dy / separation * offset,
+        y0 + dy * u + dx / separation * offset, grain, grain)
+    }
+    ctx.globalAlpha = 1
   }
 
   // Each plume shares a curling spine. Sample its cross-section once per
@@ -212,9 +217,9 @@ export function createStudy(canvas: HTMLCanvasElement, slug: Study["slug"], prev
     const { width: w, height: h } = canvas
     ctx.clearRect(0, 0, w, h)
     if (vortex) spirals(w, h)
-    else if (fabric) mesh(w, h)
+    else if (cloth) cloth(ctx, t, pin, held, t - release)
     else ink(w, h)
-    if (!preview && !vortex && document.activeElement === canvas) {
+    if (!preview && !vortex && canvas.matches(":focus-visible")) {
       ctx.strokeStyle = silver(0.85)
       ctx.beginPath()
       ctx.arc(w * pin.x, h * pin.y, 9, 0, tau)

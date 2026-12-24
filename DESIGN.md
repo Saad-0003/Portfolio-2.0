@@ -7,8 +7,8 @@ colors:
   muted: "#bcbcbc"
   edge: "#ffffff30"
   light-paper: "#f7f7f5"
-  light-ink: "#191b20"
-  light-muted: "#4f535d"
+  light-ink: "#202020"
+  light-muted: "#525250"
   light-edge: "#17171738"
 typography:
   brand:
@@ -70,7 +70,7 @@ components:
 
 **Creative North Star: "The Silver Wave"**
 
-Silver grains trace a wave across charcoal. A tap turns the same grains clockwise into a silver gravity well. A second tap completes the turn back to the wave. The name and navigation stay at the edges so the visitor can follow the change.
+Silver grains trace a wave across charcoal. A tap turns the same grains clockwise into a silver gravity well. A second tap completes the turn back to the wave. Grains part along the pointer path and settle in its wake. The gravity well keeps a fixed center. The name and navigation stay at the edges so the visitor can follow the change.
 
 Project screenshots take the same central space as the wave. Thin outlines and light lettering carry through to the quieter reading pages.
 
@@ -82,7 +82,7 @@ Project screenshots take the same central space as the wave. Thin outlines and l
 
 ## Colors
 
-Dark is the default. The light theme swaps all four CSS variables together.
+Dark is the default. The light theme pairs neutral graphite grains with porcelain paper. Switch the palette immediately without restarting the animation.
 
 - **Paper** sets a charcoal or porcelain background.
 - **Ink** draws primary text, the current route marker and keyboard focus.

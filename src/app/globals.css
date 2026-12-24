@@ -15,16 +15,13 @@
 :root.light {
   color-scheme: light;
   --paper: #f7f7f5;
-  --ink: #191b20;
-  --muted: #4f535d;
+  --ink: #202020;
+  --muted: #525250;
   --edge: #17171738;
 }
 body {
   background: var(--paper);
   color: var(--ink);
-  transition:
-    background-color 0.42s,
-    color 0.42s;
   font-weight: 280;
   -webkit-font-smoothing: antialiased;
 }
@@ -137,13 +134,13 @@ nav a {
   box-shadow: 0 4px 16px #282c380b;
 }
 .light .nav-pill {
-  background: #dfe2e8;
-  box-shadow: inset 0 1px 1px #2832460d;
+  background: #e3e3df;
+  box-shadow: inset 0 1px 1px #2222220d;
 }
 .light .hero,
 .light .portrait,
 .light .experiment {
-  background: radial-gradient(ellipse at 50% 49%, #e3e6ed 0%, #eff0f2 42%, transparent 72%);
+  background: radial-gradient(ellipse at center, #e9e9e6, transparent 70%);
 }
 .hero,
 .screen {
@@ -283,8 +280,8 @@ footer a:is(:hover, :focus-visible) svg {
   display: none;
 }
 .light .surface > canvas,
-.light .study-art {
-  filter: brightness(0.14) sepia(0.4) hue-rotate(180deg) saturate(1.6);
+.light .study-art:not([data-study="living-fabric"]) {
+  filter: brightness(0.16);
 }
 .art-hit {
   position: absolute;
