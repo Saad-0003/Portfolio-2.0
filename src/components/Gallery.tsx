@@ -8,7 +8,6 @@ import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { ArrowUpRight, ChevronUp, ChevronDown, List, GalleryVerticalEnd } from "lucide-react"
 import { projects } from "@/content"
 import { panel, wheel } from "@/graphics/wheel"
-import { Footer } from "./Footer"
 import { ProjectRail } from "./ProjectRail"
 
 gsap.registerPlugin(useGSAP, ScrollTrigger)
@@ -299,7 +298,7 @@ export function Gallery() {
             </div>
           </>
         )}
-        <Footer>
+        <footer>
           {total > 1 && (
             <button className="view-mode" onClick={switchView}>
               {index ? (
@@ -315,7 +314,7 @@ export function Gallery() {
               )}
             </button>
           )}
-        </Footer>
+        </footer>
       </div>
     </section>
   )

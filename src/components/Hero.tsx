@@ -2,6 +2,7 @@
 import dynamic from "next/dynamic"
 import { Component, useCallback, useEffect, useRef, useState } from "react"
 import { gravity, gravityScale } from "@/graphics/gravity"
+import { grainCount } from "@/graphics/grainCount"
 import { mobileScale, wave } from "@/graphics/wave"
 
 const Scene = dynamic(() => import("./WaveScene"), { ssr: false })
@@ -37,7 +38,9 @@ export function Hero() {
     const target = surface.current!
     const canvas = poster.current!
     const motion = matchMedia("(prefers-reduced-motion: reduce)")
-    const data = wave(innerWidth < 700 ? 27000 : 95000)
+    // Reserve enough samples to rotate a phone without rebuilding the field.
+    const capacity = innerWidth < 700 ? Math.max(27000, grainCount(innerHeight, innerWidth)) : 95000
+    const data = wave(capacity)
     const targetPositions = gravity(data.position)
     let collapsed = false
     const draw = (value = collapsed) => {
@@ -48,7 +51,8 @@ export function Hero() {
       const ctx = canvas.getContext("2d")!
       ctx.fillStyle = "white"
       const scale = collapsed ? gravityScale(w, h) : mobileScale(w, h)
-      for (let i = 0; i < data.position.length / 3; i++) {
+      const count = Math.min(data.position.length / 3, w <= 1024 ? grainCount(w, h) : 95000)
+      for (let i = 0; i < count; i++) {
         if (collapsed) {
           ctx.globalAlpha = data.grain[4 * i + 1] * targetPositions[4 * i + 3]
           ctx.fillRect(
@@ -143,7 +147,10 @@ export function Hero() {
             const scale = mobileScale(rect.width, rect.height)
             // Find a nearby visible grain even for taps in empty space.
             let best = Infinity
-            for (let i = 0; i < field.position.length; i += 24) {
+            const limit = rect.width <= 1024
+              ? Math.min(field.position.length, 3 * grainCount(rect.width, rect.height))
+              : field.position.length
+            for (let i = 0; i < limit; i += 24) {
               const px = field.position[i], py = field.position[i + 1]
               const dx = (px - x) * rect.width
               const dy = ((py - 0.5) * scale + 0.5 - y) * rect.height

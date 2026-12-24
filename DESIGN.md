@@ -116,7 +116,8 @@ Use a 1px outline around the navigation capsule and study previews. Round static
 - **Gallery** uses the wheel for multiple projects from 1025px wide and 630px tall with motion enabled. Each additional project adds 80svh of scroll. Up and Down keys and chevrons change projects. Disable the end controls at 32% opacity. Announce the caption politely and keep a focusable project link.
 - **Gallery alternatives** use horizontal scroll snapping with adjacent covers, arrow controls and a position indicator on smaller screens. Reduced motion uses a static vertical list. Index offers compact text rows. Restore the selected project and keyboard focus on return.
 - **Playground** previews respond to hover and focus on desktop. On phones and tablets, use the Projects swipe controls and animate only the centered, visible preview. With reduced motion, keep previews still and button navigation instant. Each study pairs pointer interaction with arrow keys and Space, visible instructions, pause and reset.
-- **About** uses a Links button on phones and tablets. Expand the four contact links below it in 50px rows with the existing arrow treatment. Keep the drawer collapsed on arrival.
+- **About** uses a compact rounded Links button on phones and tablets. Extend its outline horizontally to reveal all four destinations in one row. Keep the labels visible, using outbound arrows where space permits. Tap again or press Escape to close.
+- **Home footers** show the location and copyright on the hero. Center the Index or Gallery action by itself in Projects.
 - **Copy link** on case studies confirms success with a toast. On failure, focus and select the value in a read-only field.
 
 ## Do's and Don'ts

@@ -44,7 +44,15 @@ At 1024 CSS pixels and below, Playground shares the Projects scroll snapping, ke
 - Lint, strict TypeScript, 14 unit tests and the production build passed. The targeted Playwright run covered `rail`, `studies`, `mobile`, `contact` and `responsive`. Across Chromium, Firefox and WebKit, 39 passed and 6 Chromium-only cases were skipped on the other engines.
 - Checked both themes, short screens, the 1024/1025 boundary, rotation, arrow keys, focus, both return paths, reduced motion and the experiment controls. Chromium touch emulation covered horizontal swipes, vertical scrolling over a preview and drawer taps. Physical devices and their frame rates remain unverified.
 - Chromium axe found no violations in either theme on desktop or phone Playground and About, including both drawer states. The desktop preview also passed idle, hover and focus checks and retained the Projects wheel. Local captures include `evidence/studies-phone-chromium.png`, `evidence/studies-tablet-chromium.png`, `evidence/studies-844-chromium.png`, `evidence/about-phone-chromium.png`, `evidence/links-phone-chromium.png` and `evidence/links-tablet-chromium.png`.
-- The approved history through `96aa4ec` was pushed to `Saad-0003/Portfolio-2.0` on `refactor/portfolio-gravity`. The responsive changes are local for review.
+- The approved history through `96aa4ec` was pushed to `Saad-0003/Portfolio-2.0` on `refactor/portfolio-gravity`. The responsive gallery and original drawer were committed locally as `6dced74`.
+
+## Home and horizontal Links review
+
+The hero retains the location and copyright. Projects keeps only its centered view switch. The new phone and tablet Links button opens sideways into one row and closes on another tap or Escape. The desktop About layout and portrait are unchanged.
+
+- The mobile wave and well now use a shared particle count based on the projected wave area. Fixed-time 1586 × 992 desktop captures matched byte for byte. Compare `evidence/hero-before-390-3-wave.png` and `evidence/hero-after-390-3-wave.png`. Additional captures include `evidence/hero-after-768-1-wave.png`, `evidence/gallery-chromium.png`, `evidence/links-tray-touch.png` and `evidence/links-tablet-chromium.png`.
+- Lint, strict types, 16 unit tests and the production build passed. Across Chromium, Firefox and WebKit, 39 browser checks passed and 12 Chromium-only checks were skipped on other engines. Coverage included widths from 320 to 1024, keyboard focus, touch, reduced motion, gravity transitions and the desktop gallery. A separate Chromium check verified the Canvas fallback round trip.
+- Chromium axe found no violations in either theme on desktop Home, Projects and About or phone Playground and About. Touch was emulated. Physical-device rendering and frame rates remain unverified.
 
 ## Decisions to retain
 

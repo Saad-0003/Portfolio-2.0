@@ -3,6 +3,11 @@ import { expect, test } from "@playwright/test"
 test("wheel, index and native return", async ({ page }) => {
   await page.goto("/#projects")
   await expect(page.locator(".caption h3")).toHaveText("Vend3D")
+  await expect(page.locator(".hero footer")).toContainText("GMT+5")
+  await expect(page.locator(".hero footer")).toContainText(/© \d{4} Saad Ali/)
+  await expect(page.locator("#projects footer")).toHaveText("Index")
+  const mode = (await page.locator(".view-mode").boundingBox())!
+  expect(Math.abs(mode.x + mode.width / 2 - page.viewportSize()!.width / 2)).toBeLessThan(2)
   await page.getByLabel("Next project").click()
   await expect(page.locator(".counter")).toHaveText("02 / 03")
   await expect(page.locator(".caption h3")).toHaveText("FloodGuard AI")
@@ -10,6 +15,7 @@ test("wheel, index and native return", async ({ page }) => {
   await page.screenshot({ path: "evidence/gallery-" + test.info().project.name + ".png" })
   await page.getByRole("button", { name: "Index" }).click()
   await expect(page.locator(".compact li")).toHaveCount(3)
+  await expect(page.locator("#projects footer")).toHaveText("Gallery")
   await expect(page.locator(".compact [aria-current] strong")).toHaveText("FloodGuard AI")
   await page.screenshot({ path: "evidence/index-" + test.info().project.name + ".png" })
   await page.getByRole("button", { name: "Gallery" }).click()
@@ -30,5 +36,6 @@ test("reduced motion project list", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" })
   await page.goto("/#projects")
   await expect(page.locator(".cards li")).toHaveCount(3)
+  await expect(page.locator("#projects footer")).toHaveText("Index")
   await expect(page.locator(".wheel")).toHaveCount(0)
 })

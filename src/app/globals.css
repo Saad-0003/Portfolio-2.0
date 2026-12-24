@@ -542,6 +542,10 @@ footer a:is(:hover, :focus-visible) svg {
 .project-rail footer {
   margin-top: 0;
 }
+#projects footer {
+  display: flex;
+  justify-content: center;
+}
 @media (max-width: 540px) {
   .project-rail .screen {
     padding-top: max(126px, calc(var(--cap) + 98px));
@@ -1006,57 +1010,81 @@ footer a:is(:hover, :focus-visible) svg {
   .about p {
     font-size: clamp(17px, 3vw, 21px);
   }
+  .about article {
+    width: 100%;
+    container-type: inline-size;
+  }
   .contact-drawer {
+    --trigger: clamp(68px, 23cqi, 96px);
+    --tray: min(100cqi, 540px);
+    display: flex;
+    width: var(--trigger);
+    overflow: clip;
     margin-top: 24px;
-    border-block: 1px solid var(--edge);
-    scroll-margin-bottom: max(18px, env(safe-area-inset-bottom));
+    border: 1px solid var(--edge);
+    border-radius: 13px;
+    transition: width 320ms cubic-bezier(.22, 1, .36, 1);
+  }
+  .contact-drawer:has([aria-expanded="true"]) {
+    width: var(--tray);
   }
   .contact-drawer button,
   .contact a {
     display: flex;
-    width: 100%;
     align-items: center;
-    justify-content: space-between;
-    min-height: 50px;
-    font-size: 18px;
+    justify-content: center;
+    min-height: 46px;
+    min-width: 44px;
+    outline-offset: -3px;
+    border-radius: 12px;
+  }
+  .contact-drawer button {
+    flex: 0 0 calc(var(--trigger) - 2px);
+    gap: clamp(3px, 1.5cqi, 10px);
+    font-size: clamp(15px, 4.6cqi, 17px);
+    transition: background-color 180ms;
   }
   .contact-drawer button svg {
-    transition: transform 260ms ease-out;
+    transition: transform 280ms ease-out;
   }
-  .contact-drawer button:is(:hover, :active) {
-    color: var(--muted);
+  .contact-drawer button:is(:hover, :active, [aria-expanded="true"]) {
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
   }
   .contact-drawer button[aria-expanded="true"] svg {
     transform: rotate(180deg);
   }
   #contact-links {
-    display: grid;
-    grid-template-rows: 0fr;
+    flex: 0 0 calc(var(--tray) - var(--trigger));
+    min-width: 0;
     opacity: 0;
     visibility: hidden;
-    transition:
-      grid-template-rows 280ms cubic-bezier(.22, 1, .36, 1),
-      opacity 180ms,
-      visibility 0s 280ms;
+    transition: opacity 150ms, visibility 0s 150ms;
   }
   [aria-expanded="true"] + #contact-links {
-    grid-template-rows: 1fr;
     opacity: 1;
     visibility: visible;
-    transition-delay: 0s;
+    transition-delay: 60ms, 0s;
   }
   .contact {
-    display: block;
-    overflow: hidden;
+    flex-wrap: nowrap;
+    justify-content: space-evenly;
+    gap: 4px;
+    overflow-x: auto;
     margin: 0;
+    padding-inline: 4px;
+    font-size: clamp(14px, 4.2cqi, 17px);
   }
   .contact a {
-    border-top: 1px solid var(--edge);
+    flex: none;
     color: var(--muted);
-    outline-offset: -2px;
   }
   .contact a:is(:hover, :focus-visible) {
     color: var(--ink);
+  }
+}
+@media (max-width: 560px) {
+  .contact a svg {
+    display: none;
   }
 }
 @media (max-width: 460px) {

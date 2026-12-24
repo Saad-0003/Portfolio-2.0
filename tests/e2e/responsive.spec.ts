@@ -137,6 +137,8 @@ test("Links disclosure, focus order, short screens and desktop contacts", async 
   await expect(toggle).toHaveAttribute("aria-expanded", "false")
   await expect(toggle).toHaveAttribute("aria-controls", "contact-links")
   await expect(links).toHaveCount(0)
+  const closed = (await toggle.boundingBox())!
+  expect(closed.width).toBeLessThan(100)
   await toggle.press("Enter")
   await expect(toggle).toHaveAttribute("aria-expanded", "true")
   await expect(links).toHaveText(["Email", "GitHub", "LinkedIn", "Résumé"])
@@ -147,8 +149,23 @@ test("Links disclosure, focus order, short screens and desktop contacts", async 
     await page.keyboard.press("Tab")
     await expect(links.first()).toBeFocused()
   }
-  const rects = await links.evaluateAll((items) => items.map((a) => a.getBoundingClientRect()))
-  expect(rects.every((r, i) => r.height >= 44 && (!i || r.top >= rects[i - 1].bottom))).toBe(true)
+  for (const width of [390, 320, 360, 540, 561, 768, 1024]) {
+    await page.setViewportSize({ width, height: 844 })
+    await expect.poll(() => links.evaluateAll((items) => {
+      const tray = document.querySelector(".contact-drawer")!.getBoundingClientRect()
+      const button = document.querySelector(".contact-drawer button")!.getBoundingClientRect()
+      const rects = items.map((a) => a.getBoundingClientRect())
+      return rects.length === 4 && rects.every((r, i) =>
+        r.height >= 44 && r.width >= 44 && r.top === button.top &&
+        r.left >= (i ? rects[i - 1] : button).right && r.right <= tray.right,
+      )
+    })).toBe(true)
+  }
+  await links.last().press("Escape")
+  await expect(toggle).toBeFocused()
+  await expect(links).toHaveCount(0)
+  await toggle.press("Enter")
+  await expect(links).toHaveCount(4)
   await toggle.press("Space")
   await expect(links).toHaveCount(0)
   await expect(toggle).toBeFocused()

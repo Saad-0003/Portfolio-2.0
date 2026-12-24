@@ -3,6 +3,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber"
 import { useEffect, useMemo, useRef } from "react"
 import { BufferGeometry, Vector2, ShaderMaterial } from "three"
 import { Quality } from "@/graphics/quality"
+import { grainCount } from "@/graphics/grainCount"
 import { Collapse, gravityScale } from "@/graphics/gravity"
 import { Wake } from "@/graphics/wake"
 import { fragment, vertex } from "@/graphics/shaders"
@@ -76,7 +77,7 @@ function Grains({ field, pointer, tap, reduced, running, ready, active }: SceneP
       if (tier === 1) fraction.current = 0.64
       if (tier === 2) setDpr(1)
     }
-    const capacity = Math.min(field.position.length / 3, Math.max(27000, Math.round(w * h * 0.085)))
+    const capacity = Math.min(field.position.length / 3, grainCount(w, h))
     const drawCount = Math.round(capacity * fraction.current)
     if (geometry.current && geometry.current.drawRange.count !== drawCount)
       geometry.current.setDrawRange(0, drawCount)

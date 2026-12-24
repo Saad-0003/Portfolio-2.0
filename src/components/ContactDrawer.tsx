@@ -1,39 +1,34 @@
 "use client"
 
-import { ChevronDown } from "lucide-react"
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import { ChevronRight } from "lucide-react"
+import { useRef, useState, type ReactNode } from "react"
 import { useCompact } from "./useCompact"
 
 export function ContactDrawer({ children }: { children: ReactNode }) {
   const compact = useCompact()
   const [open, setOpen] = useState(false)
-  const drawer = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (compact && open && matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      drawer.current?.scrollIntoView({ block: "nearest" })
-    }
-  }, [compact, open])
+  const trigger = useRef<HTMLButtonElement>(null)
 
   return (
-    <div className="contact-drawer" ref={drawer}>
+    <div
+      className="contact-drawer"
+      onKeyDown={(event) => {
+        if (compact && open && event.key === "Escape") {
+          trigger.current?.focus()
+          setOpen(false)
+        }
+      }}
+    >
       <button
+        ref={trigger}
         type="button"
         aria-expanded={open}
         aria-controls="contact-links"
         onClick={() => setOpen(!open)}
       >
-        Links <ChevronDown aria-hidden="true" size={20} />
+        Links <ChevronRight aria-hidden="true" size={17} />
       </button>
-      <div
-        id="contact-links"
-        inert={compact && !open}
-        onTransitionEnd={(e) => {
-          if (open && e.propertyName === "grid-template-rows") {
-            drawer.current?.scrollIntoView({ block: "nearest", behavior: "smooth" })
-          }
-        }}
-      >
+      <div id="contact-links" inert={compact && !open}>
         <div className="contact">{children}</div>
       </div>
     </div>
