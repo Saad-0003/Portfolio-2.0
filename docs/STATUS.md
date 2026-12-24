@@ -90,6 +90,13 @@ The navigation and contact changes were committed locally as `5660e96`. The Abou
 - Preserved vertical scrolling and the Projects link. At widths through 1024px the hero labels fade over 72px of travel, finishing 16px before the compact header. Reduced motion uses an immediate visibility change. The phone header retains the name at the top of Home and uses a Home icon beside the pill elsewhere. Tablet layouts keep the full name. Desktop behavior is unchanged.
 - Build, lint, typecheck and 17 unit tests passed. Chromium, Firefox and WebKit passed 43 targeted browser checks, with eight engine-specific skips. Covered shortened viewports, rotation, direct links, keyboard and touch navigation, mobile accessibility in both themes and restoring desktop width. Screenshots include `evidence/overlap-430.png` and `evidence/compact-Projects.png`. Viewports were emulated. Physical browser toolbar transitions were not tested.
 
+## Desktop footer, gallery controls and About motion · Improvements
+
+- The hero labels now clear the header at every width. Both responsive galleries use a centered 112–138px line with three tap targets at least 44px square.
+- About rotates around a tilted axis at 4 degrees per second. The portrait shares the Home pointer trail and draws the grains in one reusable buffer. It pauses offscreen and stays still with reduced motion. See `evidence/knot-wake.png` and `evidence/knot-settled.png` at matching angles.
+- Production build, lint, typecheck and 19 unit tests passed. Chromium, Firefox and WebKit passed 36 targeted checks with 12 engine-specific skips. These covered widths from 320px to 1920px, keyboard navigation and motion preferences. Chromium also checked scatter locality, touch and mobile accessibility in both themes.
+- Headless Chromium recorded median animation frame intervals of 16.6–16.8 ms at 1440×900 and 390×844, sampling 60 frames each with and without pointer movement. Mobile viewports were emulated. Physical device performance remains unmeasured.
+
 ## Decisions to retain
 
 - Name alone at upper left. Fresh visits start in dark mode unless a theme was saved. Each activation turns the grains clockwise, alternating between the wave and one silver gravity well.

@@ -26,7 +26,6 @@ export function Navigation() {
     const footer = document.querySelector<HTMLElement>(".hero footer")
     if (!footer) return
 
-    const compact = matchMedia("(max-width: 1024px)")
     const reduced = matchMedia("(prefers-reduced-motion: reduce)")
     let fadeEnd = 0
     const scroll = () => {
@@ -38,36 +37,26 @@ export function Navigation() {
       if (footer.style.opacity !== String(opacity)) footer.style.opacity = String(opacity)
     }
     const measure = () => {
-      // Read layout only on resize. The compact header is one row tall.
+      // Read layout only on resize, using the actual header height at every width.
       const top = footer.getBoundingClientRect().top + window.scrollY
       fadeEnd = top - frame.getBoundingClientRect().bottom - 16
       scroll()
     }
     const resize = new ResizeObserver(measure)
-    const disconnect = () => {
+    measure()
+    resize.observe(footer.parentElement!)
+    resize.observe(footer)
+    resize.observe(frame)
+    window.addEventListener("scroll", scroll, { passive: true })
+    window.addEventListener("resize", measure)
+    reduced.addEventListener("change", scroll)
+    return () => {
       resize.disconnect()
       window.removeEventListener("scroll", scroll)
       window.removeEventListener("resize", measure)
       reduced.removeEventListener("change", scroll)
       frame.removeAttribute("data-scrolled")
       footer.style.removeProperty("opacity")
-    }
-    const update = () => {
-      disconnect()
-      if (!compact.matches) return
-      measure()
-      resize.observe(footer.parentElement!)
-      resize.observe(footer)
-      resize.observe(frame)
-      window.addEventListener("scroll", scroll, { passive: true })
-      window.addEventListener("resize", measure)
-      reduced.addEventListener("change", scroll)
-    }
-    update()
-    compact.addEventListener("change", update)
-    return () => {
-      compact.removeEventListener("change", update)
-      disconnect()
     }
   }, [path])
 

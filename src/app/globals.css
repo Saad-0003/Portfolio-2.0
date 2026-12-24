@@ -557,7 +557,7 @@ footer a:is(:hover, :focus-visible) svg {
   height: 30px;
 }
 .reel-controls {
-  width: clamp(204px, 58vw, 300px);
+  width: max-content;
   margin: clamp(12px, 3svh, 34px) auto 0;
 }
 .reel-count {
@@ -565,18 +565,20 @@ footer a:is(:hover, :focus-visible) svg {
   align-items: center;
   font: 14px ui-monospace, monospace;
   color: var(--muted);
-  gap: 14px;
+  gap: 2px;
 }
 .reel-progress {
+  /* Inset the visible line while preserving three 44px touch targets. */
   position: relative;
   display: flex;
-  flex: 1;
+  width: clamp(132px, 30vw, 158px);
 }
 .reel-progress::before,
 .reel-progress i {
   position: absolute;
   top: 50%;
-  width: 100%;
+  left: 10px;
+  width: calc(100% - 20px);
   height: 1px;
   pointer-events: none;
 }
@@ -597,6 +599,14 @@ footer a:is(:hover, :focus-visible) svg {
 @media (hover: hover) {
   .reel-progress button:hover {
     background: linear-gradient(var(--ink), var(--ink)) center / 100% 2px no-repeat;
+  }
+  .reel-progress button:first-of-type:hover {
+    background-position: right;
+    background-size: calc(100% - 10px) 2px;
+  }
+  .reel-progress button:last-of-type:hover {
+    background-position: left;
+    background-size: calc(100% - 10px) 2px;
   }
 }
 .project-rail footer {
