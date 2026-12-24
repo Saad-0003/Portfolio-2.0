@@ -27,7 +27,10 @@ test("phone gallery uses native horizontal swipes and remembers the selected pro
   }
   await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] })
   await expect(active).toHaveText("FloodGuard AI")
-  await page.waitForTimeout(650)
+  // Selection updates at the midpoint. Wait for the native snap before tapping.
+  await expect.poll(() => track.evaluate((el) =>
+    Math.abs(el.scrollLeft - (el.scrollWidth - el.clientWidth) / 2),
+  )).toBeLessThan(2)
   await page.screenshot({path: "evidence/projects-swipe.png"})
   await active.tap()
   await expect(page).toHaveURL(/projects\/floodguard/)

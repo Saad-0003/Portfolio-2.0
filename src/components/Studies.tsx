@@ -4,6 +4,8 @@ import Link from "next/link"
 import { ArrowUpRight, Pause, Play, RotateCcw } from "lucide-react"
 import { studies, type Study } from "@/content"
 import { createStudy } from "@/graphics/studies"
+import { Reel } from "./Reel"
+import { useCompact } from "./useCompact"
 
 function Artwork({
   study,
@@ -105,30 +107,65 @@ function Artwork({
 }
 
 export function Exhibition() {
-  const [active, setActive] = useState("")
+  const compact = useCompact()
+  const [hovered, setHovered] = useState("")
+  const [active, setActive] = useState(0)
+  const links = useRef<(HTMLAnchorElement | null)[]>([])
+
+  useEffect(() => {
+    if (!compact) return
+    const url = new URL(location.href)
+    const index = studies.findIndex((study) => study.slug === url.searchParams.get("study"))
+    const link = links.current[index]
+    if (!link) return
+    url.searchParams.delete("study")
+    history.replaceState(history.state, "", url)
+    link.focus({ preventScroll: true })
+    link.scrollIntoView({ block: "nearest", inline: "center", behavior: "instant" })
+  }, [compact])
+
   return (
-    <div className="exhibits">
-      {studies.map((s) => (
-        <Link
-          key={s.slug}
-          href={"/playground/" + s.slug}
-          prefetch={false}
-          onMouseEnter={() => setActive(s.slug)}
-          onMouseLeave={() => setActive("")}
-          onFocus={() => setActive(s.slug)}
-          onBlur={() => setActive("")}
-        >
-          <Artwork study={s} play={active === s.slug} preview />
-          <span>
-            {s.title} <ArrowUpRight className="out" size={22} />
-          </span>
-        </Link>
-      ))}
-    </div>
+    <Reel
+      className="exhibits"
+      label="Playground experiments"
+      item="experiment"
+      entries={studies}
+      enabled={compact}
+      active={active}
+      select={setActive}
+    >
+      {(i) => {
+        const study = studies[i]
+        return (
+          <Link
+            ref={(link) => { links.current[i] = link }}
+            href={"/playground/" + study.slug}
+            prefetch={false}
+            aria-current={compact && active === i ? "true" : undefined}
+            onNavigate={() => {
+              if (!compact) return
+              const url = new URL(location.href)
+              url.searchParams.set("study", study.slug)
+              history.replaceState(history.state, "", url)
+            }}
+            onMouseEnter={() => !compact && setHovered(study.slug)}
+            onMouseLeave={() => setHovered("")}
+            onFocus={() => !compact && setHovered(study.slug)}
+            onBlur={() => setHovered("")}
+          >
+            <Artwork study={study} play={compact ? active === i : hovered === study.slug} preview />
+            <span className="study-title">
+              {study.title} <ArrowUpRight className="out" size={22} aria-hidden="true" />
+            </span>
+          </Link>
+        )
+      }}
+    </Reel>
   )
 }
 
 export function Experiment({ study }: { study: Study }) {
+  const compact = useCompact()
   const [play, setPlay] = useState(false)
   const [reset, setReset] = useState(0)
   useEffect(() => {
@@ -144,7 +181,9 @@ export function Experiment({ study }: { study: Study }) {
   return (
     <section className="experiment">
       <div className="tools">
-        <Link href="/playground">Back to Playground</Link>
+        <Link href={compact ? "/playground?study=" + study.slug : "/playground"}>
+          Back to Playground
+        </Link>
         <button onClick={() => setPlay(!play)}>
           {play ? <Pause /> : <Play />}
           {play ? "Pause" : "Resume"}

@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react"
+import { ContactDrawer } from "@/components/ContactDrawer"
 import { Footer } from "@/components/Footer"
 import { Knot } from "@/components/Knot"
 
@@ -29,13 +30,13 @@ export default function About() {
             interfaces that let people explore things for themselves, from a product they can
             customize in 3D to a map of historical flooding.
           </p>
-          <div className="contact">
+          <ContactDrawer>
             {links.map(([text, url]) => (
               <a key={text} href={url}>
                 {text} <ArrowUpRight size={18} className="out" aria-hidden="true" />
               </a>
             ))}
-          </div>
+          </ContactDrawer>
         </article>
       </div>
       <Footer />

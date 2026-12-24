@@ -99,7 +99,7 @@ Use tabular monospace numerals for the gallery counter. At heights of 750px or l
 
 The hero and sticky gallery each fill 100svh. Align the fixed header and three-column footer to the safe-area gutters. At 540px and narrower the header stacks and the footer gives its center action priority. Short landscape screens use tighter vertical margins.
 
-Center case studies at 88% width up to 1140px. At 800px and below, move the sidebar below the text. About stacks at 900px and the three square Playground previews become a single column at 720px.
+Center case studies at 88% width up to 1140px. At 800px and below, move the sidebar below the text. At 1024px and below, stack the About portrait above the biography and use a horizontal Playground gallery. Wider screens retain three square previews and direct contact links, including in short windows.
 
 ## Elevation & Depth
 
@@ -115,7 +115,8 @@ Use a 1px outline around the navigation capsule and study previews. Round static
 - **Wave** toggles through a button with `aria-pressed`. Allow vertical scrolling and pinch zoom. Keep both images available through the 2D canvas fallback when WebGL is unavailable.
 - **Gallery** uses the wheel for multiple projects from 1025px wide and 630px tall with motion enabled. Each additional project adds 80svh of scroll. Up and Down keys and chevrons change projects. Disable the end controls at 32% opacity. Announce the caption politely and keep a focusable project link.
 - **Gallery alternatives** use horizontal scroll snapping with adjacent covers, arrow controls and a position indicator on smaller screens. Reduced motion uses a static vertical list. Index offers compact text rows. Restore the selected project and keyboard focus on return.
-- **Playground** previews respond to hover and focus. Each study pairs pointer interaction with arrow keys and Space, visible instructions, pause and reset.
+- **Playground** previews respond to hover and focus on desktop. On phones and tablets, use the Projects swipe controls and animate only the centered, visible preview. With reduced motion, keep previews still and button navigation instant. Each study pairs pointer interaction with arrow keys and Space, visible instructions, pause and reset.
+- **About** uses a Links button on phones and tablets. Expand the four contact links below it in 50px rows with the existing arrow treatment. Keep the drawer collapsed on arrival.
 - **Copy link** on case studies confirms success with a toast. On failure, focus and select the value in a read-only field.
 
 ## Do's and Don'ts

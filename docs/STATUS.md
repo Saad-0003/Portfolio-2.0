@@ -37,11 +37,20 @@ The navigation indicator now moves only on the horizontal axis within the fixed 
 - The production build, lint, TypeScript and 14 unit tests passed. Chromium, Firefox and WebKit passed the navbar bounds, keyboard, rotation and contact checks. Native swipe and history restoration were exercised using Chromium touch emulation.
 - The Chromium axe scans reported no violations on the tested desktop views or the phone gallery in either theme. See `evidence/projects-phone.png`, `evidence/projects-swipe.png` and `evidence/projects-tablet.png`. Physical-device frame rates have not been measured.
 
+## Responsive Playground and About review
+
+At 1024 CSS pixels and below, Playground shares the Projects scroll snapping, keyboard navigation, counter and chevrons. Only the centered visible preview plays. Reduced motion keeps the previews still and makes button navigation instant. The About portrait sits above the biography, followed by a collapsed Links button that reveals the same four contact destinations.
+
+- Lint, strict TypeScript, 14 unit tests and the production build passed. The targeted Playwright run covered `rail`, `studies`, `mobile`, `contact` and `responsive`. Across Chromium, Firefox and WebKit, 39 passed and 6 Chromium-only cases were skipped on the other engines.
+- Checked both themes, short screens, the 1024/1025 boundary, rotation, arrow keys, focus, both return paths, reduced motion and the experiment controls. Chromium touch emulation covered horizontal swipes, vertical scrolling over a preview and drawer taps. Physical devices and their frame rates remain unverified.
+- Chromium axe found no violations in either theme on desktop or phone Playground and About, including both drawer states. The desktop preview also passed idle, hover and focus checks and retained the Projects wheel. Local captures include `evidence/studies-phone-chromium.png`, `evidence/studies-tablet-chromium.png`, `evidence/studies-844-chromium.png`, `evidence/about-phone-chromium.png`, `evidence/links-phone-chromium.png` and `evidence/links-tablet-chromium.png`.
+- The approved history through `96aa4ec` was pushed to `Saad-0003/Portfolio-2.0` on `refactor/portfolio-gravity`. The responsive changes are local for review.
+
 ## Decisions to retain
 
 - Name alone at upper left. Fresh visits start in dark mode unless a theme was saved. Each activation turns the grains clockwise, alternating between the wave and one silver gravity well.
 - Keep the wave, project wheel, three-column Playground and About composition aligned with the four approved views. Use the other three references for the experiments alone.
-- Feature Vend3D, FloodGuard AI and SmartAid in order. No remote, indexing or launch without approval.
+- Feature Vend3D, FloodGuard AI and SmartAid in order. No further remote writes, indexing or launch without approval.
 - Plan for /, /#projects, /projects/{vend3d,floodguard,smartaid}, /playground, /playground/{double-vortex,living-fabric,ink-bloom} and /about.
 - Test 1586×992, 1440×900, 1280×720, 768×1024, 390×844 and 360×800. Evidence lives in ignored evidence/.
 - Start with npm and Next 16 on Node 24, then Motion, theme, Lucide, Sonner and testing libraries. Add Three.js with Fiber for the wave and GSAP with ScrollTrigger for gallery travel.
