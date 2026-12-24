@@ -34,7 +34,7 @@ Playwright starts its own production server on loopback port 3219. Keep that por
 ## Routes and input
 
 - `/` starts in Cosmic Wave. Click, tap, Enter or Space moves the same particles clockwise into a gravity well and clockwise again back to the wave. Hover scatters nearby grains. Home and About follow the system motion preference.
-- `/#projects` connects native scroll to the project wheel. Use the arrows, arrow keys while focused, or Index. Short, narrow and reduced-motion views use a vertical list.
+- `/#projects` connects native scroll to the project wheel. Use the arrows, arrow keys while focused, or Index. Phones, tablets and short windows use a horizontal snap gallery with swipe, arrow keys and buttons. Reduced motion uses a static list.
 - `/projects/vend3d`, `/projects/floodguard` and `/projects/smartaid` are standalone case studies. Browser Back restores the originating selection.
 - `/playground` opens `double-vortex`, `living-fabric` and `ink-bloom` under that path. Each canvas has instructions, pause and reset. Focus the art to use keyboard input.
 - `/about` has the approved résumé and contact actions.

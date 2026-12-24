@@ -30,6 +30,13 @@ The gravity well supersedes the Phase 3 network. The idle wave uses the same sam
 - Double Vortex has layered spiral streams and two draggable centers. Living Fabric shades a deforming surface using its depth and normals. Ink Bloom keeps its previous rendering.
 - The review capture is `evidence/interaction-review.webm`. Lint, TypeScript, the production build, 14 unit tests and the two-theme Chromium accessibility audit passed. Phone coverage uses emulation.
 
+## Responsive gallery review
+
+The navigation indicator now moves only on the horizontal axis within the fixed capsule. At 1024 CSS pixels and below or in short windows, the project gallery uses native horizontal scroll snapping. The desktop wheel, compact Index and reduced-motion vertical list remain available. The About page retains the stacked portrait on narrow screens and uses a single email link.
+
+- The production build, lint, TypeScript and 14 unit tests passed. Chromium, Firefox and WebKit passed the navbar bounds, keyboard, rotation and contact checks. Native swipe and history restoration were exercised using Chromium touch emulation.
+- The Chromium axe scans reported no violations on the tested desktop views or the phone gallery in either theme. See `evidence/projects-phone.png`, `evidence/projects-swipe.png` and `evidence/projects-tablet.png`. Physical-device frame rates have not been measured.
+
 ## Decisions to retain
 
 - Name alone at upper left. Fresh visits start in dark mode unless a theme was saved. Each activation turns the grains clockwise, alternating between the wave and one silver gravity well.

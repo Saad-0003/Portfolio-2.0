@@ -1,34 +1,44 @@
 import { ArrowUpRight } from "lucide-react"
 import { Footer } from "@/components/Footer"
-import { Copy } from "@/components/Copy"
 import { Knot } from "@/components/Knot"
 
-export const metadata = { title: "About", description:"Saad Ali, Software Developer & AI Engineer and computer science student at Air University, Kamra Campus, Pakistan." }
+export const metadata = {
+  title: "About",
+  description:
+    "Saad Ali, Software Developer & AI Engineer and computer science student at Air University, Kamra Campus, Pakistan.",
+}
 
-const email="saadali16308@gmail.com"
-const links=[
-  ["Email","mailto:"+email],
-  ["GitHub","https://github.com/Saad-0003"],
-  ["LinkedIn","https://www.linkedin.com/in/saadalix07/"],
-  ["Résumé","/resume/Saad-Ali-Resume.pdf"]
+const email = "saadali16308@gmail.com"
+const links = [
+  ["Email", "mailto:" + email],
+  ["GitHub", "https://github.com/Saad-0003"],
+  ["LinkedIn", "https://www.linkedin.com/in/saadalix07/"],
+  ["Résumé", "/resume/Saad-Ali-Resume.pdf"],
 ]
 
-export default function About(){
-  return <div className="screen">
-    <div className="about">
-      <Knot/>
-      <article>
-        <span>About</span>
-        <h1>I’m Saad Ali.</h1>
-        <p>I’m a computer science student in Pakistan working on software and AI. I like building interfaces that let people explore things for themselves, from a product they can customize in 3D to a map of historical flooding.</p>
-        <div className="contact">
-          {links.map(([text,url],i)=><div key={text}>
-            <a href={url}>{text} <ArrowUpRight size={18} className="out"/></a>
-            {i===0 && <Copy email={email}/>}
-          </div>)}
-        </div>
-      </article>
+export default function About() {
+  return (
+    <div className="screen">
+      <div className="about">
+        <Knot />
+        <article>
+          <span>About</span>
+          <h1>I’m Saad Ali.</h1>
+          <p>
+            I’m a computer science student in Pakistan working on software and AI. I like building
+            interfaces that let people explore things for themselves, from a product they can
+            customize in 3D to a map of historical flooding.
+          </p>
+          <div className="contact">
+            {links.map(([text, url]) => (
+              <a key={text} href={url}>
+                {text} <ArrowUpRight size={18} className="out" aria-hidden="true" />
+              </a>
+            ))}
+          </div>
+        </article>
+      </div>
+      <Footer />
     </div>
-    <Footer/>
-  </div>
+  )
 }

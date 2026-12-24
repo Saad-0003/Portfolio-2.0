@@ -113,10 +113,10 @@ Use a 1px outline around the navigation capsule and study previews. Round static
 
 - **Navigation** pairs a theme toggle with three links. A moving inner pill and full ink mark the current route. Keep the skip link and the 2px ink focus outline with a 4px offset.
 - **Wave** toggles through a button with `aria-pressed`. Allow vertical scrolling and pinch zoom. Keep both images available through the 2D canvas fallback when WebGL is unavailable.
-- **Gallery** uses the wheel for multiple projects from 900px wide and 630px tall with motion enabled. Each additional project adds 80svh of scroll. Up and Down keys and chevrons change projects. Disable the end controls at 32% opacity. Announce the caption politely and keep a focusable project link.
-- **Gallery alternatives** show linked screenshots in a regular list on smaller screens or with reduced motion. Index offers compact text rows. Restore the selected project and keyboard focus on return.
+- **Gallery** uses the wheel for multiple projects from 1025px wide and 630px tall with motion enabled. Each additional project adds 80svh of scroll. Up and Down keys and chevrons change projects. Disable the end controls at 32% opacity. Announce the caption politely and keep a focusable project link.
+- **Gallery alternatives** use horizontal scroll snapping with adjacent covers, arrow controls and a position indicator on smaller screens. Reduced motion uses a static vertical list. Index offers compact text rows. Restore the selected project and keyboard focus on return.
 - **Playground** previews respond to hover and focus. Each study pairs pointer interaction with arrow keys and Space, visible instructions, pause and reset.
-- **Copy** confirms success with a toast. On failure, focus and select the value in a read-only field.
+- **Copy link** on case studies confirms success with a toast. On failure, focus and select the value in a read-only field.
 
 ## Do's and Don'ts
 

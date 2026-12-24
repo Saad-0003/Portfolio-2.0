@@ -44,11 +44,13 @@ test("the same surface cycles in both themes and scrolls away together", async (
   await page.waitForTimeout(350)
   await shot("gravity-mobile")
   await page.getByRole("link", { name: "Projects", exact: true }).click()
-  await expect(page.locator("nav [aria-current] .nav-pill")).toBeVisible()
+  await expect(page.locator("nav [aria-current]")).toHaveText("Projects")
+  await expect(page.locator(".nav-pill[data-active]")).toBeVisible()
   for (const name of ["Playground", "About"]) {
     const link = page.locator("nav").getByText(name)
     await link.click()
-    await expect(link.locator(".nav-pill")).toBeVisible()
+    await expect(link).toHaveAttribute("aria-current", "page")
+    await expect(page.locator(".nav-pill[data-active]")).toBeVisible()
     await page.waitForTimeout(450)
     await shot("light-" + name)
   }

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation"
 import { useTheme } from "next-themes"
 import { motion, MotionConfig } from "motion/react"
 import { Moon, Sun } from "lucide-react"
-import { useEffect, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { Toaster } from "sonner"
 
 export function Navigation() {
@@ -17,6 +17,36 @@ export function Navigation() {
       ?.setAttribute("content", theme === "light" ? "#f7f7f5" : "#0d0d0e")
   }, [theme, path])
   const [inWork, setWork] = useState(false)
+  const nav = useRef<HTMLElement>(null)
+  const pill = useRef<HTMLSpanElement>(null)
+
+  // Measure in the fixed nav's local coordinates. A hash jump or a route
+  // change can move the page by several screens without moving this track.
+  useLayoutEffect(() => {
+    const track = nav.current!
+    const indicator = pill.current!
+    const current = track.querySelector<HTMLAnchorElement>("a[aria-current]")
+    if (!current) {
+      indicator.removeAttribute("data-active")
+      return
+    }
+    function align() {
+      if (!current) return
+      const x = current.offsetLeft
+      const scale = current.offsetWidth / 100
+      indicator.style.transform = `translateX(${x}px) scaleX(${scale})`
+    }
+    align()
+    // Set the first position while hidden. Only subsequent changes glide.
+    const frame = requestAnimationFrame(() => indicator.setAttribute("data-active", ""))
+    const resize = new ResizeObserver(align)
+    for (const link of track.querySelectorAll("a")) resize.observe(link)
+    return () => {
+      cancelAnimationFrame(frame)
+      resize.disconnect()
+    }
+  }, [path, inWork])
+
   useEffect(() => {
     const hero = document.querySelector(".hero")
     if (!hero) return
@@ -29,7 +59,7 @@ export function Navigation() {
   }, [path])
   return (
     <MotionConfig reducedMotion="user">
-      <motion.header className="frame" layoutRoot>
+      <header className="frame">
         <Link
           className="brand"
           href="/"
@@ -42,7 +72,8 @@ export function Navigation() {
         >
           Saad Ali
         </Link>
-        <nav aria-label="Main">
+        <nav aria-label="Main" ref={nav}>
+          <span className="nav-pill" ref={pill} aria-hidden="true" />
           <motion.button
             aria-label="Toggle light and dark theme"
             whileTap={{ scale: 0.86 }}
@@ -64,20 +95,12 @@ export function Navigation() {
                 href={i ? url : "/#projects"}
                 onNavigate={i ? undefined : () => setWork(true)}
               >
-                {current && (
-                  <motion.span
-                    aria-hidden="true"
-                    className="nav-pill"
-                    layoutId="current-route"
-                    transition={{ type: "spring", stiffness: 490, damping: 40 }}
-                  />
-                )}
                 {title}
               </Link>
             )
           })}
         </nav>
-      </motion.header>
+      </header>
       <Toaster position="bottom-center" />
     </MotionConfig>
   )

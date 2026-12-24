@@ -76,5 +76,5 @@ test("the active pill travels inside the navigation capsule", async ({ page }) =
   await page.locator("nav").getByText("Projects").click()
   await expect(page.locator("nav [aria-current]")).toHaveText("Projects")
   await page.locator(".brand").click()
-  await expect(pill).toHaveCount(0)
+  await expect(pill).toHaveCSS("opacity", "0")
 })
