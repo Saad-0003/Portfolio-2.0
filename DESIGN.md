@@ -1,0 +1,131 @@
+---
+name: Saad Ali
+description: A monochrome portfolio of interactive graphics and software projects.
+colors:
+  paper: "#0d0d0e"
+  ink: "#f3f3f1"
+  muted: "#bcbcbc"
+  edge: "#ffffff30"
+  light-paper: "#f7f7f5"
+  light-ink: "#191b20"
+  light-muted: "#4f535d"
+  light-edge: "#17171738"
+typography:
+  brand:
+    fontFamily: "Outfit"
+    fontSize: "clamp(20px,1.45vw,23px)"
+    fontWeight: 280
+    lineHeight: 1.32
+  display:
+    fontFamily: "Outfit"
+    fontSize: "clamp(42px,5vw,76px)"
+    fontWeight: 260
+    lineHeight: 1.12
+    letterSpacing: "-.03em"
+  title:
+    fontFamily: "Outfit"
+    fontSize: "clamp(22px,1.73vw,30px)"
+    fontWeight: 280
+    lineHeight: 1.25
+  body:
+    fontFamily: "Outfit"
+    fontSize: "clamp(18px,1.32vw,21px)"
+    fontWeight: 280
+    lineHeight: 1.58
+  counter:
+    fontFamily: "ui-monospace, monospace"
+    fontSize: "14px"
+    letterSpacing: ".05em"
+rounded:
+  capsule: "100px"
+  media: "10px"
+  focus: "4px"
+spacing:
+  gutter: "max(3.55vw,20px,env(safe-area-inset-left))"
+  cap: "max(3.5svh,20px,env(safe-area-inset-top))"
+  foot: "max(2.8svh,14px,env(safe-area-inset-bottom))"
+components:
+  navigation:
+    textColor: "{colors.muted}"
+    rounded: "{rounded.capsule}"
+    padding: "0 4px"
+  navigation-current:
+    textColor: "{colors.ink}"
+  counter:
+    textColor: "{colors.muted}"
+    typography: "{typography.counter}"
+  project-link:
+    textColor: "{colors.ink}"
+  gallery-arrow:
+    size: "46px"
+  manual-copy:
+    backgroundColor: "{colors.paper}"
+    width: "min(270px,70vw)"
+    padding: "8px"
+---
+
+# Design System: Saad Ali
+
+## Overview
+
+**Creative North Star: "The Silver Wave"**
+
+Silver grains trace a wave across charcoal. A tap turns the same grains clockwise into a silver gravity well. A second tap completes the turn back to the wave. The name and navigation stay at the edges so the visitor can follow the change.
+
+Project screenshots take the same central space as the wave. Thin outlines and light lettering carry through to the quieter reading pages.
+
+**Key Characteristics**
+
+- A single navigation capsule
+- Monochrome graphics in two themes
+- Project images with captions outside the frame
+
+## Colors
+
+Dark is the default. The light theme swaps all four CSS variables together.
+
+- **Paper** sets a charcoal or porcelain background.
+- **Ink** draws primary text, the current route marker and keyboard focus.
+- **Muted** carries descriptions, inactive links and the project count.
+- **Edge** draws translucent rules and borders. Keep the original colors in project screenshots.
+
+## Typography
+
+Local variable Outfit spans weights 100–900. Body text inherits 280. Reserve the lighter 245 and 260 weights for the About and case study headings. Case study subheadings step up to 400. Balance headings and limit the lead paragraph to 42ch.
+
+Use tabular monospace numerals for the gallery counter. At heights of 750px or less, gallery titles and descriptions shrink to 21px and 14px.
+
+## Layout
+
+The hero and sticky gallery each fill 100svh. Align the fixed header and three-column footer to the safe-area gutters. At 540px and narrower the header stacks and the footer gives its center action priority. Short landscape screens use tighter vertical margins.
+
+Center case studies at 88% width up to 1140px. At 800px and below, move the sidebar below the text. About stacks at 900px and the three square Playground previews become a single column at 720px.
+
+## Elevation & Depth
+
+The navigation mixes 78% paper with transparency over a 12px blur. A small paper-colored text shadow protects the name. The gallery creates depth by tilting, scaling and fading neighboring images. Keep the reading surfaces flat.
+
+## Shapes
+
+Use a 1px outline around the navigation capsule and study previews. Round static screenshots and previews by 10px. Reserve the bowed SVG clipping path for the gallery wheel.
+
+## Components
+
+- **Navigation** pairs a theme toggle with three links. A moving inner pill and full ink mark the current route. Keep the skip link and the 2px ink focus outline with a 4px offset.
+- **Wave** toggles through a button with `aria-pressed`. Allow vertical scrolling and pinch zoom. Keep both images available through the 2D canvas fallback when WebGL is unavailable.
+- **Gallery** uses the wheel for multiple projects from 900px wide and 630px tall with motion enabled. Each additional project adds 80svh of scroll. Up and Down keys and chevrons change projects. Disable the end controls at 32% opacity. Announce the caption politely and keep a focusable project link.
+- **Gallery alternatives** show linked screenshots in a regular list on smaller screens or with reduced motion. Index offers compact text rows. Restore the selected project and keyboard focus on return.
+- **Playground** previews respond to hover and focus. Each study pairs pointer interaction with arrow keys and Space, visible instructions, pause and reset.
+- **Copy** confirms success with a toast. On failure, focus and select the value in a read-only field.
+
+## Do's and Don'ts
+
+### Do:
+
+- **Do** respect reduced motion for the wave, portrait and navigation pill.
+- **Do** keep the 240ms caption entrance subtle with just 5px of vertical travel.
+
+### Don't:
+
+- **Don't** autoplay studies or animate the gallery under reduced motion.
+- **Don't** place project titles or actions over screenshot details.

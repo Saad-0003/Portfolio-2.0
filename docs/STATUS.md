@@ -13,9 +13,19 @@
 | 8 Performance | Tested | Lint, types, 10 unit and 8 Chromium browser tests passed. Axe on ten views in both themes, no-WebGL, context loss, reload, seven viewport sizes and five visit cycles. See evidence/performance.json. Median software frame intervals 43.9 ms desktop and 16.6 ms at 390px. Desktop below target. Preview noindex. |
 | 9 Release candidate | Planned | |
 
+## Gravity and interaction refactor
+
+The gravity well supersedes the Phase 3 network. The idle wave uses the same sampler and horizontal margins. A shared clockwise phase drives entry and exit. Hover disperses individual grains. The hero leaves with the page, with no separate scroll path. Home and About run automatically while visible and respect the system motion setting. Playback controls remain in Playground.
+
+- Production build, lint, strict types and 13 unit tests passed. The unit tests cover five full controller cycles, interruptions, the eye and portrait sizing.
+- Chromium, Firefox and WebKit passed the activation, touch, moving pill, navigation and Playground checks. The fixed-time localized scatter test runs in Chromium only.
+- Chromium passed the two-theme axe audit, deep links, gallery controls, keyboard and touch, reduced motion, WebGL fallback and context recovery. Captures include `evidence/morph.webm`, `evidence/partial-scroll.png`, `evidence/reduced-gravity.png` and `evidence/gravity-mobile.png`.
+- Headless Chromium with software WebGL recorded median frame intervals of 23.6 ms at 1586 x 992 and 16.9 ms at 390 x 844. The desktop run did not sustain 60 fps. Mobile sizes and touch were emulated.
+- The local Ink Bloom comparison used a 1228 x 500 Canvas 2D surface with a forced readback, five warmup frames and 25 measured draws. With three added plumes the median was 263.6 ms before and 5.5 ms after. These are draw times, not end-to-end display latency.
+
 ## Decisions to retain
 
-- Name alone at upper left. Fresh visits start in dark mode unless a theme was saved. A click or keyboard activation reverses the wave.
+- Name alone at upper left. Fresh visits start in dark mode unless a theme was saved. Each activation turns the grains clockwise, alternating between the wave and one silver gravity well.
 - Keep the wave, project wheel, three-column Playground and About composition aligned with the four approved views. Use the other three references for the experiments alone.
 - Feature Vend3D, FloodGuard AI and SmartAid in order. No remote, indexing or launch without approval.
 - Plan for /, /#projects, /projects/{vend3d,floodguard,smartaid}, /playground, /playground/{double-vortex,living-fabric,ink-bloom} and /about.
