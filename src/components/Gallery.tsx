@@ -8,6 +8,17 @@ import { ProjectLine } from "./ProjectLine"
 import { ProjectDeck, type DeckHandle } from "./ProjectDeck"
 import "./projects.css"
 
+function takeProjectSelection() {
+  // The detail page's return links create a new history entry in this tab.
+  try {
+    const selection = sessionStorage.getItem("projectIndex")
+    sessionStorage.removeItem("projectIndex")
+    return selection ? JSON.parse(selection) : null
+  } catch {
+    return null
+  }
+}
+
 export function Gallery() {
   const [filters, setFilters] = useState<Category[]>([])
   const [hover, preview] = useState<Project | null>(null)
@@ -54,7 +65,7 @@ export function Gallery() {
     const restore = () => {
       const url = new URL(location.href)
       const requested = url.hash === "#projects" ? url.searchParams.get("project") : null
-      const saved = history.state?.projectIndex
+      const saved = requested ? takeProjectSelection() : history.state?.projectIndex
       const index = projects.findIndex(p => p.slug === (requested ?? saved?.slug))
       if (index < 0) return
       const project = projects[index]
@@ -88,7 +99,15 @@ export function Gallery() {
   function remember(event: MouseEvent<HTMLElement>) {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
     const link = (event.target as Element).closest<HTMLAnchorElement>("a[data-slug]")
-    if (link) history.replaceState({ ...history.state, projectIndex: { slug: link.dataset.slug, filters } }, "")
+    if (!link) return
+    const projectIndex = { slug: link.dataset.slug, filters }
+    history.replaceState({ ...history.state, projectIndex }, "")
+    try {
+      if (filters.length) sessionStorage.setItem("projectIndex", JSON.stringify(projectIndex))
+      else sessionStorage.removeItem("projectIndex")
+    } catch {
+      // Browser Back still works when storage is disabled.
+    }
   }
 
   function activate(event: MouseEvent, project: Project) {

@@ -18,6 +18,43 @@ test("pinned cards and filtered names return on Back", async ({ page }) => {
   await expect(page.locator("h1")).toHaveText("FloodGuard AI")
 })
 
+test("Back to projects restores only the selected categories with the pinned card", async ({ page }) => {
+  await page.goto("/#projects")
+  const filter = (name: string) => page.getByRole("button", { name, exact: true })
+  const selected = page.locator(".project-filters [aria-pressed=true]")
+  const names = page.locator(".project-name")
+  const card = page.locator(".project-stage .project-card")
+  const back = page.getByRole("link", { name: "Back to projects" })
+
+  await filter("End-to-end").click()
+  await names.last().click()
+  await card.click()
+  await expect(page.locator("h1")).toHaveText("SmartAid")
+  await back.first().click()
+  await expect(selected).toHaveText(["End-to-end"])
+  await expect(names).toHaveCount(2)
+  await expect(card).toHaveAttribute("data-slug", "smartaid")
+
+  await filter("AI Native").click()
+  await names.first().click()
+  await names.first().click()
+  await expect(page.locator("h1")).toHaveText("FloodGuard AI")
+  await page.reload()
+  await back.last().click()
+  await expect(selected).toHaveText(["AI Native", "End-to-end"])
+  await expect(names).toHaveCount(1)
+  await expect(card).toHaveAttribute("data-slug", "floodguard")
+
+  await filter("AI Native").click()
+  await filter("End-to-end").click()
+  await names.nth(1).click()
+  await card.click()
+  await back.first().click()
+  await expect(card).toHaveAttribute("data-slug", "floodguard")
+  await expect(selected).toHaveCount(0)
+  await expect(names).toHaveCount(projects.length)
+})
+
 for (const mobile of [false, true]) {
   test("both return links reopen the right " + (mobile ? "mobile" : "desktop") + " card", async ({ browser }) => {
     const context = await browser.newContext({

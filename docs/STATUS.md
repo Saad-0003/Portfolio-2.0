@@ -130,6 +130,12 @@ Both Back to projects links restore the matching desktop preview or scroll the m
 
 Lint, typecheck, the production build and 14 unit tests passed. All 24 focused browser tests passed in Chromium, Firefox and WebKit, including both links and reopening FloodGuard AI and SmartAid. Mobile checks used a 390 × 844 touch viewport in Playwright. No physical device testing. See evidence/return4-qa.log, evidence/return-1366.png and evidence/return-390.png.
 
+### Returning with selected categories
+
+Both Back to projects links restore the selected categories alongside the open card. This uses tab session storage and leaves project URLs unchanged. Browser Back still uses history state.
+
+Lint, typecheck, 14 unit tests and the production build passed. The 27 focused Playwright checks passed in Chromium, Firefox and WebKit, covering a single filter, multiple filters, reload and clearing the selection. See evidence/category-final.log. Additional checks covered Firefox keyboard navigation, tablet touch, the fixed translucent navigation on compact project pages and both project footer labels from 390px to 1920px. Responsive checks used browser emulation.
+
 ## Open questions and owner replies
 
 24 Dec 2026 · Three projects confirmed. Smart-Aid README confirms team roles. Origin pending.
