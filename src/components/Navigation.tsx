@@ -32,9 +32,11 @@ export function Navigation() {
     }
     function align() {
       if (!current) return
-      const x = current.offsetLeft
-      const scale = current.offsetWidth / 100
-      indicator.style.transform = `translateX(${x}px) scaleX(${scale})`
+      // Move both edges together so the rounded ends never stretch or flatten.
+      const bar = track.getBoundingClientRect()
+      const link = current.getBoundingClientRect()
+      indicator.style.left = `${link.left - bar.left - track.clientLeft}px`
+      indicator.style.right = `${bar.right - link.right - track.clientLeft}px`
     }
     align()
     // Set the first position while hidden. Only subsequent changes glide.

@@ -71,6 +71,26 @@ test("project controls and keyboard work through tablet rotation", async ({ page
   await expect(active).toContainText("FloodGuard AI")
 })
 
+test("About keeps circular ends and even spacing inside the navigation", async ({ page, browserName }) => {
+  await page.goto("/about")
+  const pill = page.locator(".nav-pill[data-active]")
+  await expect(pill).toBeVisible()
+  for (const width of [320, 375, 425, 768, 1440]) {
+    await page.setViewportSize({ width, height: 844 })
+    await expect.poll(() => pill.evaluate((indicator) => {
+      const nav = indicator.closest("nav")!.getBoundingClientRect()
+      const rect = indicator.getBoundingClientRect()
+      const style = getComputedStyle(indicator)
+      const gaps = [rect.top - nav.top, nav.bottom - rect.bottom, nav.right - rect.right]
+      return gaps.every((gap) => Math.abs(gap - 3) < 0.1) &&
+        parseFloat(style.borderRadius) >= rect.height / 2 && style.transform === "none"
+    })).toBe(true)
+    if (width === 425) await page.getByLabel(/theme/).click()
+    await page.waitForTimeout(380)
+    await page.locator("nav").screenshot({ path: `evidence/nav-${width}-${browserName}.png` })
+  }
+})
+
 test("the Projects indicator stays inside the navbar on hash jumps and route changes", async ({ page }) => {
   await page.goto("/")
   await page.waitForLoadState("networkidle")

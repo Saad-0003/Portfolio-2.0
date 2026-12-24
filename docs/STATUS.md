@@ -54,6 +54,13 @@ The hero retains the location and copyright. Projects keeps only its centered vi
 - Lint, strict types, 16 unit tests and the production build passed. Across Chromium, Firefox and WebKit, 39 browser checks passed and 12 Chromium-only checks were skipped on other engines. Coverage included widths from 320 to 1024, keyboard focus, touch, reduced motion, gravity transitions and the desktop gallery. A separate Chromium check verified the Canvas fallback round trip.
 - Chromium axe found no violations in either theme on desktop Home, Projects and About or phone Playground and About. Touch was emulated. Physical-device rendering and frame rates remain unverified.
 
+## Phone contacts and navigation review
+
+The previous footer, tray and grain changes were committed locally as `381e8b4`. The About tray now shows Email, GitHub and Résumé through 560px. Wider layouts retain LinkedIn. The navigation indicator slides by moving its two edges together, preserving circular ends and a 2px inset inside the border.
+
+- Lint, TypeScript, 16 unit tests and the production build passed. Chromium, Firefox and WebKit passed 20 targeted browser checks, with four Chromium-only cases skipped in the other engines. Chromium axe reported no violations on the tested mobile views in either theme.
+- Chromium touch emulation at 3× device scale verified the contact lists at 320, 375, 425 and 768px and alignment across all three navigation links. See `evidence/about-phone-tray.png` and `evidence/about-pill-3x.png`. Physical devices were not tested.
+
 ## Decisions to retain
 
 - Name alone at upper left. Fresh visits start in dark mode unless a theme was saved. Each activation turns the grains clockwise, alternating between the wave and one silver gravity well.

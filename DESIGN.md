@@ -48,7 +48,7 @@ components:
   navigation:
     textColor: "{colors.muted}"
     rounded: "{rounded.capsule}"
-    padding: "0 4px"
+    padding: "0 2px 0 4px"
   navigation-current:
     textColor: "{colors.ink}"
   counter:
@@ -111,12 +111,12 @@ Use a 1px outline around the navigation capsule and study previews. Round static
 
 ## Components
 
-- **Navigation** pairs a theme toggle with three links. A moving inner pill and full ink mark the current route. Keep the skip link and the 2px ink focus outline with a 4px offset.
+- **Navigation** pairs a theme toggle with three links. A moving inner pill and full ink mark the current route. Keep circular ends during travel with a 2px gap inside the outer border at the top, bottom and About end. Keep the skip link and the 2px ink focus outline with a 4px offset.
 - **Wave** toggles through a button with `aria-pressed`. Allow vertical scrolling and pinch zoom. Keep both images available through the 2D canvas fallback when WebGL is unavailable.
 - **Gallery** uses the wheel for multiple projects from 1025px wide and 630px tall with motion enabled. Each additional project adds 80svh of scroll. Up and Down keys and chevrons change projects. Disable the end controls at 32% opacity. Announce the caption politely and keep a focusable project link.
 - **Gallery alternatives** use horizontal scroll snapping with adjacent covers, arrow controls and a position indicator on smaller screens. Reduced motion uses a static vertical list. Index offers compact text rows. Restore the selected project and keyboard focus on return.
 - **Playground** previews respond to hover and focus on desktop. On phones and tablets, use the Projects swipe controls and animate only the centered, visible preview. With reduced motion, keep previews still and button navigation instant. Each study pairs pointer interaction with arrow keys and Space, visible instructions, pause and reset.
-- **About** uses a compact rounded Links button on phones and tablets. Extend its outline horizontally to reveal all four destinations in one row. Keep the labels visible, using outbound arrows where space permits. Tap again or press Escape to close.
+- **About** uses a compact rounded Links button on phones and tablets. Extend its outline horizontally to reveal Email, GitHub and Résumé in one row. Above 560px, include LinkedIn before Résumé and show the outbound arrows. Tap again or press Escape to close.
 - **Home footers** show the location and copyright on the hero. Center the Index or Gallery action by itself in Projects.
 - **Copy link** on case studies confirms success with a toast. On failure, focus and select the value in a read-only field.
 

@@ -85,12 +85,13 @@ main:focus {
   text-shadow: 0 1px 6px var(--paper);
 }
 nav {
+  --pill-inset: 2px;
   position: relative;
   border: 1px solid var(--edge);
   border-radius: 100px;
   display: flex;
   align-items: center;
-  padding: 0 4px;
+  padding: 0 var(--pill-inset) 0 4px;
   isolation: isolate;
   color: var(--muted);
   font-size: 16px;
@@ -121,14 +122,16 @@ nav a {
   padding-inline: clamp(10px, 0.88vw, 17px);
   justify-content: center;
 }
+nav a:last-of-type {
+  min-width: 4.5em;
+}
+nav a:focus-visible {
+  border-radius: 100px;
+}
 .nav-pill {
   position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: 0;
-  width: 100px;
+  inset-block: var(--pill-inset);
   opacity: 0;
-  transform-origin: left center;
   transition: opacity 120ms ease;
   z-index: -1;
   border-radius: 100px;
@@ -138,7 +141,10 @@ nav a {
 }
 .nav-pill[data-active] {
   opacity: 1;
-  transition: transform 320ms cubic-bezier(.22, 1, .36, 1), opacity 150ms ease-out;
+  transition:
+    left 320ms cubic-bezier(.22, 1, .36, 1),
+    right 320ms cubic-bezier(.22, 1, .36, 1),
+    opacity 150ms ease-out;
 }
 .light nav {
   background: #ffffffb8;
@@ -1083,6 +1089,7 @@ footer a:is(:hover, :focus-visible) svg {
   }
 }
 @media (max-width: 560px) {
+  .contact a[href^="https://www.linkedin.com/"],
   .contact a svg {
     display: none;
   }

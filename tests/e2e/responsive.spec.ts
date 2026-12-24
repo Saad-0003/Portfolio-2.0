@@ -141,21 +141,26 @@ test("Links disclosure, focus order, short screens and desktop contacts", async 
   expect(closed.width).toBeLessThan(100)
   await toggle.press("Enter")
   await expect(toggle).toHaveAttribute("aria-expanded", "true")
-  await expect(links).toHaveText(["Email", "GitHub", "LinkedIn", "Résumé"])
+  const phoneContacts = ["Email", "GitHub", "Résumé"]
+  const allContacts = ["Email", "GitHub", "LinkedIn", "Résumé"]
+  await expect(links).toHaveText(phoneContacts)
   await expect(links.last()).toBeInViewport({ ratio: 0.99 })
   await page.waitForTimeout(350)
   await page.screenshot({ path: "evidence/links-phone-" + browserName + ".png" })
   if (browserName !== "webkit") {
-    await page.keyboard.press("Tab")
-    await expect(links.first()).toBeFocused()
+    for (const name of phoneContacts) {
+      await page.keyboard.press("Tab")
+      await expect(page.getByRole("link", { name, exact: true })).toBeFocused()
+    }
   }
-  for (const width of [390, 320, 360, 540, 561, 768, 1024]) {
+  for (const width of [320, 360, 375, 425, 540, 560, 561, 768, 1024]) {
     await page.setViewportSize({ width, height: 844 })
+    await expect(links).toHaveText(width <= 560 ? phoneContacts : allContacts)
     await expect.poll(() => links.evaluateAll((items) => {
       const tray = document.querySelector(".contact-drawer")!.getBoundingClientRect()
       const button = document.querySelector(".contact-drawer button")!.getBoundingClientRect()
       const rects = items.map((a) => a.getBoundingClientRect())
-      return rects.length === 4 && rects.every((r, i) =>
+      return rects.every((r, i) =>
         r.height >= 44 && r.width >= 44 && r.top === button.top &&
         r.left >= (i ? rects[i - 1] : button).right && r.right <= tray.right,
       )
@@ -183,7 +188,7 @@ test("Links disclosure, focus order, short screens and desktop contacts", async 
   await expect(links).toHaveCount(0)
   await page.setViewportSize(desktop)
   await expect(toggle).toHaveCount(0)
-  await expect(links).toHaveCount(4)
+  await expect(links).toHaveText(allContacts)
   await links.first().focus()
   await expect(links.first()).toBeFocused()
 })
