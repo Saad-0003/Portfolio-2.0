@@ -1,14 +1,15 @@
+import { horizon, tilt } from "./gravity"
 import { segments } from "./wake"
 
 export const vertex = `
 attribute vec4 grain;
 attribute vec4 target;
-uniform float blend, phase, impulse, light;
+uniform float blend, phase, impulse;
 uniform vec2 screenSize, origin;
 uniform bool moving;
 uniform vec4 strokes[${segments}];
 uniform float forces[${segments}];
-uniform float time, dpr, fit, orbitFit;
+uniform float time, dpr, fit, orbitFit, center;
 varying float vLight;
 
 const float PI = 3.14159265;
@@ -21,9 +22,8 @@ void main(){
   vec2 p=position.xy;
   float x=p.x, z=position.z;
   float compact=1.-smoothstep(440.,760.,screenSize.x);
-  float shift=grain.w*.52+z*.35;
-  p.y+=.009*sin(13.*x+time*.56+shift)+.006*cos(21.*x-time*.39+z)+.0015*sin(time*.7+grain.x);
-  p.x+=.0025*cos(time*.31+x*15.+z+shift);
+  float drift=.024*sin(6.28*x-time*.46)+.012*sin(10.*x+time*.52+grain.w*.67);
+  p.y+=drift+.003*sin(time*.67+grain.x+z);
   p.y=.5+(p.y-.5)*fit;
   float gain=1.;
 
@@ -34,46 +34,33 @@ void main(){
     gain+=spark*.65;
     p+=.1*spark*(origin-p);
 
-    vec2 orbit=target.xy-vec2(.51,.5);
-    if(target.z>0.){
-      vec2 axes=vec2(.052,.046);
-      orbit=rotatePoint(orbit/axes,time*target.z)*axes;
-    } else {
-      float stream=-target.z;
-      float current=sin(stream*2.2-time*.82+z*.25);
-      orbit=rotatePoint(orbit,.018*current);
-      gain+=.17*blend*current;
-    }
-    // A narrow accretion band with a brighter approaching side. The
-    // outer filaments feed into the same elliptical opening.
-    vec2 disk=orbit/vec2(.052,.046);
-    float radius=length(disk);
-    float band=exp(-abs(radius-1.13)*7.);
-    float facing=clamp(.48-.4*disk.x+.22*disk.y,.07,1.);
-    gain+=blend*band*(.45+1.8*facing);
-    // Curl the inner streams around the eye on narrow displays. Rotate in
-    // elliptical coordinates to preserve the opening and feather the tails.
-    if(compact>0.){
-      float curl=compact*(.68-.96*smoothstep(1.1,8.5,radius));
-      orbit=rotatePoint(disk,curl)*vec2(.052,.046);
-      gain*=1.-compact*blend*smoothstep(7.8,9.5,radius);
-    }
-    orbit.y*=orbitFit;
+    // Match diskHeight() in the canvas renderer. Let the particles orbit
+    // faster near the core, keeping the silhouette and photon ring fixed.
+    float r=target.y;
+    float a=target.x+time*.059/pow(r,.83);
+    float dx=r*cos(a), s=sin(a);
+    float width=.116+.14*r;
+    float lift=s<0.? .103-.105*r : 0.;
+    float dy=s*(.227*r+lift*exp(-dx*dx/(width*width)))+target.z;
+    vec2 orbit=rotatePoint(vec2(dx,dy),${tilt})*orbitFit*screenSize.y/screenSize;
+    gain*=1.-.18*blend*dx/r;
     // Stagger the rotation by fold and distance. The outer streams take
     // the long arc while the inner grains lead the turn.
     float delay=clamp(.78-abs(x-.5)*2.45-distanceFromTap*.27+.09*z,-.78,.78);
     float m=blend+delay*blend*(1.-blend);
     float part=fract(phase);
     float turn=phase+delay*part*(1.-part);
-    float axis=.58*mix(fit,orbitFit,m);
+    float axis=.79*mix(fit,orbitFit,m);
     vec2 local=mix(p-.5,-orbit,m);
     local.y/=axis;
     local=rotatePoint(local,PI*turn);
     local.y*=axis;
-    p=.5+local+vec2(.01*m,0.);
+    local*=1.-1.06*part*(1.-part)*clamp(screenSize.x/screenSize.y-.7,0.,1.);
+    p=.5+local;
     float tip=smoothstep(.365,.47,abs(x-.5));
     gain*=mix(1.,target.w,m)*(1.-tip*4.*part*(1.-part));
   }
+  p.y+=center-.5;
   if(moving){
     vec2 pixel=p*screenSize;
     float width=clamp(screenSize.x*.033,23.,51.);
@@ -99,19 +86,17 @@ void main(){
         offset=normal*side*(.2+.72*seed)+tangent*(.15+.28*z);
       }
     }
-    float clearance=smoothstep(1.02,1.6,length((p-vec2(.51,.5))/vec2(.052,.046*orbitFit)));
+    float clearance=smoothstep(${horizon},.2,length((p-vec2(.5,center))*screenSize)/(screenSize.y*orbitFit));
     p+=offset*best*width*mix(1.,.38*clearance,blend)/screenSize;
   }
   gl_Position=vec4(p.x*2.-1.,1.-p.y*2.,z*.01,1.);
-  gl_PointSize=max(1.,grain.z*dpr*(1.-.09*compact));
-  vLight=grain.y*(.95+.09*z)*gain*(1.-light*.07)*(1.+compact*(.33+.2*blend));
+  gl_PointSize=max(1.,grain.z*dpr*(1.-.28*compact));
+  vLight=grain.y*(.95+.09*z)*gain*(1.-compact*.18);
 }`
 
 export const fragment = `
-uniform float light;
 varying float vLight;
 void main(){
   float r=length(gl_PointCoord-.5)*2.;
-  vec3 graphite=vec3(mix(.12,.28,smoothstep(.16,.95,vLight)));
-  gl_FragColor=vec4(mix(vec3(1.),graphite,light),vLight*(1.-smoothstep(.05,1.,r)));
+  gl_FragColor=vec4(vec3(1.),vLight*(1.-smoothstep(.05,1.,r)));
 }`

@@ -159,10 +159,6 @@ nav a:focus-visible {
   background: #e3e3df;
   box-shadow: inset 0 1px 1px #2222220d;
 }
-.light .hero,
-.light .portrait {
-  background: radial-gradient(ellipse at center, #e9e9e6, transparent 70%);
-}
 .hero,
 .screen {
   min-height: 100svh;
@@ -325,16 +321,14 @@ footer a:is(:hover, :focus-visible) svg {
   height: 100%;
   touch-action: pan-y pinch-zoom;
 }
-.surface.live > canvas {
-  display: none;
-}
-.light .surface > canvas {
-  filter: brightness(0.16);
+.surface > canvas {
+  z-index: 1;
+  pointer-events: none;
 }
 .art-hit {
   position: absolute;
   inset: 15% 2%;
-  z-index: 1;
+  z-index: 2;
   touch-action: pan-y pinch-zoom;
 }
 .art-hit span {
@@ -977,7 +971,7 @@ footer a:is(:hover, :focus-visible) svg {
     max-width: 600px;
   }
   .portrait {
-    width: min(78vw, 35svh);
+    width: min(78vw, 39svh);
   }
   .about h1 {
     margin: 5px 0 14px;
@@ -1063,7 +1057,7 @@ footer a:is(:hover, :focus-visible) svg {
     padding-bottom: max(5svh, env(safe-area-inset-bottom));
   }
   .portrait {
-    width: min(100%, clamp(35svh, 100svh - 375px, 42svh));
+    width: min(108%, clamp(35svh, 100svh - 375px, 46svh));
   }
   .bio-detail,
   .contact a[href^="https://www.linkedin.com/"],

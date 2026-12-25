@@ -1,5 +1,5 @@
 import { expect, test } from "vitest"
-import { Collapse, gravity, gravityScale } from "../../src/graphics/gravity"
+import { Collapse, diskHeight, gravity, gravityScale, horizon } from "../../src/graphics/gravity"
 import { wave } from "../../src/graphics/wave"
 
 test("stable destinations preserve an open eye and the original wave", () => {
@@ -9,9 +9,11 @@ test("stable destinations preserve an open eye and the original wave", () => {
   expect(target).toEqual(gravity(original))
   expect(field.position).toEqual(original)
   for (let i = 0; i < target.length; i += 4) {
-    const radius = Math.hypot((target[i] - 0.51) / 0.052, (target[i + 1] - 0.5) / 0.046)
-    expect(radius).toBeGreaterThan(0.999)
-    expect(radius).toBeLessThan(12)
+    const radius = target[i + 1]
+    expect(radius).toBeGreaterThan(horizon)
+    expect(radius).toBeLessThan(.52)
+    expect(Math.abs(target[i])).toBeLessThanOrEqual(Math.PI)
+    expect(Math.abs(target[i + 2])).toBeLessThan(.06)
   }
 })
 
@@ -47,10 +49,17 @@ test("interruptions preserve position, bound long frames and follow the last act
   }
 })
 
-test("gravity keeps its horizontal eye on tall screens", () => {
+test("the lensed far side rises above the shadow and the near side crosses below center", () => {
+  for (const radius of [.106, .18, .31, .417]) {
+    expect(diskHeight(0, -1, radius)).toBeLessThan(-horizon)
+    expect(diskHeight(0, 1, radius)).toBeGreaterThan(0)
+    expect(diskHeight(0, 1, radius)).toBeLessThan(horizon)
+  }
+})
+
+test("the disk follows portrait width and fits short landscape screens", () => {
   for (const [w, h] of [[390, 844], [360, 800], [768, 1024], [1586, 992]]) {
-    const ratio = (0.052 * w) / (0.046 * h * gravityScale(w, h))
-    expect(ratio).toBeGreaterThan(1.5)
-    expect(ratio).toBeLessThan(2)
+    const span = h * gravityScale(w, h)
+    expect(span).toBeCloseTo(Math.min(w, h * 1.52))
   }
 })

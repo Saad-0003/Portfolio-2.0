@@ -68,21 +68,21 @@ components:
 
 ## Overview
 
-**Creative North Star: "The Silver Wave"**
+**Silver & Ember**
 
-Silver grains trace a wave across charcoal. A tap turns the same grains clockwise into a silver gravity well. A second tap completes the turn back to the wave. Grains part along the pointer path and settle in its wake. The gravity well keeps a fixed center. The name and navigation stay at the edges so the visitor can follow the change.
+Silver grains trace a single broad wave across charcoal. Copper filaments follow its folds and catch light near the pointer. A tap turns the wave clockwise into a tilted accretion disk with a dark center and a luminous rim. A second tap turns it back. Grains part along the pointer path and settle in its wake. Scale the folds to the screen width on phones and keep the upper arc clear of navigation in landscape.
 
 Project screenshots take the same central space as the wave. Thin outlines and light lettering carry through to the quieter reading pages.
 
 **Key Characteristics**
 
 - A single navigation capsule
-- Monochrome graphics in two themes
+- Copper highlights woven through silver grains or translucent graphite
 - Project images with captions outside the frame
 
 ## Colors
 
-Dark is the default. The light theme pairs neutral graphite grains with porcelain paper. Switch the palette immediately without restarting the animation.
+Dark is the default. In light mode, translucent graphite surfaces replace the individual grains on Home and About. Keep the copper highlights and switch the palette without restarting the animation.
 
 - **Paper** sets a charcoal or porcelain background.
 - **Ink** draws primary text, the current route marker and keyboard focus.

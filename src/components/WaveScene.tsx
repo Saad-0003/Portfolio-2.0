@@ -7,10 +7,12 @@ import { grainCount } from "@/graphics/grainCount"
 import { Collapse, gravityScale } from "@/graphics/gravity"
 import { Wake } from "@/graphics/wake"
 import { fragment, vertex } from "@/graphics/shaders"
-import { mobileScale } from "@/graphics/wave"
+import { heroCenter, mobileScale } from "@/graphics/wave"
+import { drawEmber, prepareOverlay } from "@/graphics/ember"
 import type { Field } from "@/graphics/field"
 
 export type SceneProps = {
+  overlay: React.RefObject<HTMLCanvasElement | null>
   field: Field
   active: boolean
   tap: React.RefObject<{ x: number; y: number }>
@@ -20,7 +22,7 @@ export type SceneProps = {
   ready: (show: boolean) => void
 }
 
-function Grains({ field, pointer, tap, reduced, running, ready, active }: SceneProps) {
+function Grains({ field, pointer, tap, reduced, running, ready, active, overlay }: SceneProps) {
   const gl = useThree((s) => s.gl)
   const invalidate = useThree((s) => s.invalidate)
   const geometry = useRef<BufferGeometry>(null)
@@ -33,7 +35,6 @@ function Grains({ field, pointer, tap, reduced, running, ready, active }: SceneP
     () => ({
       phase: { value: 0 },
       impulse: { value: 0 },
-      light: { value: 0 },
       origin: { value: new Vector2(0.5, 0.5) },
       strokes: { value: wake.path },
       forces: { value: wake.strength },
@@ -42,6 +43,7 @@ function Grains({ field, pointer, tap, reduced, running, ready, active }: SceneP
       moving: { value: false },
       screenSize: { value: new Vector2() },
       fit: { value: 1 },
+      center: { value: 0.5 },
       orbitFit: { value: 1 },
       dpr: { value: 1 },
     }),
@@ -73,21 +75,24 @@ function Grains({ field, pointer, tap, reduced, running, ready, active }: SceneP
     if (!material.current) return
     const uniform = material.current.uniforms as typeof initial
     const { width: w, height: h } = size
+    if (!w || !h || gl.getContext().isContextLost()) return
     if (running && Reflect.get(window, "__waveTime") === undefined) {
       const tier = quality.current.sample(dt)
       if (tier === 1) fraction.current = 0.64
       if (tier === 2) setDpr(1)
     }
     const capacity = Math.min(field.position.length / 3, grainCount(w, h))
-    const drawCount = Math.round(capacity * fraction.current)
+    // In daylight the silhouette replaces the dust completely.
+    const light = document.documentElement.classList.contains("light")
+    const drawCount = light ? 0 : Math.round(capacity * fraction.current)
     if (geometry.current && geometry.current.drawRange.count !== drawCount)
       geometry.current.setDrawRange(0, drawCount)
     const delta = Math.min(dt, 0.08)
     uniform.screenSize.value.set(w, h)
     uniform.dpr.value = gl.getPixelRatio()
     uniform.fit.value = mobileScale(w, h)
+    uniform.center.value = heroCenter(w, h)
     uniform.orbitFit.value = gravityScale(w, h)
-    uniform.light.value = Number(document.documentElement.classList.contains("light"))
     if (running || reduced) motion.step(active, delta, reduced)
     uniform.blend.value = motion.blend
     uniform.phase.value = motion.phase
@@ -104,7 +109,15 @@ function Grains({ field, pointer, tap, reduced, running, ready, active }: SceneP
       uniform.impulse.value = 0
       uniform.moving.value = wake.update(0, 0, false, 2)
     }
-    if (!gl.getContext().isContextLost()) ready(true)
+    // Use the fallback canvas for the continuous ribbons above the WebGL dust.
+    // Both passes sample the same clock, including during a mid-turn reversal.
+    const canvas = overlay.current
+    if (canvas) {
+      const ctx = prepareOverlay(canvas, w, h, uniform.dpr.value)
+      drawEmber(ctx, w, h, uniform.time.value, motion.blend, motion.phase,
+        light, Math.max(...wake.strength), pointer.current.x, pointer.current.y)
+    }
+    ready(true)
   })
   return (
     <points frustumCulled={false}>

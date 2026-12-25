@@ -37,20 +37,27 @@ test("the gravity eye stays fixed as particles separate along the pointer stroke
   page, browserName,
 }) => {
   test.skip(browserName !== "chromium")
+  await page.clock.install({ time: new Date("2026-01-01T12:00:00Z") })
   await page.goto("/")
   await expect(page.locator(".surface.live")).toBeVisible()
   await expect(page.getByText("view projects", { exact: true })).toHaveCount(0)
   await page.evaluate(() => Reflect.set(window, "__waveTime", 3))
   await page.locator(".art-hit").click()
-  await page.mouse.move(480, 400)
+  // Sweep the approaching (lower left) side of the tilted accretion disc.
+  await page.mouse.move(495, 625)
   await page.waitForTimeout(3400)
-  const eye = { clip: { x: 690, y: 410, width: 250, height: 160 } }
+  // Hold the same frame for both captures. On software renderers the wake
+  // can dissipate while the browser encodes the first screenshot.
+  await page.clock.pauseAt(new Date("2026-01-01T12:01:00Z"))
+  await page.clock.runFor(32)
+  const eye = { clip: { x: 630, y: 320, width: 330, height: 310 } }
   const still = await page.screenshot(eye)
   const before = await page.screenshot()
-  await page.mouse.move(270, 480, { steps: 12 })
+  await page.mouse.move(270, 690, { steps: 12 })
+  await page.clock.runFor(48)
   expect(still.equals(await page.screenshot(eye))).toBe(true)
   expect(before.equals(await page.screenshot())).toBe(false)
-  await page.waitForTimeout(1250)
+  await page.clock.runFor(1250)
   expect(before.equals(await page.screenshot())).toBe(true)
 })
 

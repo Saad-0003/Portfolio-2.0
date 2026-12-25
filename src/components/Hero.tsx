@@ -2,9 +2,10 @@
 import dynamic from "next/dynamic"
 import { Component, useCallback, useEffect, useRef, useState } from "react"
 import { createField, type Field } from "@/graphics/field"
-import { gravityScale } from "@/graphics/gravity"
+import { drawEmber, prepareOverlay } from "@/graphics/ember"
+import { diskHeight, gravityScale, tilt } from "@/graphics/gravity"
 import { grainCount } from "@/graphics/grainCount"
-import { mobileScale } from "@/graphics/wave"
+import { heroCenter, mobileScale } from "@/graphics/wave"
 
 const loadScene = () => import("./WaveScene")
 const Scene = dynamic(loadScene, { ssr: false })
@@ -49,40 +50,39 @@ export function Hero() {
     const draw = (value = collapsed) => {
       collapsed = value
       if (!data || target.classList.contains("live")) return
-      const targetPositions = data.target
       const w = target.clientWidth, h = target.clientHeight
-      const dpr = w < 700 ? Math.min(devicePixelRatio, 2) : 1
-      canvas.width = Math.round(w * dpr)
-      canvas.height = Math.round(h * dpr)
-      const ctx = canvas.getContext("2d")!
-      ctx.scale(dpr, dpr)
-      ctx.fillStyle = "white"
-      const scale = collapsed ? gravityScale(w, h) : mobileScale(w, h)
-      const size = w < 700 ? 1.28 : 1.1
-      const count = Math.min(data.position.length / 3, w <= 1024 ? grainCount(w, h) : 95000)
-      for (let i = 0; i < count; i++) {
-        if (collapsed) {
-          ctx.globalAlpha = data.grain[4 * i + 1] * targetPositions[4 * i + 3]
-          ctx.fillRect(
-            targetPositions[4 * i] * w,
-            ((targetPositions[4 * i + 1] - 0.5) * scale + 0.5) * h,
-            size,
-            size,
-          )
-          continue
+      if (!w || !h) return
+      const dpr = Math.min(devicePixelRatio, w < 700 ? 2 : 1.5)
+      const ctx = prepareOverlay(canvas, w, h, dpr)
+      const light = document.documentElement.classList.contains("light")
+      if (!light) {
+        const { position, target: orbit, grain } = data
+        const cy = heroCenter(w, h) * h, scale = mobileScale(w, h) * h
+        const size = w < 700 ? .88 : 1.1
+        const count = Math.min(position.length / 3, grainCount(w, h))
+        const radius = gravityScale(w, h) * h
+        ctx.fillStyle = "white"
+        for (let i = 0; i < count; i++) {
+          const k = i * 4
+          ctx.globalAlpha = grain[k + 1] * .5
+          if (collapsed) {
+            const x = orbit[k + 1] * Math.cos(orbit[k])
+            const y = diskHeight(x, Math.sin(orbit[k]), orbit[k + 1]) + orbit[k + 2]
+            ctx.globalAlpha *= orbit[k + 3]
+            ctx.fillRect(w * .5 + radius * (x * Math.cos(tilt) - y * Math.sin(tilt)),
+              cy + radius * (x * Math.sin(tilt) + y * Math.cos(tilt)), size, size)
+          } else {
+            ctx.fillRect(position[3 * i] * w, cy + (position[3 * i + 1] - .5) * scale, size, size)
+          }
         }
-        ctx.globalAlpha = Math.min(1, data.grain[4 * i + 1] * (w < 700 ? 1.14 : 0.87))
-        ctx.fillRect(
-          data.position[3 * i] * w,
-          ((data.position[3 * i + 1] - 0.5) * scale + 0.5) * h,
-          size,
-          size,
-        )
       }
+      drawEmber(ctx, w, h, 0, +collapsed, +collapsed, light)
     }
     redraw.current = draw
     const resize = new ResizeObserver(() => draw())
     resize.observe(target)
+    const theme = new MutationObserver(() => draw())
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] })
     const finish = (field: Field) => {
       clearTimeout(timeout)
       worker?.terminate()
@@ -147,6 +147,7 @@ export function Hero() {
       worker?.terminate()
       window.removeEventListener("home-wave", home)
       resize.disconnect()
+      theme.disconnect()
       observe.disconnect()
       motion.removeEventListener("change", preference)
       document.removeEventListener("visibilitychange", update)
@@ -204,7 +205,7 @@ export function Hero() {
             for (let i = 0; i < limit; i += 24) {
               const px = field.position[i], py = field.position[i + 1]
               const dx = (px - x) * rect.width
-              const dy = ((py - 0.5) * scale + 0.5 - y) * rect.height
+              const dy = ((py - 0.5) * scale + heroCenter(rect.width, rect.height) - y) * rect.height
               const d = dx * dx + dy * dy
               if (d < best) {
                 best = d
@@ -221,6 +222,7 @@ export function Hero() {
       {field && capable && (
         <RenderBoundary>
           <Scene
+            overlay={poster}
             active={active}
             field={field}
             pointer={pointer}

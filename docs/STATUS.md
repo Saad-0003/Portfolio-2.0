@@ -1,5 +1,11 @@
 # Portfolio progress
 
+## Experiments — Silver & Ember
+
+The home wave folds into an inclined black hole on activation. Fine copper lines follow the silver grains and wrap around the About knot. Light mode uses graphite ribbons, and portrait layouts have their own framing.
+
+Production build, lint, typecheck, 15 unit tests and 15 focused Chromium checks passed, including a separate rerun with the clock paused for the pointer screenshots. Checks covered theme changes, keyboard and touch activation, reduced motion, WebGL fallback and axe. Phone-sized WebKit and Firefox smoke checks passed. See `evidence/phone-wave.png`, `evidence/phone-well.png` and `evidence/phone-portrait.png`. Touch was emulated and Chromium used software rendering. Physical device performance remains unverified.
+
 ## Experiments — interactive colors, navigation feedback and tab identity
 
 The three interactive studies share the preview colors and backdrops. The navigation pill previews the pointed or focused control without changing the current route. The homepage tab reads “Saad Ali” and the favicon uses a white SA monogram on black.

@@ -5,85 +5,53 @@ export function randomSequence(seed = 16308) {
   }
 }
 
-// Pairs of projected rim curves, sampled at 100-unit intervals along the flow.
-// Each cross section rolls between the two rims, including through inversions.
-const sheets = [
-  [
-    [542, 518, 493, 532, 620, 665, 681, 658, 601, 584, 595, 506, 466, 501, 566, 519, 441],
-    [541, 516, 482, 410, 512, 529, 563, 529, 486, 442, 327, 240, 249, 422, 431, 377, 322],
-  ],
-  [
-    [562, 519, 494, 536, 618, 684, 763, 748, 687, 658, 674, 520, 455, 491, 566, 524, 450],
-    [560, 529, 493, 550, 580, 584, 594, 539, 485, 451, 322, 217, 222, 407, 434, 365, 341],
-  ],
-  [
-    [554, 524, 489, 416, 532, 514, 471, 468, 487, 432, 340, 276, 310, 423, 430, 381, 338],
-    [552, 520, 493, 541, 607, 629, 654, 628, 580, 592, 595, 535, 472, 500, 571, 524, 450],
-  ],
-  [
-    [546, 526, 486, 397, 501, 518, 425, 422, 442, 306, 248, 237, 274, 374, 423, 360, 325],
-    [540, 526, 493, 569, 635, 682, 690, 656, 603, 564, 477, 363, 394, 432, 427, 390, 361],
-  ],
-  [
-    [550, 526, 481, 532, 633, 667, 689, 641, 589, 564, 501, 596, 607, 662, 651, 557, 463],
-    [543, 521, 490, 554, 583, 593, 575, 533, 482, 440, 330, 205, 231, 437, 563, 505, 435],
-  ],
-  [
-    [545, 523, 478, 390, 464, 550, 561, 538, 484, 454, 357, 243, 255, 431, 541, 505, 426],
-    [554, 529, 483, 419, 474, 552, 571, 542, 484, 454, 352, 221, 245, 441, 544, 523, 442],
-  ],
+// Projected seams of the same twisted sheet. The two middle folds cross the
+// outer ones at the leading edge and again just before the high crest.
+const seams = [
+  [0.14, 0.045, 0.081, 0.159, 0.193, 0.161, 0.09, 0.017, -0.046, -0.084, -0.078],
+  [0.14, 0.049, 0.102, 0.214, 0.268, 0.253, 0.173, 0.049, -0.067, -0.129, -0.078],
+  [0.14, 0.037, 0.069, 0.117, 0.112, 0.065, -0.047, -0.183, -0.254, -0.227, -0.078],
+  [0.14, 0.021, 0.042, 0.09, 0.093, 0.045, -0.096, -0.241, -0.324, -0.277, -0.078],
+  [0.14, 0.056, 0.084, 0.135, 0.142, 0.103, 0.009, -0.106, -0.18, -0.177, -0.078],
 ]
-function spline(ys: number[], x: number) {
-  const i = Math.floor(x),
-    t = x - i
-  const a = ys[Math.max(i - 1, 0)],
-    b = ys[i],
-    c = ys[i + 1],
-    d = ys[Math.min(i + 2, 16)]
-  return b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)))
+
+export const bands = seams.length - 1
+
+export function seam(t: number, index: number) {
+  const ys = seams[index]
+  const i = Math.min(9, Math.floor(t * 10)), f = t * 10 - i
+  const a = ys[i - 1] ?? 0.38, b = ys[i], c = ys[i + 1], d = ys[i + 2] ?? 2 * c - b + .09
+  return b + 0.5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a)))
 }
 
 export function wave(count: number) {
   const random = randomSequence()
   const position = new Float32Array(count * 3)
   const grain = new Float32Array(count * 4)
-  const gaussian = () => (random() + random() + random() + random() - 2) * 1.73
   for (let i = 0; i < count; i++) {
-    const r = random()
-    const band = r < 0.29 ? 0 : r < 0.49 ? 1 : r < 0.68 ? 2 : r < 0.83 ? 3 : r < 0.94 ? 4 : 5
-    const rims = sheets[band]
-    const u = random(),
-      x = 0.55 + 14.72 * (u + 0.043 * Math.sin(u * 2 * Math.PI) + 0.036 * Math.sin(u * Math.PI))
-    const phase = random() * Math.PI * 2
-    const v = phase + x * 0.48,
-      depth = Math.sin(v)
-    const a = spline(rims[0], x),
-      b = spline(rims[1], x)
-    const crest = Math.exp(-(((x - 10.6) / 2.2) ** 2))
-    const dust = random() < 0.21 - 0.075 * crest
-    const scatter = dust ? 21 + random() * 19 : 1.25 + random() ** 2 * 6
-    const cosine = Math.cos(v)
-    const roll = Math.sign(cosine) * (1 - (1 - Math.abs(cosine)) ** (2.45 + 2.2 * crest))
-    const y =
-      a +
-      (b - a) * (0.5 + 0.5 * roll) +
-      (1 - roll * roll) * (12 * Math.sin(x * 1.6 + band) + 6 * Math.sin(phase * 8 + x))
-    const tail = Math.min(1, Math.pow(Math.sin(u * Math.PI), 0.33) * 1.4)
-    const taper = band === 5 ? Math.min(1, Math.abs(x - 5) * 0.6) : 1
-    position[3 * i] = (x * 100 + gaussian() * scatter * 0.4) / 1586
-    position[3 * i + 1] = (y + gaussian() * scatter) / 992
-    position[3 * i + 2] = depth
-    const highlight = 0.88 + 0.36 * crest * Math.abs(roll)
-    grain[4 * i] = phase
-    grain[4 * i + 1] = (0.35 + 0.65 * random()) * tail * taper * (dust ? 0.73 : highlight)
-    grain[4 * i + 2] = 1.24 + random() * 1.54
-    grain[4 * i + 3] = band
+    const t = random(), angle = random() * Math.PI * 2
+    const band = Math.floor(random() * bands)
+    const v = 0.5 - 0.5 * Math.cos(angle)
+    const dust = random() < 0.16
+    const spread = (dust ? 0.041 : 0.007) * (0.35 + Math.sin(Math.PI * t))
+    const a = seam(t, band), b = seam(t, band + 1)
+    position[3 * i] = 0.02 + 0.96 * t + (random() - 0.5) * spread * 0.35
+    position[3 * i + 1] = 0.5 + a + (b - a) * v + (random() + random() - 1) * spread
+    position[3 * i + 2] = Math.sin(angle)
+    const tail = Math.min(1, Math.sin(t * Math.PI) ** 0.45 * 1.7)
+    grain[4 * i] = angle
+    grain[4 * i + 1] = (0.19 + 0.62 * random()) * tail * (dust ? 0.56 : 1)
+    grain[4 * i + 2] = 0.82 + random() * 1.5
+    grain[4 * i + 3] = band + v
   }
   return { position, grain }
 }
 
 export function mobileScale(w: number, h: number) {
-  // Keep the folds proportional to the width, even on tall phone displays.
-  if (w > 1024) return Math.min(1, Math.max(0.6, (w / Math.max(1, h)) * 0.82))
   return Math.min(1, Math.max(0.32, (w / Math.max(1, h)) * 1.04))
+}
+
+// On a phone, optically center the asymmetric crest between the nav and footer.
+export function heroCenter(w: number, h: number) {
+  return 0.5 - 0.042 * Math.max(0, Math.min(1, (h / Math.max(1, w) - 1) / 0.8))
 }

@@ -33,7 +33,7 @@ Playwright starts its own production server on loopback port 3219. Keep that por
 
 ## Routes and input
 
-- `/` starts in Cosmic Wave. Click, tap, Enter or Space moves the same particles clockwise into a gravity well and clockwise again back to the wave. Hover scatters nearby grains. Home and About follow the system motion preference.
+- `/` opens Silver & Ember. Click, tap, Enter or Space turns the wave into a black hole and back again. Dark mode uses silver grains and light mode uses graphite ribbons. Both keep the copper filaments. Home and About follow the system motion preference.
 - `/#projects` connects native scroll to the project wheel. Use the arrows, arrow keys while focused, or Index. Phones, tablets and short windows use a horizontal snap gallery. Swipe, use the arrow keys or tap a segment of the centered progress line. Reduced motion uses a static list.
 - `/projects/vend3d`, `/projects/floodguard` and `/projects/smartaid` are standalone case studies. Browser Back restores the originating selection.
 - `/playground` opens `double-vortex`, `living-fabric` and `ink-bloom` under that path. At 1024px and below, swipe, tap the progress line or use left and right arrow keys to browse previews. Each canvas has instructions, pause and reset. Focus the art to use keyboard input.
