@@ -146,7 +146,7 @@ nav a:focus-visible {
   pointer-events: none;
 }
 .nav-preview {
-  inset: 0;
+  inset-inline: 0;
 }
 .nav-preview[data-active] {
   opacity: .6;

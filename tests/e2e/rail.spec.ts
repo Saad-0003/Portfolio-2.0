@@ -63,14 +63,17 @@ test("the theme highlight fades in place while About stays selected", async ({ p
   await expectPillAt(about)
   await expect(highlight).toHaveCSS("transition-property", "opacity")
   await expect(highlight).toHaveCSS("opacity", "0")
-  expect(await highlight.boundingBox()).toEqual(await theme.boundingBox())
+  const { x, width } = (await theme.boundingBox())!
+  const { y, height } = (await page.locator(".nav-pill").boundingBox())!
+  const expectedHighlight = { x, y, width, height }
+  expect(await highlight.boundingBox()).toEqual(expectedHighlight)
   await theme.click()
   await expect(page.locator("html")).toHaveClass(/light/)
   await expectPillAt(theme, ".nav-preview")
   await expectPillAt(about)
   await about.hover()
   await expect(highlight).toHaveCSS("opacity", "0")
-  expect(await highlight.boundingBox()).toEqual(await theme.boundingBox())
+  expect(await highlight.boundingBox()).toEqual(expectedHighlight)
   await expectPillAt(about)
 })
 

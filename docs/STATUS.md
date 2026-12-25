@@ -4,6 +4,8 @@
 
 Section links keep the selected pill in place until activation. The theme button contains its own highlight that fades in place on hover, keyboard focus or a brief tap.
 
+The theme highlight now shares the selected link’s 2px vertical inset while preserving the full button target. Chromium measured 2px above and below both highlights on About at 390px and 1440px. The production build and four focused Chromium tests passed. See `evidence/theme-inset-dark.png`. Touch was emulated.
+
 Lint, typecheck, 15 unit tests, the production build and six focused Chromium checks passed. Across 158 frames switching themes from About, both highlights stayed centered on their controls. Checked keyboard activation, emulated touch with reduced motion, route changes, hash jumps and spacing from 320px to 1440px. See `evidence/theme-local-dark.png` and `evidence/theme-local-light.png`. Physical touchscreens were not tested.
 
 ## Experiments — Phone orbit and light-theme contrast
