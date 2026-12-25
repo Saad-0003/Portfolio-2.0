@@ -38,13 +38,14 @@ export function silk(ctx: Pen, previous: Float32Array, next: Float32Array,
   light: boolean, shade: number, edge: boolean) {
   const path = new Path2D()
   for (let j = 0; j < next.length; j += 2) path.lineTo(next[j], next[j + 1])
-  ctx.lineWidth = edge ? 0.85 : 0.46
-  ctx.strokeStyle = light ? "#251c17" : "#fffaf2"
-  ctx.globalAlpha = Math.min(.9, (edge ? 0.49 : 0.14) * shade)
+  ctx.lineWidth = edge ? .85 : light ? .68 : .46
+  ctx.strokeStyle = light ? "#171616" : "#fffaf2"
+  ctx.globalAlpha = Math.min(.9, (edge ? .49 : light ? .34 : .14) * shade)
   ctx.stroke(path)
   for (let j = previous.length - 2; j >= 0; j -= 2) path.lineTo(previous[j], previous[j + 1])
-  ctx.globalAlpha = Math.min(.82, (light ? 0.36 : 0.07) * shade)
-  ctx.fillStyle = light ? "#352a23" : "#eee7dd"
+  // Deep charcoal in dense folds, with paper still visible through the thinner silk.
+  ctx.globalAlpha = light ? Math.min(.84, .66 * shade) : .07 * shade
+  ctx.fillStyle = light ? "#201e1d" : "#eee7dd"
   ctx.fill(path)
 }
 
@@ -93,7 +94,10 @@ export function drawEmber(ctx: Pen, w: number, h: number, time: number, blend: n
       if (blend > 0) {
         const a = t * PI * face
         const dx = r * cos(a)
-        const dy = accent === 2 ? -Math.min(.318, .219 / orbitFit) * sin(t * PI) : diskHeight(dx, sin(a), r)
+        // At phone widths the high arc looks detached. Wrap it along the far rim instead.
+        const dy = accent === 2 && w > 540
+          ? -Math.min(.318, .219 / orbitFit) * sin(t * PI)
+          : diskHeight(dx, sin(a), r)
         x -= (ct * dx - st * dy) * radius * blend
         y -= (st * dx + ct * dy) * radius * blend
       }

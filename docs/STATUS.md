@@ -1,5 +1,11 @@
 # Portfolio progress
 
+## Experiments — Phone orbit and light-theme contrast
+
+Through 540px the upper copper strand follows the far side of the disk. Light mode uses deeper charcoal folds on Home and About. Painting the two sides of the knot separately removes a fine white gap at the crossing.
+
+Build, lint, typecheck, 15 unit tests and five focused Chromium checks passed. Reviewed emulated widths from 360px to 1366px, including 540px and 541px. Dark disk captures matched the previous version at 768px and 1366px under identical reduced-motion settings. See `evidence/edge-540-hole.png`, `evidence/edge-360-fabric.png` and `evidence/edge-360-about.png`. Physical phones were not tested.
+
 ## Experiments — Silver & Ember
 
 The home wave folds into an inclined black hole on activation. Fine copper lines follow the silver grains and wrap around the About knot. Light mode uses graphite ribbons, and portrait layouts have their own framing.

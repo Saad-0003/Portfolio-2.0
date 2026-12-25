@@ -63,6 +63,10 @@ export function knotGrains(count: number) {
 
 const samples = 300
 const lines = [new Float32Array((samples + 1) * 2), new Float32Array((samples + 1) * 2)]
+// Paint the two folds independently so opposing windings at the crossing
+// don't cancel out and expose the white background. Share the turn point.
+const turn = 2 * Math.round(samples / 3)
+const folds = lines.map(line => [line.subarray(0, turn + 2), line.subarray(turn)])
 // Sample the two periodic boundaries once. Their projections and the copper
 // thread share the exact same tilt and roll as the individual grains.
 const rail = Array.from({ length: samples + 1 }, (_, i) => {
@@ -113,7 +117,15 @@ export function drawKnot(ctx: CanvasRenderingContext2D, projection: ReturnType<t
     }
     if (layer && !ember) {
       const density = .45 + .54 * cos(2 * PI * layer / layers) ** 2
-      silk(ctx, lines[1 - layer % 2], line, light, density, layer % 6 === 1 || layer === layers)
+      const edge = layer % 6 === 1 || layer === layers
+      const previous = 1 - layer % 2
+      if (light) {
+        for (let i = 0; i < 2; i++) {
+          silk(ctx, folds[previous][i], folds[layer % 2][i], true, density, edge)
+        }
+      } else {
+        silk(ctx, lines[previous], line, false, density, edge)
+      }
     }
   }
 
