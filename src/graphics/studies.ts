@@ -108,14 +108,12 @@ export function createStudy(canvas: HTMLCanvasElement, slug: Study["slug"], prev
     const dx = centers[1].x * w - x0, dy = centers[1].y * h - y0
     const separation = Math.max(1, Math.hypot(dx, dy))
     const bend = Math.min(scale * 0.13, separation * 0.18)
-    if (preview) {
-      ctx.fillStyle = "#b3dfff"
-      for (let i = 0; i < bridge; i += 4) {
-        ctx.globalAlpha = stars[i + 2] * 0.7
-        ctx.fillRect(stars[i] * w, stars[i + 1] * h, size, size)
-      }
-      ctx.globalAlpha = 1
+    ctx.fillStyle = "#b3dfff"
+    for (let i = 0; i < bridge; i += 4) {
+      ctx.globalAlpha = stars[i + 2] * 0.7
+      ctx.fillRect(stars[i] * w, stars[i + 1] * h, size, size)
     }
+    ctx.globalAlpha = 1
     for (let side = 0; side < 2; side++) {
       const cx = x0 + side * dx, cy = y0 + side * dy
       const radius = (side ? 0.372 : 0.42) * scale
@@ -123,8 +121,8 @@ export function createStudy(canvas: HTMLCanvasElement, slug: Study["slug"], prev
       const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, radius)
       glow.addColorStop(0, silver(0.98))
       glow.addColorStop(0.055, silver(0.78))
-      glow.addColorStop(0.16, preview ? (side ? "#ac94ffac" : "#6adfffad") : silver(0.28))
-      glow.addColorStop(0.46, preview ? "#3473f74a" : silver(0.105))
+      glow.addColorStop(0.16, side ? "#ac94ffac" : "#6adfffad")
+      glow.addColorStop(0.46, "#3473f74a")
       glow.addColorStop(1, silver(0))
       ctx.save()
       ctx.translate(cx, cy)
@@ -152,7 +150,7 @@ export function createStudy(canvas: HTMLCanvasElement, slug: Study["slug"], prev
       // Transform points instead of rotating thousands of tiny rectangles.
       const tilt = side ? -0.34 : 0.31
       const cr = cos(tilt), sr = sin(tilt), squash = side ? 0.72 : 0.82
-      ctx.fillStyle = preview ? (side ? "#dfd4ff" : "#bcefff") : "#fff"
+      ctx.fillStyle = side ? "#dfd4ff" : "#bcefff"
       for (let i = bridge + side; i < count; i += 2) {
         const k = i * 4, r = stars[k]
         const current = 13 * r - t * 1.8 + stars[k + 1]
@@ -187,22 +185,15 @@ export function createStudy(canvas: HTMLCanvasElement, slug: Study["slug"], prev
   const spine = new Float32Array(89 * 5)
   function ink(w: number, h: number) {
     const size = Math.min(w, h) * 0.92
-    ctx.strokeStyle = "#fff"
+    ctx.save()
+    ctx.globalCompositeOperation = "lighter"
     if (preview) {
       // Turn the rising plume across the longer axis of the preview.
-      ctx.save()
       ctx.translate(w / 2, h / 2)
       ctx.rotate(Math.atan2(w, h) * 0.82)
       const zoom = Math.min(2, 1.1 * w / h)
       ctx.scale(zoom, zoom)
       ctx.translate(-w * 0.38 - size * 0.1, -h * 0.83 + size * 0.35)
-      const dye = ctx.createLinearGradient(0, h * 0.83, 0, h * 0.83 - size * 0.76)
-      dye.addColorStop(0, "#ffb587")
-      dye.addColorStop(0.28, "#ff80b7")
-      dye.addColorStop(0.61, "#ba82ff")
-      dye.addColorStop(1, "#83cfff")
-      ctx.strokeStyle = dye
-      ctx.globalCompositeOperation = "lighter"
     }
     ctx.lineWidth = Math.max(0.85, size / 540)
     for (const plume of plumes) {
@@ -210,6 +201,14 @@ export function createStudy(canvas: HTMLCanvasElement, slug: Study["slug"], prev
       const age = t - plume.time
       if (!base && age >= 6) continue
       const reach = base ? 1 : 0.09 + 0.62 * (1 - exp(-age * 0.85))
+      // Each stroke carries the full spectrum as it grows from the pointer.
+      const origin = h * plume.y
+      const dye = ctx.createLinearGradient(0, origin, 0, origin - size * reach * 0.76)
+      dye.addColorStop(0, "#ffb587")
+      dye.addColorStop(0.28, "#ff80b7")
+      dye.addColorStop(0.61, "#ba82ff")
+      dye.addColorStop(1, "#83cfff")
+      ctx.strokeStyle = dye
       const fade = base ? 1 : Math.min(1, (6 - age) * 0.5)
       const steps = Math.ceil((preview ? 62 : 88) * reach)
       const strands = base ? (preview ? 108 : 160) : 52
@@ -247,8 +246,7 @@ export function createStudy(canvas: HTMLCanvasElement, slug: Study["slug"], prev
         ctx.stroke()
       }
     }
-    if (preview) ctx.restore()
-    ctx.globalAlpha = 1
+    ctx.restore()
   }
   function draw(dt: number) {
     t += Math.min(0.05, dt)

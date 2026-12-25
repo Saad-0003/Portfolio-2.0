@@ -132,10 +132,10 @@ export function createCloth(preview: boolean) {
             const stitch = seam < border ? -9 : seam < border + 1 ? -32 : seam < border + 2 ? 8 : 0
             const color = shade + v * (nextTone - shade) + fiber + stitch
             const index = (row * width + x) * 4
-            // Chartreuse studio light on the preview, neutral cotton in the study.
-            pixels[index] = preview ? color * 1.14 - 44 : color
-            pixels[index + 1] = preview ? color * 1.14 - 22 : color
-            pixels[index + 2] = preview ? color * 1.18 - 126 : color - 3
+            // Chartreuse studio light across the weave and its moving folds.
+            pixels[index] = color * 1.14 - 44
+            pixels[index + 1] = color * 1.14 - 22
+            pixels[index + 2] = color * 1.18 - 126
             pixels[index + 3] = coverage * 255
           }
         }

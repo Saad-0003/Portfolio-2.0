@@ -1,6 +1,35 @@
 import { test, expect } from "@playwright/test"
 import { studies } from "../../src/content"
 
+test("full studies retain the preview palette in both themes", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/playground")
+  const colors = (selector: string) => page.locator(selector).evaluate((canvas: HTMLCanvasElement) => {
+    const { data } = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height)
+    const hues = new Set<string>()
+    for (let i = 0; i < data.length; i += 16) {
+      if (data[i + 3] < 20) continue
+      const r = data[i], g = data[i + 1], b = data[i + 2]
+      if (b > r + 15 && g > r + 10) hues.add("blue")
+      if (b > g + 15 && r > g + 5) hues.add("violet")
+      if (g > b + 40 && g > r + 5) hues.add("lime")
+      if (r > g + 25 && r > b + 15) hues.add("pink")
+    }
+    return { hues: [...hues].sort(), background: getComputedStyle(canvas).backgroundImage }
+  })
+  for (const study of studies) {
+    const preview = await colors(`.exhibits canvas[data-study="${study.slug}"]`)
+    expect(preview.hues.length).toBeGreaterThan(0)
+    await page.getByRole("link", { name: study.title }).click()
+    await expect(page.getByText("Resume")).toBeVisible()
+    await expect.poll(() => colors(".experiment canvas")).toEqual(preview)
+    await page.getByLabel(/theme/).click()
+    await expect(page.locator(".experiment canvas")).toHaveCSS("filter", "none")
+    expect(await colors(".experiment canvas")).toEqual(preview)
+    await page.getByText("Back to Playground").click()
+  }
+})
+
 test("exhibit, controls and distinct inputs", async ({ page }) => {
   await page.goto("/playground")
   await expect(page.locator("footer")).toHaveCount(0)

@@ -17,9 +17,24 @@ export function Navigation() {
       ?.setAttribute("content", theme === "light" ? "#f7f7f5" : "#0d0d0e")
   }, [theme, path])
   const [inWork, setWork] = useState(false)
+  const [preview, setPreview] = useState<HTMLElement | null>(null)
+  const touchTimer = useRef<number | undefined>(undefined)
   const nav = useRef<HTMLElement>(null)
   const pill = useRef<HTMLSpanElement>(null)
   const header = useRef<HTMLElement>(null)
+
+  useEffect(() => () => window.clearTimeout(touchTimer.current), [])
+
+  function previewControl(event: React.PointerEvent<HTMLElement>) {
+    const control = (event.target as Element).closest<HTMLElement>("button, a")
+    if (!control) return
+    window.clearTimeout(touchTimer.current)
+    setPreview(control)
+    // Touch has no hover exit. Let a tap register before restoring the route.
+    if (event.pointerType === "touch") {
+      touchTimer.current = window.setTimeout(() => setPreview(null), 650)
+    }
+  }
 
   useLayoutEffect(() => {
     const frame = header.current!
@@ -65,7 +80,7 @@ export function Navigation() {
   useLayoutEffect(() => {
     const track = nav.current!
     const indicator = pill.current!
-    const current = track.querySelector<HTMLAnchorElement>("a[aria-current]")
+    const current = preview ?? track.querySelector<HTMLAnchorElement>("a[aria-current]")
     if (!current) {
       indicator.removeAttribute("data-active")
       return
@@ -74,20 +89,20 @@ export function Navigation() {
       if (!current) return
       // Move both edges together so the rounded ends never stretch or flatten.
       const bar = track.getBoundingClientRect()
-      const link = current.getBoundingClientRect()
-      indicator.style.left = `${link.left - bar.left - track.clientLeft}px`
-      indicator.style.right = `${bar.right - link.right - track.clientLeft}px`
+      const target = current.getBoundingClientRect()
+      indicator.style.left = `${target.left - bar.left - track.clientLeft}px`
+      indicator.style.right = `${bar.right - target.right - track.clientLeft}px`
     }
     align()
     // Set the first position while hidden. Only subsequent changes glide.
     const frame = requestAnimationFrame(() => indicator.setAttribute("data-active", ""))
     const resize = new ResizeObserver(align)
-    for (const link of track.querySelectorAll("a")) resize.observe(link)
+    for (const control of track.querySelectorAll("button, a")) resize.observe(control)
     return () => {
       cancelAnimationFrame(frame)
       resize.disconnect()
     }
-  }, [path, inWork])
+  }, [path, inWork, preview])
 
   useEffect(() => {
     const hero = document.querySelector(".hero")
@@ -116,7 +131,24 @@ export function Navigation() {
           <span>Saad Ali</span>
           <House size={20} aria-hidden="true" />
         </Link>
-        <nav aria-label="Main" ref={nav}>
+        <nav
+          aria-label="Main"
+          ref={nav}
+          onPointerOver={previewControl}
+          onPointerLeave={event => {
+            if (event.pointerType !== "touch") setPreview(null)
+          }}
+          onFocus={event => {
+            if (event.target.matches(":focus-visible")) {
+              window.clearTimeout(touchTimer.current)
+              setPreview(event.target)
+            }
+          }}
+          onBlur={event => {
+            const control = event.target
+            setPreview(target => target === control ? null : target)
+          }}
+        >
           <span className="nav-pill" ref={pill} aria-hidden="true" />
           <motion.button
             aria-label="Toggle light and dark theme"

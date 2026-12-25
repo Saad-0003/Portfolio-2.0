@@ -1,5 +1,11 @@
 # Portfolio progress
 
+## Experiments — interactive colors, navigation feedback and tab identity
+
+The three interactive studies share the preview colors and backdrops. The navigation pill previews the pointed or focused control without changing the current route. The homepage tab reads “Saad Ali” and the favicon uses a white SA monogram on black.
+
+Production build, lint, typecheck, 14 unit tests and 9 focused Chromium checks passed. These covered canvas colors in both themes, pointer and keyboard input, pause, reset, touch, reduced motion, pill placement, navigation and axe. Inspected desktop and phone captures and the favicon at 16px. Touch was emulated. Physical devices and other browser engines remain unverified for this change.
+
 ## Experiments — project navigation and Playground
 
 Projects and case studies hide their footers through 1024px. Both return links show an accent arrow and the lower link follows all content on phones. The navbar uses layered shadows in both themes. Playground pairs wide, colored previews with gesture cues and custom line drawings. Visible previews settle after 4.8 seconds. The full studies retain their original rendering.

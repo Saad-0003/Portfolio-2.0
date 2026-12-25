@@ -1,4 +1,61 @@
-import { test, expect } from "@playwright/test"
+import { test, expect, type Locator } from "@playwright/test"
+
+async function expectPillAt(control: Locator) {
+  await expect.poll(() => control.evaluate(el => {
+    const pill = el.closest("nav")!.querySelector(".nav-pill[data-active]")
+    if (!pill) return false
+    const rect = pill.getBoundingClientRect()
+    const target = el.getBoundingClientRect()
+    return Math.abs(rect.left - target.left) < 1 && Math.abs(rect.right - target.right) < 1
+  })).toBe(true)
+}
+
+test("pill previews navigation without changing the active page", async ({ page }) => {
+  await page.goto("/#projects")
+  await expect(page).toHaveTitle("Saad Ali")
+  const nav = page.locator("nav")
+  const projects = nav.getByText("Projects")
+  const playground = nav.getByText("Playground")
+  const theme = nav.getByRole("button")
+  await expectPillAt(projects)
+  for (const target of [playground, projects, theme]) {
+    await target.hover()
+    await expectPillAt(target)
+    await expect(projects).toHaveAttribute("aria-current", "page")
+    await expect(page).toHaveURL("/#projects")
+  }
+  await theme.click()
+  await expect(page.locator("html")).toHaveClass(/light/)
+  await expectPillAt(theme)
+  await page.mouse.move(10, 150)
+  await expectPillAt(projects)
+  await playground.click()
+  await expect(page).toHaveURL("/playground")
+  await page.mouse.move(10, 150)
+  await expectPillAt(playground)
+  await projects.focus()
+  await page.keyboard.press("Tab")
+  await page.keyboard.press("Tab")
+  await expectPillAt(nav.getByText("About"))
+  await expect(page).toHaveURL("/playground")
+  await page.keyboard.press("Enter")
+  await expect(page).toHaveURL("/about")
+})
+
+test("touch theme feedback returns to the current section", async ({ browser }) => {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: "reduce",
+  })
+  await page.goto("/playground")
+  const nav = page.locator("nav")
+  const theme = nav.getByRole("button")
+  await expectPillAt(nav.getByText("Playground"))
+  await theme.tap()
+  await expectPillAt(theme)
+  await expectPillAt(nav.getByText("Playground"))
+  await expect(page).toHaveURL("/playground")
+  await page.close()
+})
 
 test("touch deck changes by scroll, tap and keyboard", async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true })

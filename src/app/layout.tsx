@@ -8,7 +8,7 @@ const outfit = localFont({ src: "./outfit.woff2", weight: "100 900", display: "s
 
 export const viewport = { themeColor: "#0d0d0e", viewportFit: "cover" }
 export const metadata = {
-  title: { default: "Saad Ali · Software Developer & AI Engineer", template: "%s · Saad Ali" },
+  title: { default: "Saad Ali", template: "%s · Saad Ali" },
   description:
     "Explore Saad Ali’s software, AI projects and interactive graphics. Computer science student in Pakistan.",
   robots: { index: !!origin, follow: !!origin },
