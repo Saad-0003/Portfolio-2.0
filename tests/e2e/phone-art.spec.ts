@@ -28,7 +28,7 @@ test("phone artwork uses high-density canvases and responds to touch", async ({
   await shot("portrait")
   await page.goto("/playground")
   await page.getByRole("button", { name: /Show experiment 2/ }).tap()
-  await expect(page.locator(".exhibits a[aria-current]")).toHaveText("Living Fabric")
+  await expect(page.locator(".exhibits a[aria-current] .study-title")).toHaveText("Living Fabric")
   await shot("cloth")
   await page.locator(".exhibits a[aria-current]").tap()
   await expect(page.locator(".experiment canvas")).toBeVisible()

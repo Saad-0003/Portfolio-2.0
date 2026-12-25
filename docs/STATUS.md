@@ -1,5 +1,11 @@
 # Portfolio progress
 
+## Experiments — project navigation and Playground
+
+Projects and case studies hide their footers through 1024px. Both return links show an accent arrow and the lower link follows all content on phones. The navbar uses layered shadows in both themes. Playground pairs wide, colored previews with gesture cues and custom line drawings. Visible previews settle after 4.8 seconds. The full studies retain their original rendering.
+
+Lint, TypeScript, 14 unit tests and the production build passed. Chromium covered the footer breakpoint, both project return paths, selected filters, the compact header, keyboard and touch input, motion preferences and axe in both themes. The first pass exposed a caption naming mismatch and a short-screen overlap. All 10 targeted checks passed after the fixes. See `evidence/playground-chromium.png`, `evidence/compact-Playground.png` and `evidence/studies-tablet-chromium.png`. Touch was emulated. Physical devices, Firefox and WebKit were not checked for this change.
+
 | Phase | Status | Checks and evidence |
 | --- | --- | --- |
 | 0 Baseline | Tested | Lint, strict types and production build passed. Windows worker needed execution outside sandbox. Read all kit files, inspected seven references, five screenshots and one-page PDF. Fresh main, no remote. |

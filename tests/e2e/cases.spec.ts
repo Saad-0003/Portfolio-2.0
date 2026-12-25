@@ -1,6 +1,23 @@
 import { test, expect } from "@playwright/test"
 import { projects } from "../../src/content"
 
+test("project footers follow the tablet breakpoint and both return links have arrows", async ({ page }) => {
+  for (const route of ["/#projects", "/projects/vend3d"]) {
+    await page.goto(route)
+    const footer = page.locator(":is(.project-screen, .case-page) > footer")
+    await expect(footer).toHaveCount(1)
+    for (const width of [390, 768, 1024, 1025, 1440]) {
+      await page.setViewportSize({ width, height: 890 })
+      await expect(footer).toBeVisible({ visible: width > 1024 })
+    }
+    if (route === "/projects/vend3d") {
+      const links = page.getByRole("link", { name: "Back to projects" })
+      await expect(links).toHaveCount(2)
+      await expect(links.locator("svg[aria-hidden=true]")).toHaveCount(2)
+    }
+  }
+})
+
 test("pinned cards and filtered names return on Back", async ({ page }) => {
   await page.goto("/#projects")
   await page.getByRole("button", { name: "End-to-end" }).click()

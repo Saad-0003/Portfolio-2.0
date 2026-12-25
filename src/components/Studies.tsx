@@ -39,9 +39,13 @@ function Artwork({
     if (!play) return
     let id = 0,
       last = 0,
+      started = 0,
       visible = true
     const motion = matchMedia("(prefers-reduced-motion: reduce)")
     const frame = (now: number) => {
+      if (!started) started = now
+      // Let previews settle, even if a touch selection or focus stays put.
+      if (preview && now - started >= 4800) return
       if (!last || now - last >= 1000 / 60 - 1) {
         live.current?.draw(last ? (now - last) / 1000 : 0)
         last = now
@@ -51,6 +55,7 @@ function Artwork({
     const update = () => {
       cancelAnimationFrame(id)
       last = 0
+      started = 0
       if (!document.hidden && visible && !(preview && motion.matches))
         id = requestAnimationFrame(frame)
     }
@@ -107,6 +112,28 @@ function Artwork({
   )
 }
 
+function StudyMark({ slug }: { slug: Study["slug"] }) {
+  return (
+    <svg className="study-mark" width="48" height="36" viewBox="0 0 48 36" fill="none"
+      stroke="currentColor" aria-hidden>
+      {slug === "double-vortex" ? (
+        [0, 180].map(angle => (
+          <path key={angle} transform={`rotate(${angle} 24 18)`}
+            d="M14 14c-2 0-1-4 2-3 5 1 3 8-2 8-8 0-9-11-1-13 10-3 14 10 11 12S15 27 6 21C-3 14 6 0 19 2" />
+        ))
+      ) : slug === "living-fabric" ? (
+        [0, 4, 8, 12, 16].map(y => (
+          <path key={y} transform={`translate(0 ${y})`} d="M2 13Q9 0 17 8T32 12T46 5" />
+        ))
+      ) : (
+        [0, 30, 60, 90, 120, 150].map(angle => (
+          <ellipse key={angle} cx="24" cy="18" rx="16" ry="7" transform={`rotate(${angle} 24 18)`} />
+        ))
+      )}
+    </svg>
+  )
+}
+
 export function Exhibition() {
   const compact = useCompact()
   const [hovered, setHovered] = useState("")
@@ -141,6 +168,7 @@ export function Exhibition() {
           <Link
             ref={(link) => { links.current[i] = link }}
             href={"/playground/" + study.slug}
+            data-study={study.slug}
             prefetch={false}
             aria-current={compact && active === i ? "true" : undefined}
             onNavigate={() => {
@@ -155,8 +183,12 @@ export function Exhibition() {
             onBlur={() => setHovered("")}
           >
             <Artwork study={study} play={compact ? active === i : hovered === study.slug} preview />
-            <span className="study-title">
-              {study.title} <ArrowUpRight className="out" size={22} aria-hidden="true" />
+            <span className="study-caption">
+              <span className="study-title">
+                {study.title} <ArrowUpRight className="out" size={17} aria-hidden />
+              </span>
+              <span>{study.cue}</span>
+              <StudyMark slug={study.slug} />
             </span>
           </Link>
         )

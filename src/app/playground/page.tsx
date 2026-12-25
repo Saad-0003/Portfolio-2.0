@@ -7,7 +7,7 @@ export default function Playground() {
     <div className="screen">
       <section className="exhibition">
         <h1>Playground</h1>
-        <p>Small experiments in motion and interaction.</p>
+        <p>Three experiments in how particles, fabric and ink respond to touch.</p>
         <Exhibition />
       </section>
     </div>

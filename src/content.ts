@@ -73,17 +73,20 @@ export const studies = [
   {
     slug: "double-vortex",
     title: "Double Vortex",
+    cue: "Drag the galaxies apart",
     instruction: "Drag either center or use the arrow keys to change the distance between them.",
   },
   {
     slug: "living-fabric",
     title: "Living Fabric",
+    cue: "Pluck the weave",
     instruction:
       "Press and release to pluck the cloth, or move with the arrow keys and press Space.",
   },
   {
     slug: "ink-bloom",
     title: "Ink Bloom",
+    cue: "Draw a trail of ink",
     instruction: "Tap or drag to release ink. Use the arrow keys to aim and Space to release.",
   },
 ] as const

@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import { ArrowUpRight } from "lucide-react"
+import { ArrowLeft, ArrowUpRight } from "lucide-react"
 import { projects } from "@/content"
 import { cases } from "@/cases"
 import { Footer } from "@/components/Footer"
@@ -23,12 +23,17 @@ export async function generateMetadata(props: Props) {
 export default async function Detail(props: Props) {
   const p = await lookup(props)
   const story = cases[p.slug]
-  const backToProjects = `/?project=${encodeURIComponent(p.slug)}#projects`
+  const backToProjects = (
+    <Link className="back" href={`/?project=${encodeURIComponent(p.slug)}#projects`}>
+      <ArrowLeft size={32} aria-hidden />
+      Back to projects
+    </Link>
+  )
   return (
     <div className="screen case-page" data-project={p.slug}>
       <article className="case">
         <div className="case-bar">
-          <Link href={backToProjects}>Back to projects</Link>
+          {backToProjects}
           <Copy />
         </div>
         <h1>{p.title}</h1>
@@ -63,10 +68,8 @@ export default async function Detail(props: Props) {
             <h2>Results and limits</h2>
             <p>{story.outcome}</p>
             <p>{story.limit}</p>
-            <Link className="back" href={backToProjects}>
-              Back to projects
-            </Link>
           </div>
+          {backToProjects}
         </div>
       </article>
       <Footer />

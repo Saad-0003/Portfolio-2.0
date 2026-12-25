@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test"
 import AxeBuilder from "@axe-core/playwright"
+import { studies } from "../../src/content"
 
 const phone = { width: 390, height: 844 }
 const tablet = { width: 768, height: 1024 }
@@ -8,7 +9,8 @@ const desktop = { width: 1025, height: 560 }
 
 async function centered(page: Page, title: string) {
   const current = page.locator(".exhibits a[aria-current]")
-  await expect(current).toHaveText(title)
+  const study = studies.find(entry => entry.title === title)!
+  await expect(current).toHaveAccessibleName(`${study.title} ${study.cue}`)
   await expect(page.locator("footer")).toHaveCount(0)
   const offset = await page.locator(".reel-count").evaluate((el) => {
     const box = el.getBoundingClientRect()
@@ -52,7 +54,7 @@ test("Playground keyboard, rotation, selection and desktop grid", async ({ page,
   await expect(canvases).toHaveCount(3)
   await expect.poll(() => canvases.evaluateAll((nodes) => {
     const boxes = nodes.map((n) => n.getBoundingClientRect())
-    return boxes.every((r) => r.top === boxes[0].top && Math.abs(r.width - r.height) < 1)
+    return boxes.every((r) => r.top === boxes[0].top && Math.abs(r.width / r.height - 1.65) < 0.01)
   })).toBe(true)
   await page.setViewportSize(landscape)
   await centered(page, "Living Fabric")

@@ -132,9 +132,10 @@ export function createCloth(preview: boolean) {
             const stitch = seam < border ? -9 : seam < border + 1 ? -32 : seam < border + 2 ? 8 : 0
             const color = shade + v * (nextTone - shade) + fiber + stitch
             const index = (row * width + x) * 4
-            pixels[index] = color
-            pixels[index + 1] = color
-            pixels[index + 2] = color - 3
+            // Chartreuse studio light on the preview, neutral cotton in the study.
+            pixels[index] = preview ? color * 1.14 - 44 : color
+            pixels[index + 1] = preview ? color * 1.14 - 22 : color
+            pixels[index + 2] = preview ? color * 1.18 - 126 : color - 3
             pixels[index + 3] = coverage * 255
           }
         }
@@ -145,6 +146,12 @@ export function createCloth(preview: boolean) {
     }
     raster.putImageData(image, 0, 0)
     ctx.save()
+    if (preview) {
+      ctx.translate(w / 2, h / 2)
+      ctx.rotate(-0.18)
+      ctx.scale(1.36, 1.36)
+      ctx.translate(-w / 2, -h / 2)
+    }
     ctx.transform(1, 0, -0.15 * aspect, 1, 0.075 * w, 0)
     ctx.drawImage(surface, 0, 0, w, h)
     ctx.restore()
