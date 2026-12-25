@@ -17,7 +17,7 @@ export function Navigation() {
       ?.setAttribute("content", theme === "light" ? "#f7f7f5" : "#0d0d0e")
   }, [theme, path])
   const [inWork, setWork] = useState(false)
-  const [preview, setPreview] = useState<HTMLElement | null>(null)
+  const [themeHighlighted, setThemeHighlighted] = useState(false)
   const touchTimer = useRef<number | undefined>(undefined)
   const nav = useRef<HTMLElement>(null)
   const pill = useRef<HTMLSpanElement>(null)
@@ -25,14 +25,12 @@ export function Navigation() {
 
   useEffect(() => () => window.clearTimeout(touchTimer.current), [])
 
-  function previewControl(event: React.PointerEvent<HTMLElement>) {
-    const control = (event.target as Element).closest<HTMLElement>("button, a")
-    if (!control) return
+  function previewTheme(event: React.PointerEvent<HTMLButtonElement>) {
     window.clearTimeout(touchTimer.current)
-    setPreview(control)
-    // Touch has no hover exit. Let a tap register before restoring the route.
+    setThemeHighlighted(true)
+    // Touch has no hover exit. Keep the theme feedback briefly after a tap.
     if (event.pointerType === "touch") {
-      touchTimer.current = window.setTimeout(() => setPreview(null), 650)
+      touchTimer.current = window.setTimeout(() => setThemeHighlighted(false), 650)
     }
   }
 
@@ -80,21 +78,21 @@ export function Navigation() {
   useLayoutEffect(() => {
     const track = nav.current!
     const indicator = pill.current!
-    const current = preview ?? track.querySelector<HTMLAnchorElement>("a[aria-current]")
+    const current = track.querySelector<HTMLAnchorElement>("a[aria-current]")
     if (!current) {
       indicator.removeAttribute("data-active")
       return
     }
     function align() {
       if (!current) return
-      // Move both edges together so the rounded ends never stretch or flatten.
       const bar = track.getBoundingClientRect()
+      const border = track.clientLeft
       const target = current.getBoundingClientRect()
-      indicator.style.left = `${target.left - bar.left - track.clientLeft}px`
-      indicator.style.right = `${bar.right - target.right - track.clientLeft}px`
+      // Move both edges together so the rounded ends never stretch or flatten.
+      indicator.style.left = `${target.left - bar.left - border}px`
+      indicator.style.right = `${bar.right - target.right - border}px`
     }
     align()
-    // Set the first position while hidden. Only subsequent changes glide.
     const frame = requestAnimationFrame(() => indicator.setAttribute("data-active", ""))
     const resize = new ResizeObserver(align)
     for (const control of track.querySelectorAll("button, a")) resize.observe(control)
@@ -102,7 +100,7 @@ export function Navigation() {
       cancelAnimationFrame(frame)
       resize.disconnect()
     }
-  }, [path, inWork, preview])
+  }, [path, inWork])
 
   useEffect(() => {
     const hero = document.querySelector(".hero")
@@ -131,32 +129,27 @@ export function Navigation() {
           <span>Saad Ali</span>
           <House size={20} aria-hidden="true" />
         </Link>
-        <nav
-          aria-label="Main"
-          ref={nav}
-          onPointerOver={previewControl}
-          onPointerLeave={event => {
-            if (event.pointerType !== "touch") setPreview(null)
-          }}
-          onFocus={event => {
-            if (event.target.matches(":focus-visible")) {
-              window.clearTimeout(touchTimer.current)
-              setPreview(event.target)
-            }
-          }}
-          onBlur={event => {
-            const control = event.target
-            setPreview(target => target === control ? null : target)
-          }}
-        >
+        <nav aria-label="Main" ref={nav}>
           <span className="nav-pill" ref={pill} aria-hidden="true" />
           <motion.button
             aria-label="Toggle light and dark theme"
+            onPointerEnter={previewTheme}
+            onPointerLeave={event => {
+              if (event.pointerType !== "touch") setThemeHighlighted(false)
+            }}
+            onFocus={event => {
+              if (event.currentTarget.matches(":focus-visible")) {
+                window.clearTimeout(touchTimer.current)
+                setThemeHighlighted(true)
+              }
+            }}
+            onBlur={() => setThemeHighlighted(false)}
             whileTap={{ scale: 0.86 }}
             onClick={() =>
               setTheme(document.documentElement.classList.contains("light") ? "dark" : "light")
             }
           >
+            <span className="nav-preview" data-active={themeHighlighted || undefined} aria-hidden="true" />
             <Moon className="moon" size={20} />
             <Sun className="sun" size={20} />
           </motion.button>

@@ -109,6 +109,7 @@ nav > :is(button, a) {
   position: relative;
 }
 nav button {
+  isolation: isolate;
   width: 44px;
   justify-content: center;
   color: var(--ink);
@@ -132,7 +133,8 @@ nav a:last-of-type {
 nav a:focus-visible {
   border-radius: 100px;
 }
-.nav-pill {
+.nav-pill,
+.nav-preview {
   position: absolute;
   inset-block: var(--pill-inset);
   opacity: 0;
@@ -142,6 +144,12 @@ nav a:focus-visible {
   background: #ffffff21;
   box-shadow: inset 0 1px 0 #ffffff14;
   pointer-events: none;
+}
+.nav-preview {
+  inset: 0;
+}
+.nav-preview[data-active] {
+  opacity: .6;
 }
 .nav-pill[data-active] {
   opacity: 1;
@@ -155,7 +163,8 @@ nav a:focus-visible {
   border-color: #29252114;
   box-shadow: inset 0 1px white, 0 3px 7px #2925210a, 0 14px 32px -4px #29252130;
 }
-.light .nav-pill {
+.light .nav-pill,
+.light .nav-preview {
   background: #e3e3df;
   box-shadow: inset 0 1px 1px #2222220d;
 }

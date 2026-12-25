@@ -1,48 +1,80 @@
 import { test, expect, type Locator } from "@playwright/test"
 
-async function expectPillAt(control: Locator) {
-  await expect.poll(() => control.evaluate(el => {
-    const pill = el.closest("nav")!.querySelector(".nav-pill[data-active]")
-    if (!pill) return false
+async function expectPillAt(control: Locator, selector = ".nav-pill") {
+  await expect.poll(() => control.evaluate((el, selector) => {
+    const pill = el.closest("nav")!.querySelector(selector + "[data-active]")
+    if (!pill || Number(getComputedStyle(pill).opacity) === 0) return false
     const rect = pill.getBoundingClientRect()
     const target = el.getBoundingClientRect()
     return Math.abs(rect.left - target.left) < 1 && Math.abs(rect.right - target.right) < 1
-  })).toBe(true)
+  }, selector)).toBe(true)
 }
 
-test("pill previews navigation without changing the active page", async ({ page }) => {
+test("only the theme toggle gets a second pill and links move the selection on activation", async ({ page }) => {
   await page.goto("/#projects")
   await expect(page).toHaveTitle("Saad Ali")
   const nav = page.locator("nav")
   const projects = nav.getByText("Projects")
   const playground = nav.getByText("Playground")
   const theme = nav.getByRole("button")
+  const about = nav.getByText("About")
+  const preview = nav.locator(".nav-preview")
   await expectPillAt(projects)
-  for (const target of [playground, projects, theme]) {
+  for (const target of [playground, about, projects]) {
     await target.hover()
-    await expectPillAt(target)
+    await expect(preview).toHaveCSS("opacity", "0")
+    await expectPillAt(projects)
     await expect(projects).toHaveAttribute("aria-current", "page")
     await expect(page).toHaveURL("/#projects")
   }
+  await theme.hover()
+  await expectPillAt(theme, ".nav-preview")
+  await expectPillAt(projects)
   await theme.click()
   await expect(page.locator("html")).toHaveClass(/light/)
-  await expectPillAt(theme)
-  await page.mouse.move(10, 150)
+  await expectPillAt(theme, ".nav-preview")
+  await expectPillAt(projects)
+  await playground.hover()
+  await expect(preview).toHaveCSS("opacity", "0")
   await expectPillAt(projects)
   await playground.click()
   await expect(page).toHaveURL("/playground")
-  await page.mouse.move(10, 150)
   await expectPillAt(playground)
+  await expect(preview).toHaveCSS("opacity", "0")
+  await page.mouse.move(10, 150)
   await projects.focus()
   await page.keyboard.press("Tab")
   await page.keyboard.press("Tab")
-  await expectPillAt(nav.getByText("About"))
+  await expect(about).toBeFocused()
+  await expect(preview).toHaveCSS("opacity", "0")
+  await expectPillAt(playground)
   await expect(page).toHaveURL("/playground")
   await page.keyboard.press("Enter")
   await expect(page).toHaveURL("/about")
+  await expectPillAt(about)
+  await expect(preview).toHaveCSS("opacity", "0")
 })
 
-test("touch theme feedback returns to the current section", async ({ browser }) => {
+test("the theme highlight fades in place while About stays selected", async ({ page }) => {
+  await page.goto("/about")
+  const theme = page.getByRole("button", { name: "Toggle light and dark theme" })
+  const highlight = theme.locator(".nav-preview")
+  const about = page.locator("nav").getByText("About")
+  await expectPillAt(about)
+  await expect(highlight).toHaveCSS("transition-property", "opacity")
+  await expect(highlight).toHaveCSS("opacity", "0")
+  expect(await highlight.boundingBox()).toEqual(await theme.boundingBox())
+  await theme.click()
+  await expect(page.locator("html")).toHaveClass(/light/)
+  await expectPillAt(theme, ".nav-preview")
+  await expectPillAt(about)
+  await about.hover()
+  await expect(highlight).toHaveCSS("opacity", "0")
+  expect(await highlight.boundingBox()).toEqual(await theme.boundingBox())
+  await expectPillAt(about)
+})
+
+test("touch theme feedback fades without changing the current section", async ({ browser }) => {
   const page = await browser.newPage({
     viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: "reduce",
   })
@@ -51,7 +83,9 @@ test("touch theme feedback returns to the current section", async ({ browser }) 
   const theme = nav.getByRole("button")
   await expectPillAt(nav.getByText("Playground"))
   await theme.tap()
-  await expectPillAt(theme)
+  await expectPillAt(theme, ".nav-preview")
+  await expectPillAt(nav.getByText("Playground"))
+  await expect(nav.locator(".nav-preview")).toHaveCSS("opacity", "0")
   await expectPillAt(nav.getByText("Playground"))
   await expect(page).toHaveURL("/playground")
   await page.close()

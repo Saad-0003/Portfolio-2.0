@@ -1,5 +1,11 @@
 # Portfolio progress
 
+## Experiments — Theme toggle feedback
+
+Section links keep the selected pill in place until activation. The theme button contains its own highlight that fades in place on hover, keyboard focus or a brief tap.
+
+Lint, typecheck, 15 unit tests, the production build and six focused Chromium checks passed. Across 158 frames switching themes from About, both highlights stayed centered on their controls. Checked keyboard activation, emulated touch with reduced motion, route changes, hash jumps and spacing from 320px to 1440px. See `evidence/theme-local-dark.png` and `evidence/theme-local-light.png`. Physical touchscreens were not tested.
+
 ## Experiments — Phone orbit and light-theme contrast
 
 Through 540px the upper copper strand follows the far side of the disk. Light mode uses deeper charcoal folds on Home and About. Painting the two sides of the knot separately removes a fine white gap at the crossing.

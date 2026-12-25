@@ -111,7 +111,7 @@ Use a 1px outline around the navigation capsule. Give each Playground preview a 
 
 ## Components
 
-- **Navigation** pairs a theme toggle with three links. The pill follows hover or keyboard focus across all four controls and returns to the current route on exit. Tapping the theme toggle briefly highlights it. Keep circular ends during travel with a 2px gap inside the outer border. Keep the skip link and the 2px ink focus outline with a 4px offset.
+- **Navigation** pairs a theme toggle with three links. The active pill tracks the current section. Hovering or focusing another link leaves it in place until activation. A separate highlight fades in place inside the theme toggle on hover, keyboard focus or tap. Keep circular ends during travel with a 2px gap inside the outer border. Keep the skip link and the 2px ink focus outline with a 4px offset.
 - **Wave** toggles through a button with `aria-pressed`. Allow vertical scrolling and pinch zoom. Keep both images available through the 2D canvas fallback when WebGL is unavailable.
 - **Gallery** uses the wheel for multiple projects from 1025px wide and 630px tall with motion enabled. Each additional project adds 80svh of scroll. Up and Down keys and chevrons change projects. Disable the end controls at 32% opacity. Announce the caption politely and keep a focusable project link.
 - **Gallery alternatives** use horizontal scroll snapping with adjacent covers on smaller screens. Center the slide numbers and a 112–138px progress line together. Each segment selects its slide with a touch target of at least 44px square. Reduced motion uses a static vertical list. Index offers compact text rows. Restore the selected project and keyboard focus on return.
