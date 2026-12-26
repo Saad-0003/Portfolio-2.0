@@ -10,6 +10,8 @@ colors:
   light-ink: "#202020"
   light-muted: "#525250"
   light-edge: "#17171738"
+  cursor: "#416fff"
+  cursor-label: "#2755db"
 typography:
   brand:
     fontFamily: "Outfit"
@@ -112,6 +114,7 @@ Use a 1px outline around the navigation capsule. Give each Playground preview a 
 
 ## Components
 
+- **Mouse cursor** uses a small solid blue hexagon. On links and buttons it expands into a thin outline. Over a project name it stretches into a darker blue label with the project's note in white. Keep the pointer aligned with the label's upper-left vertex. Leave the Ivory Pocket console, study canvases and text fields to their native cursors. Keyboard, touch, forced colors and reduced motion retain the original controls and static notes.
 - **Navigation** pairs a theme toggle with three links. The active pill tracks the current section. Hovering or focusing another link leaves it in place until activation. A separate highlight fades in place inside the theme toggle on hover, keyboard focus or tap. Keep circular ends during travel with a 2px gap inside the outer border. Keep the skip link and the 2px ink focus outline with a 4px offset.
 - **Wave** toggles through a button with `aria-pressed`. Allow vertical scrolling and pinch zoom. Keep both images available through the 2D canvas fallback when WebGL is unavailable.
 - **Gallery** uses the wheel for multiple projects from 1025px wide and 630px tall with motion enabled. Each additional project adds 80svh of scroll. Up and Down keys and chevrons change projects. Disable the end controls at 32% opacity. Announce the caption politely and keep a focusable project link.

@@ -1,5 +1,13 @@
 # Portfolio progress
 
+## Experiments-2.0
+
+The shared mouse cursor switches between a solid blue hexagon, an outline on controls and the existing project note on project names. The first click still pins a preview, and the second opens the project. Ivory Pocket and interactive study canvases keep their native cursors.
+
+Lint, typecheck, production build and 18 unit tests passed. The cursor and gallery suites passed 18 checks across Chromium, Firefox and WebKit, including keyboard, reduced motion, a simulated phone tap and the About photo controls. The Chromium axe audit passed in both themes.
+
+Local motion samples under `.impeccable/review/motion/` show Vend3D and the Design System filter in both directions. These samples cover a 1000 × 760 viewport and do not measure real-device latency. The label stays anchored to the pointer and can cover part of the hovered name. Its text clears as soon as the pointer exits.
+
 ## About Section
 
 The About route presents Saad’s 3D web and applied AI work, project contributions, university roles, education and contact links. Ivory Pocket reads up to four photos prepared by the npm development and build scripts. See [photo setup](../photos/README.md). The console shows the mountain portrait first and the woodland portrait second. The mountain portrait opens at 1.25x and the woodland portrait at 1.6x. The white signpost beside Saad was removed from the second photo. All three display modes share the same crop. The console never substitutes project artwork.

@@ -91,7 +91,7 @@
   --accent: #ff56b7;
   --contrast: #310020;
 }
-.project-note {
+.project-name .project-note {
   display: none;
   position: absolute;
   z-index: 3;
@@ -107,15 +107,9 @@
   font: 600 12px/28px Consolas, monospace;
   letter-spacing: 0;
 }
-[data-active] .project-note {
+html:not([data-cursor]) .project-name[data-active] .project-note {
   display: block;
   animation: enter 160ms ease-out;
-}
-@media (hover: hover) and (pointer: fine) {
-  .project-name:not([data-pinned]):hover .project-note {
-    left: min(28vw, calc(var(--cursor-x, 50%) + 10px));
-    top: clamp(22%, calc(var(--cursor-y, 50%) + 8px), 65%);
-  }
 }
 .project-line {
   position: absolute;
@@ -366,7 +360,7 @@
 @media (min-width: 720px) and (max-width: 900px) {
   .project-tags { font-size: 11px; gap: 4px; }
   .project-tags span { padding-inline: 6px; }
-  .project-note { font-size: 11px; left: min(94%, 27vw); }
+  .project-name .project-note { font-size: 11px; left: min(94%, 27vw); }
 }
 @media (max-width: 719px) and (max-height: 460px) and (min-width: 500px) {
   .project-deck { margin-block: 58px 30px; }

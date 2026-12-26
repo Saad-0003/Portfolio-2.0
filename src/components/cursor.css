@@ -1,0 +1,55 @@
+html[data-cursor],
+html[data-cursor] * {
+  cursor: none !important;
+}
+
+.site-cursor {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 100;
+  pointer-events: none;
+  user-select: none;
+  color: #416fff;
+  --cursor-ease: cubic-bezier(.2, .85, .25, 1);
+}
+.site-cursor:not([data-mode]) {
+  display: none;
+}
+.site-cursor svg {
+  position: absolute;
+  inset: -21px auto auto -21px;
+  stroke: currentColor;
+  fill: currentColor;
+  stroke-linejoin: round;
+  transform: scale(.32);
+  transition: transform 150ms var(--cursor-ease), fill-opacity 110ms, opacity 90ms;
+}
+.site-cursor[data-mode="link"] svg {
+  transform: scale(1);
+  fill-opacity: 0;
+  transition-duration: 200ms, 130ms, 90ms;
+}
+.site-cursor[data-mode="note"] svg {
+  opacity: 0;
+}
+
+/* Anchor the upper-left vertex to the pointer, leaving more of the title visible. */
+.site-cursor .project-note {
+  position: absolute;
+  top: 0;
+  left: -9px;
+  padding-inline: 16px;
+  white-space: nowrap;
+  background: #2755db;
+  color: transparent;
+  font: 600 12px/30px Consolas, monospace;
+  opacity: 0;
+  clip-path: polygon(3px 5px, 6px 0, 12px 0, 15px 5px, 12px 10px, 6px 10px);
+  transition: clip-path 130ms var(--cursor-ease), opacity 65ms;
+}
+.site-cursor[data-mode="note"] .project-note {
+  color: white;
+  opacity: 1;
+  clip-path: polygon(0 50%, 9px 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 9px 100%);
+  transition-duration: 210ms, 80ms;
+}

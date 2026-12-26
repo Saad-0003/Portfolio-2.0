@@ -171,13 +171,6 @@ export function Gallery() {
                     if (event.pointerType === "mouse" && !event.currentTarget.matches(":focus-visible"))
                       leave.current = window.setTimeout(() => preview(null), 240)
                   }}
-                  onPointerMove={event => {
-                    if (event.pointerType !== "mouse") return
-                    const el = event.currentTarget
-                    const rect = el.getBoundingClientRect()
-                    el.style.setProperty("--cursor-x", event.clientX - rect.left + "px")
-                    el.style.setProperty("--cursor-y", event.clientY - rect.top + "px")
-                  }}
                   onClick={event => activate(event, project)}>
                   <span>{project.title}</span>
                   <span className="project-note" aria-hidden>{project.note}</span>

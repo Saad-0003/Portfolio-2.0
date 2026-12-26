@@ -2,6 +2,7 @@ import { origin } from "@/origin"
 import localFont from "next/font/local"
 import { ThemeProvider } from "next-themes"
 import { Navigation } from "@/components/Navigation"
+import { Cursor } from "@/components/Cursor"
 import "./globals.css"
 
 const outfit = localFont({ src: "./outfit.woff2", weight: "100 900", display: "swap" })
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <main id="main" tabIndex={-1}>
             {children}
           </main>
+          <Cursor />
         </ThemeProvider>
       </body>
     </html>
