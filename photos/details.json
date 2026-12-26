@@ -1,10 +1,12 @@
 {
   "1.jpeg": {
+    "caption": "High up in the mountains",
     "alt": "Saad in a black jacket in front of pine trees and snowcapped mountains",
     "focal": [0.46, 0.52],
     "frameScale": 1.25
   },
   "2.png": {
+    "caption": "Making connections",
     "alt": "Saad looking to the side under sunlit pine trees",
     "focal": [0.50, 0.55],
     "frameScale": 1.6

@@ -4,52 +4,58 @@ html[data-cursor] * {
 }
 
 .site-cursor {
+  --blue: #1f49c4;
+  --ease: cubic-bezier(.33, 1.18, .37, 1);
   position: fixed;
   inset: 0 auto auto 0;
   z-index: 100;
   pointer-events: none;
   user-select: none;
-  color: #416fff;
-  --cursor-ease: cubic-bezier(.2, .85, .25, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  width: 11px;
+  height: 11px;
+  border: 0 solid var(--blue);
+  border-radius: 999px;
+  background-color: var(--blue);
+  box-shadow: 0 3px 14px rgb(20 40 120 / 30%);
+  font: 500 12px/1 Consolas, ui-monospace, monospace;
+  transform: translate3d(var(--x), var(--y), 0);
+  transition:
+    transform 110ms cubic-bezier(.2, .8, .2, 1),
+    width 460ms var(--ease), height 460ms var(--ease),
+    border-width 300ms var(--ease), background-color 320ms, box-shadow 320ms;
 }
 .site-cursor:not([data-mode]) {
   display: none;
 }
-.site-cursor svg {
-  position: absolute;
-  inset: -21px auto auto -21px;
-  stroke: currentColor;
-  fill: currentColor;
-  stroke-linejoin: round;
-  transform: scale(.32);
-  transition: transform 150ms var(--cursor-ease), fill-opacity 110ms, opacity 90ms;
-}
-.site-cursor[data-mode="link"] svg {
-  transform: scale(1);
-  fill-opacity: 0;
-  transition-duration: 200ms, 130ms, 90ms;
-}
-.site-cursor[data-mode="note"] svg {
-  opacity: 0;
+.site-cursor[data-mode="link"] {
+  width: 34px;
+  height: 34px;
+  border-width: 1.5px;
+  background-color: rgb(31 73 196 / 10%);
+  box-shadow: none;
 }
 
-/* Anchor the upper-left vertex to the pointer, leaving more of the title visible. */
+/* Expand the same circle from the pointer, keeping the caption inside the viewport. */
+.site-cursor[data-mode="note"] {
+  width: min(calc(var(--letters) * 1ch + 26px), 100vw - 24px);
+  height: 28px;
+  background-color: var(--accent, var(--blue));
+  color: var(--contrast, white);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--accent, #142878) 26%, transparent);
+  transform: translate3d(min(var(--x), 100vw - 100% - 12px), min(var(--y), 100vh - 36px), 0);
+}
 .site-cursor .project-note {
-  position: absolute;
-  top: 0;
-  left: -9px;
-  padding-inline: 16px;
   white-space: nowrap;
-  background: #2755db;
-  color: transparent;
-  font: 600 12px/30px Consolas, monospace;
   opacity: 0;
-  clip-path: polygon(3px 5px, 6px 0, 12px 0, 15px 5px, 12px 10px, 6px 10px);
-  transition: clip-path 130ms var(--cursor-ease), opacity 65ms;
+  transform: translateY(2px);
+  transition: opacity 80ms, transform 320ms var(--ease);
 }
 .site-cursor[data-mode="note"] .project-note {
-  color: white;
   opacity: 1;
-  clip-path: polygon(0 50%, 9px 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 9px 100%);
-  transition-duration: 210ms, 80ms;
+  transform: translateY(0);
+  transition: opacity 200ms 70ms, transform 320ms var(--ease) 70ms;
 }

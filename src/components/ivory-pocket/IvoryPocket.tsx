@@ -157,7 +157,8 @@ export function IvoryPocket({ photos }: { photos: readonly Photo[] }) {
       <div className={styles.scale}>
         <div className={styles.shell} data-shell="">
           <div className={styles.bezel}>
-            <div className={styles.window} data-screen="" data-effect={ready ? effect : undefined}>
+            <div className={styles.window} data-screen="" data-effect={ready ? effect : undefined}
+              data-cursor-label={broken ? undefined : frame?.photo.caption}>
               <div className={styles.display}>
                 {!current || broken ? <span>Photo unavailable</span> : frame &&
                   <Picture frame={frame} zoom={zoom} effect={effect} />}

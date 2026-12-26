@@ -28,20 +28,28 @@ export function Cursor() {
       }
       const element = event.target
       if (!(element instanceof Element)) return
-      if (target !== element) {
-        // Leave the photo console and precision tools in control of their own pointers.
-        if (element.closest("[data-shell], input, textarea, [contenteditable], .experiment canvas")) {
+      if (target !== element || target.closest("[data-screen]")) {
+        if (element.closest("input, textarea, [contenteditable], .experiment canvas")) {
           if (target) reset()
           return
         }
         target = element
-        const action = element.closest("a[href], button:enabled, [role=button]")
-        const note = action?.querySelector(".project-note")?.textContent
-        if (note && note !== label.textContent) label.textContent = note
-        layer.dataset.mode = note ? "note" : action ? "link" : "idle"
+        const source = element.closest<HTMLElement>("[data-cursor-label]")
+        const note = source?.dataset.cursorLabel
+        const action = element.closest("a[href], button:enabled:not(.art-hit), [role=button]")
+        const mode = note ? "note" : action ? "link" : "idle"
+        if (note && note !== label.textContent) {
+          label.textContent = note
+          layer.style.setProperty("--letters", String(note.length))
+        }
+        // Reuse the gallery's accent and text colors. Photo captions use the default blue.
+        if (source?.dataset.slug) layer.dataset.slug = source.dataset.slug
+        else if (layer.dataset.slug) delete layer.dataset.slug
+        if (layer.dataset.mode !== mode) layer.dataset.mode = mode
         if (!root.hasAttribute("data-cursor")) root.setAttribute("data-cursor", "")
       }
-      layer.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0)`
+      layer.style.setProperty("--x", event.clientX + "px")
+      layer.style.setProperty("--y", event.clientY + "px")
     }
 
     const controller = new AbortController()
@@ -62,10 +70,6 @@ export function Cursor() {
 
   return (
     <div className="site-cursor" aria-hidden="true" ref={cursor}>
-      <svg width="42" height="42" viewBox="0 0 42 42">
-        <polygon points="1,21 11,3.68 31,3.68 41,21 31,38.32 11,38.32"
-          vectorEffect="non-scaling-stroke" />
-      </svg>
       <span className="project-note" />
     </div>
   )

@@ -2,11 +2,11 @@
 
 ## Experiments-2.0
 
-The shared mouse cursor switches between a solid blue hexagon, an outline on controls and the existing project note on project names. The first click still pins a preview, and the second opens the project. Ivory Pocket and interactive study canvases keep their native cursors.
+The blue dot stays small over the hero artwork. It opens into a ring over controls, including all six Ivory Pocket buttons. The photo window shows the displayed frame's blue caption from `photos/details.json`. Vend3D, FloodGuard AI and SmartAid use their original yellow, blue and pink project notes. The first click still pins a preview, and the second opens the project.
 
-Lint, typecheck, production build and 18 unit tests passed. The cursor and gallery suites passed 18 checks across Chromium, Firefox and WebKit, including keyboard, reduced motion, a simulated phone tap and the About photo controls. The Chromium axe audit passed in both themes.
+Lint, typecheck, production build and 18 unit tests passed. All 21 cursor and gallery checks passed across Chromium, Firefox and WebKit. The console suite passed 23 of 24 checks after reruns. The WebKit button and audio test timed out on release and later on playback. A separate check confirmed button release and four tick requests plus two shutter requests. WebKit playback remains unverified.
 
-Local motion samples under `.impeccable/review/motion/` show Vend3D and the Design System filter in both directions. These samples cover a 1000 × 760 viewport and do not measure real-device latency. The label stays anchored to the pointer and can cover part of the hovered name. Its text clears as soon as the pointer exits.
+Local motion samples under `.impeccable/review/motion/` show Vend3D and the Design System filter in both directions. These samples cover a 1000 × 760 viewport and do not measure real-device latency. The label follows the pointer and can cover part of the hovered name. Reduced motion keeps the native pointer and a static project note.
 
 ## About Section
 

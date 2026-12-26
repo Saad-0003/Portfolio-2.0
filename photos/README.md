@@ -15,4 +15,6 @@ To change a description or zoom center, add an entry to `photos/details.json` ke
 }
 ```
 
+Add an optional short `caption` beside `alt` to display a blue label when the mouse is over the photo. Keep the descriptive alt text for screen readers.
+
 Only resized copies and the display details go into the generated public album. This source folder is part of the repository. Only add photos you intend to share.

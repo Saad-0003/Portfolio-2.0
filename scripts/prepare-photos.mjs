@@ -14,7 +14,7 @@ const names = (await readdir(folder, { withFileTypes: true }))
 await mkdir(output, { recursive: true })
 const photos = []
 for (const name of names) {
-  const { alt, focal, frameScale } = details[name] ?? {}
+  const { alt, caption, focal, frameScale } = details[name] ?? {}
   if (photos.length === 4) {
     console.warn("Ivory Pocket displays up to four photos. Extra files were skipped.")
     break
@@ -37,6 +37,7 @@ for (const name of names) {
   photos.push({
     id, src: "/ivory-pocket/" + file, width: image.info.width, height: image.info.height,
     alt: description,
+    caption: caption?.trim() || undefined,
     frameScale: Number.isFinite(frameScale) && frameScale >= 1 ? frameScale : undefined,
     focal: Array.isArray(focal) && focal.length === 2 && focal.every(Number.isFinite) ? focal : undefined,
   })

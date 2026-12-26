@@ -156,6 +156,7 @@ export function Gallery() {
             {visible.map(project => (
               <li key={project.slug}>
                 <a className="project-name" href={"/projects/" + project.slug}
+                  data-cursor-label={project.note}
                   data-active={active === project ? "" : undefined}
                   data-slug={project.slug}
                   data-pinned={pinned === project ? "" : undefined}
