@@ -3,25 +3,25 @@
 import Image from "next/image"
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react"
 import { adjacent, crop, zoomBy, type Photo } from "./album"
+import { drawScreen } from "./screen"
 import { useDevice, useButtonSound } from "./useDevice"
 import styles from "./pocket.module.css"
 
 type Frame = { photo: Photo, image: HTMLImageElement }
 
-function Picture({ frame, zoom, pixels, caption }: {
+function Picture({ frame, zoom, pixels, halftone }: {
   frame: Frame
   zoom: number
   pixels: boolean
-  caption: boolean
+  halftone: boolean
 }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const { photo, image } = frame
   const { x, y, w, h } = crop(photo, zoom)
   useLayoutEffect(() => {
-    if (!pixels) return
-    const surface = canvas.current!
-    surface.getContext("2d")?.drawImage(image, x, y, w, h, 0, 0, surface.width, surface.height)
-  }, [image, pixels, x, y, w, h])
+    if (!canvas.current) return
+    return drawScreen(canvas.current, image, { x, y, w, h }, pixels, halftone)
+  }, [image, pixels, halftone, x, y, w, h])
 
   return (
     <>
@@ -30,11 +30,11 @@ function Picture({ frame, zoom, pixels, caption }: {
         style={{
           left: -100 * x / w + "%", top: -100 * y / h + "%",
           width: 100 * photo.width / w + "%", height: 100 * photo.height / h + "%",
-          opacity: pixels ? 0 : 1,
         }}
       />
-      {pixels && <canvas ref={canvas} width={74} height={60} aria-hidden="true" />}
-      {caption && photo.caption && <span className={styles.caption}>{photo.caption}</span>}
+      {(pixels || halftone) && (
+        <canvas ref={canvas} width={pixels ? 74 : 388} height={pixels ? 60 : 316} aria-hidden="true" />
+      )}
     </>
   )
 }
@@ -55,9 +55,8 @@ export function IvoryPocket({ photos }: { photos: readonly Photo[] }) {
   const help = useId()
   const [id, setId] = useState<string | undefined>(photos[0]?.id)
   const [zoom, setZoom] = useState(100)
-  const [caption, setCaption] = useState(false)
-  const [pixels, setPixels] = useState(false)
-  const [playing, setPlaying] = useState(false)
+  const [halftone, setHalftone] = useState(false)
+  const [pixels, setPixels] = useState(true)
   const playSound = useButtonSound()
   const [pressed, setPressed] = useFlash(175)
   const [notice, setNotice] = useFlash(850)
@@ -65,7 +64,7 @@ export function IvoryPocket({ photos }: { photos: readonly Photo[] }) {
   function press(key: string, message = "") {
     setPressed(key)
     setNotice(message)
-    playSound(key === "Start" ? (playing ? "switch-off" : "switch-on") : "tick")
+    playSound(key === "A" || key === "B" ? "shutter" : "tick")
   }
 
   const [manual, setManual] = useState("")
@@ -78,13 +77,11 @@ export function IvoryPocket({ photos }: { photos: readonly Photo[] }) {
   const broken = current && failed.has(current.src)
   const ready = !!current && !broken && frame?.photo.src === current.src
   const navigate = total > 1
-  const play = usable.length > 0
 
   if (current?.id !== id) {
     setId(current?.id)
     setZoom(100)
   }
-  if (playing && !play) setPlaying(false)
 
   useEffect(() => {
     if (!current || broken) return
@@ -103,33 +100,6 @@ export function IvoryPocket({ photos }: { photos: readonly Photo[] }) {
     })
     return () => { cancelled = true }
   }, [current, broken, index, total, photos, failed])
-
-  // A manual change replaces the effect, so the new frame gets a full interval.
-  useEffect(() => {
-    if (!playing || total < 2) return
-    let visible = false
-    let timer: number
-    function schedule() {
-      window.clearTimeout(timer)
-      if (visible && !document.hidden) {
-        timer = window.setTimeout(() => {
-          setZoom(100)
-          setId(photos[adjacent(index, 1, total)].id)
-        }, 3100)
-      }
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting
-      schedule()
-    })
-    observer.observe(slot.current!)
-    document.addEventListener("visibilitychange", schedule)
-    return () => {
-      window.clearTimeout(timer)
-      observer.disconnect()
-      document.removeEventListener("visibilitychange", schedule)
-    }
-  }, [playing, photos, total, index, slot])
 
   const pad = (n: number) => String(n).padStart(Math.max(2, String(total).length), "0")
   function step(direction: number) {
@@ -165,20 +135,19 @@ export function IvoryPocket({ photos }: { photos: readonly Photo[] }) {
         }
       }}>
       <span id={help} className="sr-only">
-        Left and right change photos. Up and down zoom. A toggles captions and B toggles pixels.
-        Start toggles the red indicator and plays or pauses a multi-photo slideshow.
+        Left and right change photos. Up and down zoom. A toggles monochrome halftone.
+        B turns animated pixels on or off.
       </span>
       <span className="sr-only" role="status">{notice || manual}</span>
       <div className={styles.scale}>
-        <div className={styles.shell} data-playing={playing}>
+        <div className={styles.shell} data-shell="">
           <div className={styles.bezel}>
-            <div className={styles.window}>
+            <div className={styles.window} data-screen="">
               <div className={styles.display}>
                 {broken ? <span>Photo unavailable</span> : current && frame &&
-                  <Picture frame={frame} zoom={zoom} pixels={pixels} caption={caption} />}
+                  <Picture frame={frame} zoom={zoom} pixels={pixels} halftone={halftone} />}
                 {notice && <span aria-hidden="true" className={styles.notice}>{notice}</span>}
               </div>
-              <button type="button" aria-label="Advance photo" disabled={!navigate} onClick={() => step(1)} />
             </div>
             <div className={styles.strip}>
               <span>SA / MEMORY</span>
@@ -191,25 +160,16 @@ export function IvoryPocket({ photos }: { photos: readonly Photo[] }) {
                 onClick={d.run}><span>{d.mark}</span></button>
             ))}
           </div>
-          <button className={styles.a} type="button" aria-label="A — Captions" aria-pressed={caption}
+          <button className={styles.a} type="button" aria-label="A — Halftone" aria-pressed={halftone}
             data-hit={pressed === "A"} disabled={!ready} onClick={() => {
-              press("A", !current.caption ? "No caption" : caption ? "Caption off" : "")
-              setCaption(value => !value)
+              press("A", halftone ? "Color" : "Halftone")
+              setHalftone(value => !value)
             }}><span>A</span></button>
           <button className={styles.b} type="button" aria-label="B — Pixel mode" aria-pressed={pixels}
             data-hit={pressed === "B"} disabled={!ready} onClick={() => {
-              press("B", pixels ? "Original" : "Pixel")
+              press("B", pixels ? "Pixels off" : "Pixels on")
               setPixels(value => !value)
             }}><span>B</span></button>
-          <i className={styles.led} aria-hidden="true" />
-          <button className={styles.start} type="button"
-            aria-label={total > 1 ? (playing ? "Stop slideshow" : "Start slideshow") : "Start"}
-            aria-pressed={playing} data-hit={pressed === "Start"} disabled={!play} onClick={() => {
-              press("Start", playing ? "Off" : "On")
-              setPlaying(value => !value)
-            }}>
-            <span><i />START</span>
-          </button>
           <div className={styles.speaker} aria-hidden="true" />
         </div>
       </div>

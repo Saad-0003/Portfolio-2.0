@@ -4,7 +4,6 @@ export type Photo = Readonly<{
   width: number
   height: number
   alt: string
-  caption?: string
   focal?: readonly [number, number]
 }>
 

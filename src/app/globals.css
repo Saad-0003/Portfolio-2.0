@@ -700,17 +700,29 @@ footer a:is(:hover, :focus-visible) svg {
   top: 100%;
   z-index: 5;
 }
+/* Keep the reading area below the fixed navigation, including the mobile home icon. */
+.about::before,
+.case-page::before {
+  position: fixed;
+  z-index: 2;
+  inset: 0 0 auto;
+  height: calc(var(--cap) + 60px);
+  backdrop-filter: blur(12px);
+  mask-image: linear-gradient(black 72%, transparent);
+  pointer-events: none;
+}
+.about::before {
+  content: "";
+  z-index: 3;
+  height: calc(var(--cap) + 68px);
+  background: color-mix(in srgb, var(--paper) 76%, transparent);
+  mask-image: linear-gradient(black calc(var(--cap) + 51px), transparent);
+}
+.about :is(button, a) {
+  scroll-margin-top: calc(var(--cap) + 76px);
+}
 @media (max-width: 800px) {
-  .case-page::before {
-    content: "";
-    position: fixed;
-    z-index: 2;
-    inset: 0 0 auto;
-    height: calc(var(--cap) + 60px);
-    backdrop-filter: blur(12px);
-    mask-image: linear-gradient(black 72%, transparent);
-    pointer-events: none;
-  }
+  .case-page::before { content: ""; }
   .case {
     width: calc(100% - 2 * var(--gutter));
   }
@@ -984,7 +996,7 @@ main :is(a, button, canvas) {
   }
 }
 @media (max-width: 1024px) {
-  body:has(.exhibition, .about) .frame {
+  body:has(.exhibition) .frame {
     background: linear-gradient(var(--paper) 70%, transparent);
     padding-bottom: 14px;
   }

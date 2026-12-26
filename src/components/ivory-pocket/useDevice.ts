@@ -17,7 +17,7 @@ export function useDevice() {
   return slot
 }
 
-type Sound = "tick" | "switch-on" | "switch-off"
+type Sound = "tick" | "shutter"
 
 export function useButtonSound() {
   const play = useRef<((name: Sound) => void) | null>(null)
@@ -25,8 +25,7 @@ export function useButtonSound() {
   useEffect(() => {
     const clips = {
       tick: new Audio("/sounds/tick.wav"),
-      "switch-on": new Audio("/sounds/switch-on.wav"),
-      "switch-off": new Audio("/sounds/switch-off.wav"),
+      shutter: new Audio("/sounds/shutter.wav"),
     }
     play.current = name => {
       const clip = clips[name]

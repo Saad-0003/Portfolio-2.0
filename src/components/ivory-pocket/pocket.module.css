@@ -21,21 +21,32 @@
   box-sizing: border-box;
   height: 100%;
   --turn: 360ms cubic-bezier(.2,.7,.2,1);
-  --edge-light: inset 3px 1px 2px #fffbe0c2, inset 6px 2px 7px #fff4ac80;
+  --edge-light: inset 3px 2px 4px #fff6bba1, inset 7px 3px 10px #fff7ce47;
   --bezel-light: inset 2px 0 1px #ffffff36, inset 0 -1px #ffffff14;
   --reflection: 0;
-  background: linear-gradient(145deg, #ffe886, #ffdb30 36%, #ffcb09 80%, #f1b60b);
-  border: 1px solid #bb8809;
+  background: linear-gradient(140deg, #ffe471, #ffda40 40%, #ffd231 80%, #f9ca2d);
+  border: 1px solid #d9ad29;
   border-radius: 19px 19px 56px 19px;
   box-shadow:
-    var(--edge-light), inset -3px -4px 5px #a56a0057, inset -1px -1px 1px #80550066,
-    0 1px #ffec86, 0 3px #edb811, 0 4px #b07b06, 0 7px #dca305,
-    0 9px #946508, 3px 13px 10px #0004, 7px 29px 34px #0004;
+    var(--edge-light), inset -3px -5px 7px #b380173d, inset 0 -1px 2px #a8782459,
+    0 2px #e9bb30, 0 3px #b48920, 0 7px #dab02c, 0 8px #ad8524,
+    3px 14px 12px #0004, 6px 26px 32px #0004;
   transform: rotateZ(-5.5deg) rotateX(6deg) rotateY(-7deg);
   transition: transform var(--turn), box-shadow var(--turn);
   color: #302404;
   font: 600 10px/1 ui-monospace, "Courier New", monospace;
   text-align: left;
+}
+.shell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: url("./grain.svg") repeat;
+  background-size: 92px;
+  mix-blend-mode: soft-light;
+  opacity: .84;
 }
 /* The light stays above the left shoulder as the case turns toward the viewer. */
 .slot:has(:focus-visible) .shell {
@@ -46,7 +57,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .slot:is(:hover, :has(:focus-visible)) .shell {
-    --edge-light: inset 1px 3px 1px #ffffebeb, inset 2px 6px 6px #fff6b896;
+    --edge-light: inset 1px 3px 3px #fff9c3b0, inset 2px 7px 9px #fff6b86b;
     --bezel-light: inset 1px 1px 1px #ffffff18, inset 0 -2px #ffffff3b;
     --reflection: 1;
   }
@@ -88,13 +99,11 @@
   border-radius: 8px;
   background: #0c0d0e;
 }
-.window button, .display, .window::after {
+.display, .window::after {
   position: absolute;
   inset: 0;
   border-radius: inherit;
 }
-.window button { width: 100%; height: 100%; }
-.window button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
 .display {
   display: grid;
   place-items: center;
@@ -115,17 +124,6 @@
   background: linear-gradient(133deg, #ffffff19, transparent 46%),
     repeating-linear-gradient(transparent 0 2px, #00000012 2px 3px);
   box-shadow: inset 0 2px 6px #0008;
-}
-.caption {
-  position: absolute;
-  inset: auto 0 0;
-  background: linear-gradient(transparent, #000c 55%);
-  color: white;
-  font: 450 12px/1.35 sans-serif;
-  padding: 24px 10px 8px;
-  overflow-wrap: anywhere;
-  max-height: 100%;
-  overflow: hidden;
 }
 .strip {
   position: absolute;
@@ -148,7 +146,7 @@
 .pad {
   position: absolute;
   left: 17px;
-  top: 223px;
+  top: 231px;
   width: 99px;
   height: 99px;
   border-radius: 50%;
@@ -199,8 +197,8 @@
   border-radius: 50%;
   box-shadow: inset 1px 3px 4px #69500c99, 0 2px 1px #fff4aa;
 }
-.a { right: 12px; top: 233px; }
-.b { right: 63px; top: 263px; }
+.a { right: 12px; top: 241px; }
+.b { right: 63px; top: 271px; }
 .a span, .b span {
   width: 42px;
   height: 42px;
@@ -222,45 +220,10 @@
   opacity: var(--reflection);
   transition: opacity var(--turn);
 }
-.start { bottom: 2.5px; height: 44px; left: 86px; width: 72px; }
-.start span {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  height: 29px;
-}
-.led {
-  position: absolute;
-  left: 27px;
-  bottom: 21px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 36% 26%, #c38370, #5c140e 59%);
-  box-shadow: inset 0 1px 2px #270700bd, 0 1px 1px #fff08c;
-}
-.shell[data-playing="true"] .led {
-  background: radial-gradient(circle at 37% 25%, #fff4bb, #ff281d 40%, #ee0000 75%);
-  box-shadow: 0 0 0 1px #9b1207, 0 0 5px 2px #ff2020, 0 0 13px 5px #fb0909b3;
-  animation: blink 340ms ease-out;
-}
-@keyframes blink {
-  0%, 100% { opacity: 1; }
-  44% { opacity: .2; }
-}
-.start i {
-  width: 24px;
-  height: 8px;
-  border-radius: 8px;
-  background: linear-gradient(#55545a, #1e1e21);
-  box-shadow: 0 3px #18181b, 0 4px 3px #0004;
-}
-.shell .start:enabled:is(:active, [data-hit="true"]) > span { box-shadow: none; }
-.start:is(:active, [data-hit="true"]) i { box-shadow: inset 0 2px 2px #0009; }
 .speaker {
   position: absolute;
   right: 21px;
-  bottom: 22px;
+  bottom: 19px;
   width: 52px;
   height: 13px;
   transform: rotate(-33deg);

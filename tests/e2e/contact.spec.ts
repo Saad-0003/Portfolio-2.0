@@ -44,10 +44,33 @@ test("About keeps the full biography and console in both themes", async ({ page 
       await expect(page.locator(".about article")).toContainText("FloodGuard AI")
       await expect(page.locator("footer time")).toBeVisible()
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
-      const screen = page.getByRole("button", { name: "Advance photo" })
+      const screen = page.locator("[data-screen]")
       await expect.poll(async () => (await screen.boundingBox())!.width).toBeCloseTo(194 * (width < 741 ? 338 : 358) / 368, 0)
       await page.screenshot({ path: `evidence/about-${theme}-${width}.png`, fullPage: true })
     }
+  }
+})
+
+test("About keeps scrolling text below the full width of the navigation", async ({ page }) => {
+  await page.goto("/about")
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 780 })
+    await page.locator(".about header").evaluate(node => {
+      window.scrollBy(0, node.getBoundingClientRect().top + 8)
+    })
+    const shade = await page.locator(".about").evaluate(node => {
+      const style = getComputedStyle(node, "::before")
+      return {
+        position: style.position, width: parseFloat(style.width), height: parseFloat(style.height),
+        blur: style.backdropFilter, pointerEvents: style.pointerEvents,
+      }
+    })
+    expect(shade).toMatchObject({ position: "fixed", width, blur: "blur(12px)", pointerEvents: "none" })
+    const nav = (await page.locator("nav").boundingBox())!
+    expect(shade.height).toBeGreaterThan(nav.y + nav.height)
+    await page.getByLabel(/theme/).click()
+    await page.screenshot({ path: `evidence/about-scroll-${width}.png`, clip: { x: 0, y: 0, width, height: 210 } })
   }
 })
 
