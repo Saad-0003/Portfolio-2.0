@@ -75,13 +75,13 @@
 .shell button:focus-visible { outline: 2px solid #14335a; }
 .shell button > span {
   pointer-events: none;
-  transition: transform 135ms ease-out, box-shadow 135ms, filter 135ms;
+  transition: transform 45ms ease-out, box-shadow 45ms, filter 45ms;
 }
-.shell button:enabled:is(:active, [data-hit="true"]) > span {
+.shell button:enabled[data-hit="true"] > span {
   transform: translateY(4px) scale(.91);
   box-shadow: inset 0 3px 6px #0009, 0 1px 1px #0004;
   filter: brightness(.8);
-  transition-duration: 40ms;
+  transition-duration: 14ms;
 }
 .bezel {
   position: absolute;
@@ -242,5 +242,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .shell { transform: none; }
-  .shell button:enabled:is(:active, [data-hit="true"]) > span { transform: translateY(2px); }
+  .shell button:enabled[data-hit="true"] > span { transform: translateY(2px); }
 }

@@ -12,26 +12,32 @@ export function Footer({ children }: { children?: React.ReactNode }) {
   const [now, setNow] = useState<Date | null>(null)
 
   useEffect(() => {
+    const desktop = window.matchMedia("(width > 1024px)")
     let timer: number
     function tick() {
       window.clearTimeout(timer)
       if (document.hidden) return
       const date = new Date()
       setNow(date)
-      timer = window.setTimeout(tick, 1000 - date.getMilliseconds())
+      // The compact footer only needs the year to roll over at midnight.
+      const interval = desktop.matches ? 1000 : 60_000
+      timer = window.setTimeout(tick, interval - date.getTime() % interval)
     }
     tick()
+    desktop.addEventListener("change", tick)
     document.addEventListener("visibilitychange", tick)
     return () => {
       window.clearTimeout(timer)
+      desktop.removeEventListener("change", tick)
       document.removeEventListener("visibilitychange", tick)
     }
   }, [])
 
   return (
     <footer>
+      <span className="compact-zone">Pakistan　·　GMT+5</span>
       <span className="local-time">
-        <span>My local time</span>{" "}
+        My local time{" "}
         <time dateTime={now?.toISOString()}>{now ? clock.format(now) : "--:--:-- --"}</time>{" "}
         <small>GMT+5</small>
       </span>

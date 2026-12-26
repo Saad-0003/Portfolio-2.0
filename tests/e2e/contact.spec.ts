@@ -42,7 +42,8 @@ test("About keeps the full biography and console in both themes", async ({ page 
     for (const width of [320, 375, 390, 768, 1440]) {
       await page.setViewportSize({ width, height: width === 320 ? 568 : 900 })
       await expect(page.locator(".about article")).toContainText("FloodGuard AI")
-      await expect(page.locator("footer time")).toBeVisible()
+      await expect(page.locator("footer time")).toBeVisible({ visible: width > 1024 })
+      await expect(page.locator("footer .compact-zone")).toBeVisible({ visible: width <= 1024 })
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
       const screen = page.locator("[data-screen]")
       await expect.poll(async () => (await screen.boundingBox())!.width).toBeCloseTo(194 * (width < 741 ? 338 : 358) / 368, 0)
@@ -71,6 +72,21 @@ test("About keeps scrolling text below the full width of the navigation", async 
     expect(shade.height).toBeGreaterThan(nav.y + nav.height)
     await page.getByLabel(/theme/).click()
     await page.screenshot({ path: `evidence/about-scroll-${width}.png`, clip: { x: 0, y: 0, width, height: 210 } })
+  }
+})
+
+test("shared footers switch between the compact zone and live clock at tablet width", async ({ page }) => {
+  await page.goto("/")
+  const footer = page.locator(".hero footer")
+  const zone = footer.locator(".compact-zone")
+  const clock = footer.locator(".local-time")
+  await expect(zone).toHaveText("Pakistan · GMT+5")
+  for (const width of [320, 390, 768, 1024, 1025, 1440, 1024]) {
+    await page.setViewportSize({ width, height: 800 })
+    await expect(zone).toBeVisible({ visible: width <= 1024 })
+    await expect(clock).toBeVisible({ visible: width > 1024 })
+    if (width > 1024) await expect(clock).toContainText(/My local time \d{2}:\d{2}:\d{2} [AP]M GMT\+5/)
+    await footer.screenshot({ path: `evidence/footer-${width}.png` })
   }
 })
 

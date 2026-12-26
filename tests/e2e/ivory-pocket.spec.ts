@@ -209,11 +209,13 @@ test("physical controls depress and play one sound per activation", async ({ pag
     await page.mouse.down()
     await expect(face).not.toHaveCSS("transform", "none")
     await page.mouse.up()
+    await expect.poll(() => face.evaluate(el => getComputedStyle(el).transform), {
+      intervals: [16], timeout: 220,
+    }).toBe("none")
     const sound = pressed !== null ? "shutter" : "tick"
     expected.push(`/sounds/${sound}.wav`)
     await expect.poll(sounds).toEqual(expected)
     if (pressed !== null) await expect(key).not.toHaveAttribute("aria-pressed", pressed)
-    await expect(face).toHaveCSS("transform", "none")
   }
   await device.getByRole("button", { name: /Halftone/ }).press("ArrowUp")
   await expect.poll(sounds).toEqual([...expected, "/sounds/tick.wav"])

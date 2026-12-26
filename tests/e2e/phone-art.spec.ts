@@ -25,6 +25,9 @@ test("phone artwork uses high-density canvases and responds to touch", async ({
   const pixels = page.getByRole("button", { name: /Pixel mode/ })
   await expect(halftone).toHaveAttribute("aria-pressed", "true")
   await pixels.tap()
+  await expect.poll(() => pixels.locator("span").evaluate(el => getComputedStyle(el).transform), {
+    intervals: [16], timeout: 200,
+  }).toBe("none")
   await expect(pixels).toHaveAttribute("aria-pressed", "true")
   await expect(halftone).toHaveAttribute("aria-pressed", "false")
   await halftone.tap()

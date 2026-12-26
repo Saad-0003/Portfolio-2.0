@@ -56,8 +56,21 @@ export function IvoryPocket({ photos }: { photos: readonly Photo[] }) {
   const [zoom, setZoom] = useState(100)
   const [effect, setEffect] = useState<Effect | null>("halftone")
   const playSound = useButtonSound()
-  const [pressed, setPressed] = useFlash(175)
+  const [held, setHeld] = useState("")
+  const [pressed, setPressed] = useFlash(24)
   const [notice, setNotice] = useFlash(850)
+
+  // Mobile browsers can keep :active set well after the finger lifts.
+  function buttonFeedback(key: string) {
+    const release = () => setHeld("")
+    return {
+      "data-hit": held === key || pressed === key,
+      onPointerDown: () => setHeld(key),
+      onPointerUp: release,
+      onPointerCancel: release,
+      onPointerLeave: release,
+    }
+  }
 
   function press(key: string, message = "") {
     setPressed(key)
@@ -155,14 +168,14 @@ export function IvoryPocket({ photos }: { photos: readonly Photo[] }) {
           </div>
           <div className={styles.pad}>
             {directions.map(d => (
-              <button key={d.key} type="button" aria-label={d.name} disabled={!d.enabled} data-hit={pressed === d.key}
+              <button key={d.key} type="button" aria-label={d.name} disabled={!d.enabled} {...buttonFeedback(d.key)}
                 onClick={d.run}><span>{d.mark}</span></button>
             ))}
           </div>
           <button className={styles.a} type="button" aria-label="A — Halftone" aria-pressed={effect === "halftone"}
-            data-hit={pressed === "A"} disabled={!ready} onClick={() => toggleEffect("halftone")}><span>A</span></button>
+            {...buttonFeedback("A")} disabled={!ready} onClick={() => toggleEffect("halftone")}><span>A</span></button>
           <button className={styles.b} type="button" aria-label="B — Pixel mode" aria-pressed={effect === "pixels"}
-            data-hit={pressed === "B"} disabled={!ready} onClick={() => toggleEffect("pixels")}><span>B</span></button>
+            {...buttonFeedback("B")} disabled={!ready} onClick={() => toggleEffect("pixels")}><span>B</span></button>
           <div className={styles.speaker} aria-hidden="true" />
         </div>
       </div>
