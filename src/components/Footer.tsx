@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react"
 
 const timeZone = "Asia/Karachi"
-const clock = new Intl.DateTimeFormat("en-GB", {
-  timeZone, hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
+const clock = new Intl.DateTimeFormat("en-US", {
+  timeZone, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true,
 })
 const year = new Intl.DateTimeFormat("en", { timeZone, year: "numeric" })
 
@@ -31,7 +31,9 @@ export function Footer({ children }: { children?: React.ReactNode }) {
   return (
     <footer>
       <span className="local-time">
-        Pakistan · <time dateTime={now?.toISOString()}>{now ? clock.format(now) : "--:--:--"}</time> GMT+5
+        <span>My local time</span>{" "}
+        <time dateTime={now?.toISOString()}>{now ? clock.format(now) : "--:--:-- --"}</time>{" "}
+        <small>GMT+5</small>
       </span>
       {children}
       <span suppressHydrationWarning>© {year.format(now ?? new Date())} Saad Ali</span>

@@ -39,6 +39,17 @@ function Picture({ frame, zoom, pixels, caption }: {
   )
 }
 
+// Keep quick taps visible, restarting the delay even on repeated presses.
+function useFlash(duration: number) {
+  const [flash, setFlash] = useState<{ value: string }>()
+  useEffect(() => {
+    if (!flash) return
+    const timer = window.setTimeout(() => setFlash(undefined), duration)
+    return () => window.clearTimeout(timer)
+  }, [flash, duration])
+  return [flash?.value, (value: string) => setFlash(value ? { value } : undefined)] as const
+}
+
 export function IvoryPocket({ photos }: { photos: readonly Photo[] }) {
   const slot = useDevice()
   const help = useId()
@@ -46,8 +57,15 @@ export function IvoryPocket({ photos }: { photos: readonly Photo[] }) {
   const [zoom, setZoom] = useState(100)
   const [caption, setCaption] = useState(false)
   const [pixels, setPixels] = useState(false)
-  const [power, setPower] = useState(true)
   const [playing, setPlaying] = useState(false)
+  const [pressed, setPressed] = useFlash(125)
+  const [notice, setNotice] = useFlash(850)
+
+  function press(key: string, message = "") {
+    setPressed(key)
+    setNotice(message)
+  }
+
   const [manual, setManual] = useState("")
   const [frame, setFrame] = useState<Frame>()
   const [failed, setFailed] = useState<Set<string>>(() => new Set())
@@ -56,9 +74,9 @@ export function IvoryPocket({ photos }: { photos: readonly Photo[] }) {
   const current = photos.find(photo => photo.id === id) ?? usable[0] ?? photos[0]
   const index = photos.indexOf(current)
   const broken = current && failed.has(current.src)
-  const ready = power && !!current && !broken && frame?.photo.src === current.src
-  const navigate = power && total > 1
-  const play = navigate && usable.length > 0
+  const ready = !!current && !broken && frame?.photo.src === current.src
+  const navigate = total > 1
+  const play = usable.length > 0
 
   if (current?.id !== id) {
     setId(current?.id)
@@ -67,7 +85,7 @@ export function IvoryPocket({ photos }: { photos: readonly Photo[] }) {
   if (playing && !play) setPlaying(false)
 
   useEffect(() => {
-    if (!power || !current || broken) return
+    if (!current || broken) return
     let cancelled = false
     const image = new window.Image()
     image.src = current.src
@@ -82,11 +100,11 @@ export function IvoryPocket({ photos }: { photos: readonly Photo[] }) {
       if (!cancelled) setFailed(previous => new Set(previous).add(current.src))
     })
     return () => { cancelled = true }
-  }, [power, current, broken, index, total, photos, failed])
+  }, [current, broken, index, total, photos, failed])
 
   // A manual change replaces the effect, so the new frame gets a full interval.
   useEffect(() => {
-    if (!playing) return
+    if (!playing || total < 2) return
     let visible = false
     let timer: number
     function schedule() {
@@ -113,6 +131,7 @@ export function IvoryPocket({ photos }: { photos: readonly Photo[] }) {
 
   const pad = (n: number) => String(n).padStart(Math.max(2, String(total).length), "0")
   function step(direction: number) {
+    press(direction === 1 ? "ArrowRight" : "ArrowLeft", total === 1 ? "1 / 1" : "")
     if (!navigate) return
     const target = adjacent(index, direction, total)
     setId(photos[target].id)
@@ -120,11 +139,17 @@ export function IvoryPocket({ photos }: { photos: readonly Photo[] }) {
     setManual(`Photo ${target + 1} of ${total}. ${photos[target].alt}`)
   }
 
+  function changeZoom(direction: number) {
+    const next = zoomBy(zoom, direction)
+    press(direction === 1 ? "ArrowUp" : "ArrowDown", (next / 100).toFixed(2) + "×")
+    setZoom(next)
+  }
+
   const directions = [
-    { key: "ArrowLeft", name: "Previous photo", mark: "‹", enabled: navigate, run: () => step(-1) },
-    { key: "ArrowRight", name: "Next photo", mark: "›", enabled: navigate, run: () => step(1) },
-    { key: "ArrowUp", name: "Zoom in", mark: "+", enabled: ready, run: () => setZoom(z => zoomBy(z, 1)) },
-    { key: "ArrowDown", name: "Zoom out", mark: "−", enabled: ready, run: () => setZoom(z => zoomBy(z, -1)) },
+    { key: "ArrowLeft", name: "Previous photo", mark: "‹", enabled: total > 0, run: () => step(-1) },
+    { key: "ArrowRight", name: "Next photo", mark: "›", enabled: total > 0, run: () => step(1) },
+    { key: "ArrowUp", name: "Zoom in", mark: "+", enabled: ready, run: () => changeZoom(1) },
+    { key: "ArrowDown", name: "Zoom out", mark: "−", enabled: ready, run: () => changeZoom(-1) },
   ]
 
   return (
@@ -139,41 +164,49 @@ export function IvoryPocket({ photos }: { photos: readonly Photo[] }) {
       }}>
       <span id={help} className="sr-only">
         Left and right change photos. Up and down zoom. A toggles captions and B toggles pixels.
-        Start plays the slideshow. PWR turns the screen on or off.
+        Start toggles the red indicator and plays or pauses a multi-photo slideshow.
       </span>
-      <span className="sr-only" role="status">{power && manual}</span>
+      <span className="sr-only" role="status">{notice || manual}</span>
       <div className={styles.scale}>
-        <div className={styles.shell} data-power={power}>
+        <div className={styles.shell} data-playing={playing}>
           <div className={styles.bezel}>
             <div className={styles.window}>
-              <div className={styles.display} aria-hidden={!power}>
+              <div className={styles.display}>
                 {broken ? <span>Photo unavailable</span> : current && frame &&
-                  <Picture frame={frame} zoom={zoom} pixels={pixels} caption={power && caption} />}
+                  <Picture frame={frame} zoom={zoom} pixels={pixels} caption={caption} />}
+                {notice && <span aria-hidden="true" className={styles.notice}>{notice}</span>}
               </div>
               <button type="button" aria-label="Advance photo" disabled={!navigate} onClick={() => step(1)} />
             </div>
             <div className={styles.strip}>
               <span>SA / MEMORY</span>
-              {power && <span>{pad(index + 1)} / {pad(total)}</span>}
+              <span>{pad(index + 1)} / {pad(total)}</span>
             </div>
           </div>
           <div className={styles.pad}>
             {directions.map(d => (
-              <button key={d.key} type="button" aria-label={d.name} disabled={!d.enabled}
+              <button key={d.key} type="button" aria-label={d.name} disabled={!d.enabled} data-hit={pressed === d.key}
                 onClick={d.run}><span>{d.mark}</span></button>
             ))}
           </div>
           <button className={styles.a} type="button" aria-label="A — Captions" aria-pressed={caption}
-            disabled={!ready} onClick={() => setCaption(value => !value)}><span>A</span></button>
+            data-hit={pressed === "A"} disabled={!ready} onClick={() => {
+              press("A", !current.caption ? "No caption" : caption ? "Caption off" : "")
+              setCaption(value => !value)
+            }}><span>A</span></button>
           <button className={styles.b} type="button" aria-label="B — Pixel mode" aria-pressed={pixels}
-            disabled={!ready} onClick={() => setPixels(value => !value)}><span>B</span></button>
-          <button className={styles.power} type="button" aria-label="PWR — Power" aria-pressed={power}
-            onClick={() => { setPlaying(false); setPower(value => !value); setManual("") }}>
-            <span><i />PWR</span>
-          </button>
-          <button className={styles.start} type="button" aria-label={playing ? "Stop slideshow" : "Start slideshow"}
-            aria-pressed={playing} disabled={!play} onClick={() => setPlaying(value => !value)}>
-            <span><i />{playing ? "STOP" : "START"}</span>
+            data-hit={pressed === "B"} disabled={!ready} onClick={() => {
+              press("B", pixels ? "Original" : "Pixel")
+              setPixels(value => !value)
+            }}><span>B</span></button>
+          <i className={styles.led} aria-hidden="true" />
+          <button className={styles.start} type="button"
+            aria-label={total > 1 ? (playing ? "Stop slideshow" : "Start slideshow") : "Start"}
+            aria-pressed={playing} data-hit={pressed === "Start"} disabled={!play} onClick={() => {
+              press("Start")
+              setPlaying(value => !value)
+            }}>
+            <span><i />START</span>
           </button>
           <div className={styles.speaker} aria-hidden="true" />
         </div>

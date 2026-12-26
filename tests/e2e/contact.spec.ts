@@ -3,6 +3,9 @@ import { readFileSync } from "node:fs"
 
 test("contact links, simple email action and exact PDF", async ({ page, request }) => {
   await page.goto("/about")
+  await expect(page.locator(".contact p")).toHaveText("saadali16308@gmail.com")
+  await expect(page.locator(".contact a").first()).toHaveAccessibleName("recruit, or just say hi")
+  await expect(page.locator(".about header p")).toHaveText(/^Software developer/)
   const urls = [
     "mailto:saadali16308@gmail.com",
     "https://github.com/Saad-0003",
@@ -53,13 +56,14 @@ test("shared footers tick in Pakistan time across midnight", async ({ page }) =>
   await page.clock.pauseAt(new Date("2026-12-31T18:59:59Z"))
   await page.goto("/")
   const clocks = page.locator("footer time")
-  await expect(clocks).toHaveText(["23:59:59", "23:59:59"])
+  await expect(page.locator("footer").first()).toContainText("My local time")
+  await expect(clocks).toHaveText(["11:59:59 PM", "11:59:59 PM"])
   await page.clock.runFor(1000)
-  await expect(clocks).toHaveText(["00:00:00", "00:00:00"])
+  await expect(clocks).toHaveText(["12:00:00 AM", "12:00:00 AM"])
   await expect(page.locator("footer").first()).toContainText("© 2027")
   for (const path of ["/about", "/projects/vend3d"]) {
     await page.goto(path)
-    await expect(clocks).toHaveText("00:00:00")
+    await expect(clocks).toHaveText("12:00:00 AM")
   }
 })
 

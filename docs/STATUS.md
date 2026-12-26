@@ -2,9 +2,11 @@
 
 ## About Section
 
-The About route presents Saad’s 3D web and applied AI work, project contributions, university roles, education and contact links. The shared footer shows Pakistan time with seconds. Ivory Pocket reads up to four photos prepared by the npm development and build scripts. See [photo setup](../photos/README.md). No personal photos were supplied, so the shipped screen shows 00 / 00.
+The About route presents Saad’s 3D web and applied AI work, project contributions, university roles, education and contact links. The shared footer shows Pakistan time with seconds. Ivory Pocket reads up to four photos prepared by the npm development and build scripts. See [photo setup](../photos/README.md). When the folder is empty, the viewer uses project covers. Adding personal photos replaces the covers.
 
-Lint, type checking, 17 unit tests and the production build passed. Eight targeted Chromium checks passed on the final build, including the mobile accessibility audit, keyboard and touch navigation, the résumé link, both themes from 320 to 1440 px and Pakistan midnight rollover. Six viewer checks passed with four temporary project images and three with one. The fifth image was ignored. The temporary files were removed. Firefox, WebKit and physical devices were not tested in this pass.
+The orange console straightens on hover and the reflection follows the pointer. START toggles the red light and slideshow. The contact address is plain text with a separate mail link. The live footer uses a 12-hour clock with seconds in Asia/Karachi.
+
+Lint, type checking, 17 unit tests, the production build and 13 targeted Chromium checks passed. Coverage includes both themes at 320–1440 px, mobile accessibility, touch, keyboard, hover lighting, controls, playback suspension, broken images and midnight rollover. Firefox, WebKit and physical devices were not tested in this pass.
 
 ## Experiments — Theme toggle feedback
 

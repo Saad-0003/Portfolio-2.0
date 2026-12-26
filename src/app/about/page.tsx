@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react"
+import { ArrowRight, ArrowUpRight } from "lucide-react"
 import { Footer } from "@/components/Footer"
 import { IvoryPocket } from "@/components/ivory-pocket/IvoryPocket"
 import { canonical } from "@/origin"
@@ -20,8 +20,8 @@ const focus = [
   "Mobile app development",
 ]
 
+const email = "saadali16308@gmail.com"
 const links = [
-  ["saadali16308@gmail.com", "mailto:saadali16308@gmail.com"],
   ["GitHub", "https://github.com/Saad-0003"],
   ["LinkedIn", "https://www.linkedin.com/in/saadalix07/"],
   ["Résumé", "/resume/Saad-Ali-Resume.pdf"],
@@ -54,7 +54,7 @@ export default async function About() {
           <span className={styles.label}>About</span>
           <h1>I build 3D web experiences and applied AI tools.</h1>
           <p className={styles.intro}>
-            I’m Saad Ali, a software developer and computer science student in Pakistan.
+            Software developer and computer science student in Pakistan.
             I build things you can try in a browser, from a 3D design studio to an interactive flood map.
           </p>
         </header>
@@ -113,10 +113,14 @@ export default async function About() {
         <section className="contact">
           <span className={styles.label}>Contact</span>
           <h2>Let’s work together</h2>
+          <p className={styles.email}>{email}</p>
           <div className={styles.links}>
+            <a className={styles.invite} href={`mailto:${email}`}>
+              recruit, or just say hi <ArrowRight size={20} aria-hidden="true" />
+            </a>
             {links.map(([label, url]) => (
               <a key={label} href={url}>
-                {label} <ArrowUpRight className="out" size={18} aria-hidden="true" />
+                <span>{label}</span> <ArrowUpRight className="out" size={15} aria-hidden="true" />
               </a>
             ))}
           </div>

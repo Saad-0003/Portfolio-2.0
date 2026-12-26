@@ -141,7 +141,7 @@ test("About contacts stay visible, focusable and large enough for touch", async 
   const links = page.locator(".contact").getByRole("link")
   for (const size of [phone, { width: 320, height: 568 }, landscape, desktop]) {
     await page.setViewportSize(size)
-    await expect(links).toHaveText(["saadali16308@gmail.com", "GitHub", "LinkedIn", "Résumé"])
+    await expect(links).toHaveText(["recruit, or just say hi", "GitHub", "LinkedIn", "Résumé"])
     for (const link of await links.all()) {
       await link.focus()
       await expect(link).toBeFocused()

@@ -16,41 +16,41 @@ export function useDevice() {
 
   useEffect(() => {
     const node = slot.current!
-    const tilt = matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)")
+    const light = matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)")
     let frame = 0
     let x = 0
     let y = 0
     function move(event: PointerEvent) {
-      if (!tilt.matches || event.pointerType === "touch") return
+      if (!light.matches || event.pointerType === "touch") return
       x = event.clientX
       y = event.clientY
       if (frame) return
       frame = requestAnimationFrame(() => {
         frame = 0
         const rect = node.getBoundingClientRect()
-        const normalize = (value: number) => Math.min(1, Math.max(-1, value * 2 - 1))
-        node.style.setProperty("--rx", -3 * normalize((y - rect.top) / rect.height) + "deg")
-        node.style.setProperty("--ry", 3.5 * normalize((x - rect.left) / rect.width) + "deg")
-        node.dataset.tilt = ""
+        const position = (value: number) => Math.max(0, Math.min(100, 100 * value)) + "%"
+        node.style.setProperty("--light-x", position((x - rect.left) / rect.width))
+        node.style.setProperty("--light-y", position((y - rect.top) / rect.height))
+        node.dataset.lit = ""
       })
     }
     function reset() {
       cancelAnimationFrame(frame)
       frame = 0
-      delete node.dataset.tilt
-      node.style.removeProperty("--rx")
-      node.style.removeProperty("--ry")
+      delete node.dataset.lit
+      node.style.removeProperty("--light-x")
+      node.style.removeProperty("--light-y")
     }
     node.addEventListener("pointermove", move)
     node.addEventListener("pointerleave", reset)
     node.addEventListener("pointercancel", reset)
-    tilt.addEventListener("change", reset)
+    light.addEventListener("change", reset)
     return () => {
       reset()
       node.removeEventListener("pointermove", move)
       node.removeEventListener("pointerleave", reset)
       node.removeEventListener("pointercancel", reset)
-      tilt.removeEventListener("change", reset)
+      light.removeEventListener("change", reset)
     }
   }, [])
   return slot

@@ -1,9 +1,9 @@
 .page {
   --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
   --text: color-mix(in srgb, var(--ink) 85%, var(--paper));
-  width: min(85.5%, 1220px);
+  width: min(84.4%, 1220px);
   margin-inline: auto;
-  padding-block: var(--content-top, clamp(136px, 12vw, 182px)) clamp(72px, 10vw, 150px);
+  padding-block: var(--content-top, clamp(136px, 12vw, 182px)) clamp(80px, 11vw, 166px);
   font-size: clamp(18px, 1.5vw, 21px);
   line-height: 1.5;
   color: var(--text);
@@ -84,21 +84,48 @@
 }
 .entry p { margin-top: .35em; max-width: 72ch; }
 .page h3 { font-size: clamp(24px, 2.1vw, 32px); }
+.page section:has(.email) h2 { margin-bottom: .58em; }
+.email {
+  color: var(--ink);
+  font: 400 clamp(24px, 3.45vw, 51px)/1.2 var(--serif);
+  letter-spacing: -.03em;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
 .links {
   display: flex;
-  gap: 0 32px;
+  align-items: center;
+  gap: 10px clamp(20px, 2vw, 32px);
   flex-wrap: wrap;
-  border-top: 1px solid var(--edge);
-  padding-top: 20px;
+  margin-top: clamp(26px, 2.8vw, 42px);
+  font-size: clamp(16px, 1.25vw, 19px);
+  font-weight: 400;
+  color: var(--ink);
 }
 .links a {
   display: inline-flex;
   gap: 6px;
   align-items: center;
   min-height: 44px;
+  position: relative;
 }
-.links a:first-child { margin-right: auto; }
-.links a:is(:hover,:focus-visible) { color: var(--ink); text-decoration: underline; }
+.links a:not(.invite)::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 calc(50% - .62em);
+  border-bottom: 1px solid var(--edge);
+  transition: border-color .2s;
+}
+.links a:is(:hover, :focus-visible)::after { border-color: currentColor; }
+.links .invite {
+  padding: .64em 1.55em;
+  gap: .55em;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 100px;
+}
+.invite svg { transition: transform .2s ease-out; }
+.invite:is(:hover, :focus-visible) svg { transform: translateX(4px); }
 @media (max-width: 1024px) {
   .page { width: min(88%, 860px); padding-top: calc(var(--content-top) + 24px); }
   .page .profile { grid-template-columns: 246px 1fr; gap: 5%; }
@@ -113,6 +140,7 @@
   .focus, .entry { grid-template-columns: 1fr; }
   .focus { margin-top: -.8em; }
   .entry { gap: .6em; }
-  .links { gap: 4px 20px; font-size: 16px; }
-  .links a:first-child { width: 100%; font-size: 19px; }
+  .email { font-size: clamp(21px, 7.9vw, 34px); }
+  .links { display: grid; grid-template-columns: repeat(3, max-content); gap: 12px clamp(12px, 4vw, 22px); }
+  .links .invite { grid-column: 1 / -1; justify-self: start; }
 }
