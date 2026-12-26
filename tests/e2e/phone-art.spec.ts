@@ -21,11 +21,12 @@ test("phone artwork uses high-density canvases and responds to touch", async ({
   await page.waitForTimeout(250)
   expect((await shot("well")).equals(wave)).toBe(false)
   await page.goto("/about")
-  const knot = page.locator(".portrait canvas")
-  await expect.poll(() => knot.evaluate((el: HTMLCanvasElement) =>
-    el.width / el.clientWidth,
-  )).toBe(2)
-  await shot("portrait")
+  const power = page.getByRole("button", { name: /Power/ })
+  await power.tap()
+  await expect(power).toHaveAttribute("aria-pressed", "false")
+  await power.tap()
+  await expect(power).toHaveAttribute("aria-pressed", "true")
+  await shot("pocket")
   await page.goto("/playground")
   await page.getByRole("button", { name: /Show experiment 2/ }).tap()
   await expect(page.locator(".exhibits a[aria-current] .study-title")).toHaveText("Living Fabric")

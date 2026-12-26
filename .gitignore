@@ -51,3 +51,4 @@ next-env.d.ts
 /.impeccable/build/
 /.impeccable/portfolio.md
 /.impeccable/config.local.json
+/public/ivory-pocket/

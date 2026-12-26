@@ -1,5 +1,11 @@
 # Portfolio progress
 
+## About Section
+
+The About route presents Saad’s 3D web and applied AI work, project contributions, university roles, education and contact links. The shared footer shows Pakistan time with seconds. Ivory Pocket reads up to four photos prepared by the npm development and build scripts. See [photo setup](../photos/README.md). No personal photos were supplied, so the shipped screen shows 00 / 00.
+
+Lint, type checking, 17 unit tests and the production build passed. Eight targeted Chromium checks passed on the final build, including the mobile accessibility audit, keyboard and touch navigation, the résumé link, both themes from 320 to 1440 px and Pakistan midnight rollover. Six viewer checks passed with four temporary project images and three with one. The fifth image was ignored. The temporary files were removed. Firefox, WebKit and physical devices were not tested in this pass.
+
 ## Experiments — Theme toggle feedback
 
 Section links keep the selected pill in place until activation. The theme button contains its own highlight that fades in place on hover, keyboard focus or a brief tap.

@@ -1,0 +1,118 @@
+.page {
+  --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --text: color-mix(in srgb, var(--ink) 85%, var(--paper));
+  width: min(85.5%, 1220px);
+  margin-inline: auto;
+  padding-block: var(--content-top, clamp(136px, 12vw, 182px)) clamp(72px, 10vw, 150px);
+  font-size: clamp(18px, 1.5vw, 21px);
+  line-height: 1.5;
+  color: var(--text);
+  font-weight: 320;
+  text-wrap: pretty;
+}
+.page section {
+  margin-top: clamp(88px, 10vw, 156px);
+}
+.page .label {
+  display: block;
+  font-weight: 400;
+  font-family: inherit;
+  font-size: 13px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.page h1, .page section > h2, .page h3, .focus {
+  font-family: var(--serif);
+  letter-spacing: -.025em;
+  color: var(--ink);
+  font-weight: 400;
+  line-height: 1.1;
+}
+.page h1 {
+  margin-block: .34em .38em;
+  max-width: 17em;
+  font-size: clamp(48px, 5.35vw, 82px);
+  text-wrap: pretty;
+}
+.intro {
+  font: 400 clamp(21px, 1.8vw, 27px)/1.42 var(--serif);
+  max-width: 31em;
+}
+.page .profile {
+  display: grid;
+  grid-template-columns: 26% 1fr;
+  column-gap: 6.5%;
+  align-items: center;
+  margin-top: clamp(74px, 8.4vw, 124px);
+}
+.profile > div { height: 372px; }
+.profile article { max-width: 32em; }
+.profile p { margin-top: .92em; }
+.page section > h2 {
+  font-size: clamp(36px, 4vw, 59px);
+  margin-block: .45em .95em;
+}
+.focus {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 3%;
+  font-size: clamp(21px, 1.95vw, 28px);
+  line-height: 1.3;
+  margin-top: -.8em;
+}
+.focus li, .entry { border-top: 1px solid var(--edge); }
+.focus li {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  padding-block: .72em;
+}
+.focus span, .entry span {
+  font-size: 16px;
+  color: var(--muted);
+  letter-spacing: normal;
+}
+.focus span {
+  font: 400 14px/1.5 ui-monospace, monospace;
+}
+.entry {
+  display: grid;
+  grid-template-columns: 21% 1fr;
+  align-items: baseline;
+  padding: 1.2em 0 1.7em;
+}
+.entry p { margin-top: .35em; max-width: 72ch; }
+.page h3 { font-size: clamp(24px, 2.1vw, 32px); }
+.links {
+  display: flex;
+  gap: 0 32px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--edge);
+  padding-top: 20px;
+}
+.links a {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 44px;
+}
+.links a:first-child { margin-right: auto; }
+.links a:is(:hover,:focus-visible) { color: var(--ink); text-decoration: underline; }
+@media (max-width: 1024px) {
+  .page { width: min(88%, 860px); padding-top: calc(var(--content-top) + 24px); }
+  .page .profile { grid-template-columns: 246px 1fr; gap: 5%; }
+  .entry { grid-template-columns: 170px 1fr; }
+}
+@media (max-width: 740px) {
+  .page { width: min(100% - 2 * var(--gutter), 540px); }
+  .page h1 { font-size: clamp(36px, 9.6vw, 52px); margin-block: .5em; }
+  .intro { font-size: 20px; }
+  .page .profile { grid-template-columns: 100%; gap: 48px; margin-top: 52px; }
+  .profile > div { height: 352px; }
+  .focus, .entry { grid-template-columns: 1fr; }
+  .focus { margin-top: -.8em; }
+  .entry { gap: .6em; }
+  .links { gap: 4px 20px; font-size: 16px; }
+  .links a:first-child { width: 100%; font-size: 19px; }
+}

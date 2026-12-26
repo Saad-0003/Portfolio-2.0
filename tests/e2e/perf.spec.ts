@@ -63,7 +63,7 @@ test("frame intervals, resize, context recovery and repeated routes", async ({
   for (let i = 0; i < 5; i++) {
     for (const route of ["About", "Playground"]) {
       await page.locator("nav").getByText(route).click()
-      await expect(page.locator("h1")).toContainText(route === "About" ? "Saad" : "Playground")
+      await expect(page.locator("h1")).toContainText(route === "About" ? "3D web" : "Playground")
     }
     for (const name of ["Double Vortex", "Living Fabric", "Ink Bloom"]) {
       await page.getByText(name).click()

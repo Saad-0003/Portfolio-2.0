@@ -30,28 +30,36 @@ test("contact links, simple email action and exact PDF", async ({ page, request 
   await expect(page.locator(".contact a").first()).toHaveAttribute("href", urls[0])
 })
 
-test("About shortens the phone bio and keeps the footer on desktop only", async ({ page, browserName }) => {
+test("About keeps the full biography and console in both themes", async ({ page }) => {
   await page.goto("/about")
-  const bio = page.locator(".about p")
-  const footer = page.locator("footer")
-  const full = await bio.innerText()
-  const intro = "I’m a computer science student in Pakistan working on software and AI."
-  expect(full).toContain("I like building interfaces")
-  for (const [width, height] of [
-    [320, 568], [375, 812], [425, 900], [560, 844], [561, 844],
-    [768, 1024], [1024, 768], [1025, 768], [1440, 900],
-  ]) {
-    await page.setViewportSize({ width, height })
-    await expect(bio).toHaveText(width <= 560 ? intro : full, { useInnerText: true })
-    await expect(footer).toBeVisible({ visible: width > 1024 })
-    if (width <= 560) {
-      await expect(page.getByRole("button", { name: "Links", exact: true })).toBeInViewport({ ratio: 1 })
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  for (const theme of ["dark", "light"]) {
+    if (theme === "light") await page.getByLabel(/theme/).click()
+    await expect(page.locator("html")).toHaveClass(new RegExp(theme))
+    for (const width of [320, 375, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: width === 320 ? 568 : 900 })
+      await expect(page.locator(".about article")).toContainText("FloodGuard AI")
+      await expect(page.locator("footer time")).toBeVisible()
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+      const screen = page.getByRole("button", { name: "Advance photo" })
+      await expect.poll(async () => (await screen.boundingBox())!.width).toBeCloseTo(194 * (width < 741 ? 338 : 358) / 368, 0)
+      await page.screenshot({ path: `evidence/about-${theme}-${width}.png`, fullPage: true })
     }
-    if (browserName === "chromium" && [320, 375, 425, 768, 1440].includes(width)) {
-      if (width === 425) await page.getByLabel(/theme/).click()
-      await page.waitForTimeout(400)
-      await page.screenshot({ path: `evidence/about-layout-${width}.png` })
-    }
+  }
+})
+
+test("shared footers tick in Pakistan time across midnight", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-12-31T18:59:00Z") })
+  await page.clock.pauseAt(new Date("2026-12-31T18:59:59Z"))
+  await page.goto("/")
+  const clocks = page.locator("footer time")
+  await expect(clocks).toHaveText(["23:59:59", "23:59:59"])
+  await page.clock.runFor(1000)
+  await expect(clocks).toHaveText(["00:00:00", "00:00:00"])
+  await expect(page.locator("footer").first()).toContainText("© 2027")
+  for (const path of ["/about", "/projects/vend3d"]) {
+    await page.goto(path)
+    await expect(clocks).toHaveText("00:00:00")
   }
 })
 

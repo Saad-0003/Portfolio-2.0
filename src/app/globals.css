@@ -189,6 +189,23 @@ footer {
   color: var(--muted);
   font-size: 14px;
 }
+.local-time {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.local-time time {
+  display: inline-block;
+  min-width: 8ch;
+  text-align: center;
+  font: .95em ui-monospace, monospace;
+}
+@media (max-width: 560px) {
+  footer:has(.local-time) {
+    grid-template-columns: auto 1fr auto;
+    column-gap: 6px;
+    font-size: clamp(12px, 3.35vw, 13px);
+  }
+}
 footer span:last-child {
   grid-column: 3;
   text-align: right;
@@ -911,167 +928,6 @@ footer a:is(:hover, :focus-visible) svg {
   }
   .experiment canvas {
     height: min(53svh, 115vw);
-  }
-}
-.about {
-  display: grid;
-  grid-template-columns: 50% 41%;
-  gap: 6%;
-  width: 89%;
-  margin: auto;
-  align-items: center;
-  padding: 11svh 0 5svh;
-}
-.portrait {
-  position: relative;
-}
-.portrait canvas {
-  width: 100%;
-  aspect-ratio: 1.07;
-  height: auto;
-}
-.about article > span {
-  font-size: 17px;
-  color: var(--muted);
-}
-.about h1 {
-  font-size: clamp(40px, 3.65vw, 68px);
-  font-weight: 245;
-  line-height: 1.1;
-  margin: 10px 0 0.42em;
-}
-.about p {
-  font-size: clamp(18px, 1.48vw, 27px);
-  line-height: 1.42;
-  color: color-mix(in srgb, var(--ink) 86%, var(--paper));
-  text-wrap: pretty;
-}
-.contact,
-.contact a {
-  display: flex;
-  align-items: center;
-}
-.contact {
-  gap: 6px clamp(16px, 2.5vw, 56px);
-  flex-wrap: wrap;
-  margin-top: 5svh;
-  font-size: clamp(16px, 1.15vw, 21px);
-}
-.contact a {
-  min-height: 44px;
-  gap: 6px;
-}
-.contact a:hover {
-  text-decoration: underline;
-}
-.contact-drawer button {
-  display: none;
-}
-@media (max-width: 1024px) {
-  .about + footer {
-    display: none;
-  }
-  .about {
-    display: flex;
-    flex-direction: column;
-    margin-block: 0;
-    padding-top: var(--content-top);
-    gap: 2svh;
-    max-width: 600px;
-  }
-  .portrait {
-    width: min(78vw, 39svh);
-  }
-  .about h1 {
-    margin: 5px 0 14px;
-  }
-  .about p {
-    font-size: clamp(17px, 3vw, 21px);
-  }
-  .about article {
-    width: 100%;
-    container-type: inline-size;
-  }
-  .contact-drawer {
-    --trigger: clamp(68px, 23cqi, 96px);
-    --tray: min(100cqi, 540px);
-    display: flex;
-    width: var(--trigger);
-    overflow: clip;
-    margin-top: 24px;
-    border: 1px solid var(--edge);
-    border-radius: 13px;
-    transition: width 320ms cubic-bezier(.22, 1, .36, 1);
-  }
-  .contact-drawer:has([aria-expanded="true"]) {
-    width: var(--tray);
-  }
-  .contact-drawer button,
-  .contact a {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 46px;
-    min-width: 44px;
-    outline-offset: -3px;
-    border-radius: 12px;
-  }
-  .contact-drawer button {
-    flex: 0 0 calc(var(--trigger) - 2px);
-    gap: clamp(3px, 1.5cqi, 10px);
-    font-size: clamp(15px, 4.6cqi, 17px);
-    transition: background-color 180ms;
-  }
-  .contact-drawer button svg {
-    transition: transform 280ms ease-out;
-  }
-  .contact-drawer button:is(:hover, :active, [aria-expanded="true"]) {
-    background: color-mix(in srgb, var(--ink) 8%, transparent);
-  }
-  .contact-drawer button[aria-expanded="true"] svg {
-    transform: rotate(180deg);
-  }
-  #contact-links {
-    flex: 0 0 calc(var(--tray) - var(--trigger));
-    min-width: 0;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 150ms, visibility 0s 150ms;
-  }
-  [aria-expanded="true"] + #contact-links {
-    opacity: 1;
-    visibility: visible;
-    transition-delay: 60ms, 0s;
-  }
-  .contact {
-    flex-wrap: nowrap;
-    justify-content: space-evenly;
-    gap: 4px;
-    overflow-x: auto;
-    margin: 0;
-    padding-inline: 4px;
-    font-size: clamp(14px, 4.2cqi, 17px);
-  }
-  .contact a {
-    flex: none;
-    color: var(--muted);
-  }
-  .contact a:is(:hover, :focus-visible) {
-    color: var(--ink);
-  }
-}
-@media (max-width: 560px) {
-  .about {
-    margin-block: auto;
-    padding-bottom: max(5svh, env(safe-area-inset-bottom));
-  }
-  .portrait {
-    width: min(108%, clamp(35svh, 100svh - 375px, 46svh));
-  }
-  .bio-detail,
-  .contact a[href^="https://www.linkedin.com/"],
-  .contact a svg {
-    display: none;
   }
 }
 h1,

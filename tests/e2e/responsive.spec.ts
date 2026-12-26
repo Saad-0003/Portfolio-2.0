@@ -130,76 +130,26 @@ test("native swipes on a preview allow vertical page scrolling", async ({ browse
   await page.goBack()
   await centered(page, "Living Fabric")
   await page.goto("/about")
-  const toggle = page.getByRole("button", { name: "Links", exact: true })
-  await toggle.tap()
-  await expect(page.getByRole("link", { name: "Résumé" })).toBeInViewport({ ratio: 0.99 })
-  await toggle.tap()
-  await expect(toggle).toHaveAttribute("aria-expanded", "false")
+  const resume = page.getByRole("link", { name: "Résumé" })
+  await resume.scrollIntoViewIfNeeded()
+  await expect(resume).toBeInViewport({ ratio: 0.99 })
   await page.close()
 })
 
-test("Links disclosure, focus order, short screens and desktop contacts", async ({ page, browserName }) => {
-  await page.setViewportSize(phone)
+test("About contacts stay visible, focusable and large enough for touch", async ({ page }) => {
   await page.goto("/about")
-  const toggle = page.getByRole("button", { name: "Links", exact: true })
   const links = page.locator(".contact").getByRole("link")
-  await expect(toggle).toHaveAttribute("aria-expanded", "false")
-  await expect(toggle).toHaveAttribute("aria-controls", "contact-links")
-  await expect(links).toHaveCount(0)
-  const closed = (await toggle.boundingBox())!
-  expect(closed.width).toBeLessThan(100)
-  await toggle.press("Enter")
-  await expect(toggle).toHaveAttribute("aria-expanded", "true")
-  const phoneContacts = ["Email", "GitHub", "Résumé"]
-  const allContacts = ["Email", "GitHub", "LinkedIn", "Résumé"]
-  await expect(links).toHaveText(phoneContacts)
-  await expect(links.last()).toBeInViewport({ ratio: 0.99 })
-  await page.waitForTimeout(350)
-  await page.screenshot({ path: "evidence/links-phone-" + browserName + ".png" })
-  if (browserName !== "webkit") {
-    for (const name of phoneContacts) {
-      await page.keyboard.press("Tab")
-      await expect(page.getByRole("link", { name, exact: true })).toBeFocused()
+  for (const size of [phone, { width: 320, height: 568 }, landscape, desktop]) {
+    await page.setViewportSize(size)
+    await expect(links).toHaveText(["saadali16308@gmail.com", "GitHub", "LinkedIn", "Résumé"])
+    for (const link of await links.all()) {
+      await link.focus()
+      await expect(link).toBeFocused()
+      const box = (await link.boundingBox())!
+      expect(box.height).toBeGreaterThanOrEqual(44)
+      expect(box.x + box.width).toBeLessThanOrEqual(size.width)
     }
   }
-  for (const width of [320, 360, 375, 425, 540, 560, 561, 768, 1024]) {
-    await page.setViewportSize({ width, height: 844 })
-    await expect(links).toHaveText(width <= 560 ? phoneContacts : allContacts)
-    await expect.poll(() => links.evaluateAll((items) => {
-      const tray = document.querySelector(".contact-drawer")!.getBoundingClientRect()
-      const button = document.querySelector(".contact-drawer button")!.getBoundingClientRect()
-      const rects = items.map((a) => a.getBoundingClientRect())
-      return rects.every((r, i) =>
-        r.height >= 44 && r.width >= 44 && r.top === button.top &&
-        r.left >= (i ? rects[i - 1] : button).right && r.right <= tray.right,
-      )
-    })).toBe(true)
-  }
-  await links.last().press("Escape")
-  await expect(toggle).toBeFocused()
-  await expect(links).toHaveCount(0)
-  await toggle.press("Enter")
-  await expect(links).toHaveCount(4)
-  await toggle.press("Space")
-  await expect(links).toHaveCount(0)
-  await expect(toggle).toBeFocused()
-  await page.getByLabel(/theme/).click()
-  await page.emulateMedia({ reducedMotion: "reduce" })
-  await page.setViewportSize({ width: 640, height: 360 })
-  await toggle.click()
-  await expect(links.last()).toBeInViewport({ ratio: 0.99 })
-  expect(await page.locator("#contact-links").evaluate((el) => getComputedStyle(el).transitionDuration)).toBe("0s")
-  await page.setViewportSize(landscape)
-  await expect(toggle).toBeVisible()
-  await page.evaluate(() => scrollTo(0, 0))
-  await page.screenshot({ path: "evidence/links-tablet-" + browserName + ".png", fullPage: true })
-  await toggle.click()
-  await expect(links).toHaveCount(0)
-  await page.setViewportSize(desktop)
-  await expect(toggle).toHaveCount(0)
-  await expect(links).toHaveText(allContacts)
-  await links.first().focus()
-  await expect(links.first()).toBeFocused()
 })
 
 test("mobile axe checks in both themes", async ({ page, browserName }) => {
@@ -207,14 +157,11 @@ test("mobile axe checks in both themes", async ({ page, browserName }) => {
   await page.setViewportSize(phone)
   for (const route of ["/playground", "/about"]) {
     await page.goto(route)
-    for (const expanded of route === "/about" ? [false, true] : [false]) {
-      if (expanded) await page.getByRole("button", { name: "Links", exact: true }).click()
-      for (let i = 0; i < 2; i++) {
-        await page.waitForTimeout(500)
-        const result = await new AxeBuilder({ page }).analyze()
-        expect(result.violations.map((v) => [v.id, v.nodes[0].target])).toEqual([])
-        await page.getByLabel(/theme/).click()
-      }
+    for (let i = 0; i < 2; i++) {
+      await page.waitForTimeout(500)
+      const result = await new AxeBuilder({ page }).analyze()
+      expect(result.violations.map((v) => [v.id, v.nodes[0].target])).toEqual([])
+      await page.getByLabel(/theme/).click()
     }
   }
 })
