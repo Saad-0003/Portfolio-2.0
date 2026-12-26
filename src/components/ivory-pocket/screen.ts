@@ -1,3 +1,5 @@
+export type Effect = "halftone" | "pixels"
+
 type Crop = { x: number; y: number; w: number; h: number }
 
 // An ordered screen makes midtones read as ink dots, with no random flicker.
@@ -12,8 +14,7 @@ export function drawScreen(
   canvas: HTMLCanvasElement,
   image: HTMLImageElement,
   crop: Crop,
-  pixels: boolean,
-  halftone: boolean,
+  effect: Effect,
 ) {
   const context = canvas.getContext("2d")
   if (!context) return
@@ -27,18 +28,15 @@ export function drawScreen(
   const source = context.getImageData(0, 0, width, height).data
   const output = context.createImageData(width, height)
   const data = output.data
-  const cell = pixels ? 1 : 2
   let phase = 0
   const paint = () => {
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
         const i = (y * width + x) * 4
-        const dot = bayer[((y / cell) & 3) * 4 + ((x / cell) & 3)]
+        const dot = bayer[(y & 3) * 4 + (x & 3)]
         // Two slow waves move a band of light across the pixel grid in steps.
-        const wave = pixels
-          ? Math.sin(x * .15 + y * .09 - phase) + .55 * Math.cos(y * .23 + phase)
-          : 0
-        if (halftone) {
+        const wave = Math.sin(x * .15 + y * .09 - phase) + .55 * Math.cos(y * .23 + phase)
+        if (effect === "halftone") {
           const luma = source[i] * .3 + source[i + 1] * .59 + source[i + 2] * .11
           const paper = luma + wave * 16 > (dot + .5) * 16
           data[i] = paper ? 247 : 30
@@ -56,7 +54,6 @@ export function drawScreen(
     context.putImageData(output, 0, 0)
   }
   paint()
-  if (!pixels) return
 
   const motion = matchMedia("(prefers-reduced-motion: reduce)")
   let visible = false

@@ -128,11 +128,9 @@
 .strip {
   position: absolute;
   inset: auto 13px 7px;
-  display: flex;
-  justify-content: space-between;
   font-weight: 500;
+  letter-spacing: .16em;
 }
-.strip span:first-child { letter-spacing: .16em; }
 .notice {
   position: absolute;
   top: 8px;
