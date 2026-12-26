@@ -3,7 +3,7 @@
 import Image from "next/image"
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react"
 import { adjacent, crop, zoomBy, type Photo } from "./album"
-import { useDevice } from "./useDevice"
+import { useDevice, useButtonSound } from "./useDevice"
 import styles from "./pocket.module.css"
 
 type Frame = { photo: Photo, image: HTMLImageElement }
@@ -58,12 +58,14 @@ export function IvoryPocket({ photos }: { photos: readonly Photo[] }) {
   const [caption, setCaption] = useState(false)
   const [pixels, setPixels] = useState(false)
   const [playing, setPlaying] = useState(false)
-  const [pressed, setPressed] = useFlash(125)
+  const playSound = useButtonSound()
+  const [pressed, setPressed] = useFlash(175)
   const [notice, setNotice] = useFlash(850)
 
   function press(key: string, message = "") {
     setPressed(key)
     setNotice(message)
+    playSound(key === "Start" ? (playing ? "switch-off" : "switch-on") : "tick")
   }
 
   const [manual, setManual] = useState("")
@@ -203,7 +205,7 @@ export function IvoryPocket({ photos }: { photos: readonly Photo[] }) {
           <button className={styles.start} type="button"
             aria-label={total > 1 ? (playing ? "Stop slideshow" : "Start slideshow") : "Start"}
             aria-pressed={playing} data-hit={pressed === "Start"} disabled={!play} onClick={() => {
-              press("Start")
+              press("Start", playing ? "Off" : "On")
               setPlaying(value => !value)
             }}>
             <span><i />START</span>

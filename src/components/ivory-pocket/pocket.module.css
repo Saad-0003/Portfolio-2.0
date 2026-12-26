@@ -20,38 +20,36 @@
   position: relative;
   box-sizing: border-box;
   height: 100%;
-  background:
-    linear-gradient(118deg, #fff5, transparent 34%, #a937001a 85%),
-    linear-gradient(155deg, #ffab4b, #ff781f 43%, #ef540c 95%);
-  border: 1px solid #bd480d;
+  --turn: 360ms cubic-bezier(.2,.7,.2,1);
+  --edge-light: inset 3px 1px 2px #fffbe0c2, inset 6px 2px 7px #fff4ac80;
+  --bezel-light: inset 2px 0 1px #ffffff36, inset 0 -1px #ffffff14;
+  --reflection: 0;
+  background: linear-gradient(145deg, #ffe886, #ffdb30 36%, #ffcb09 80%, #f1b60b);
+  border: 1px solid #bb8809;
   border-radius: 19px 19px 56px 19px;
   box-shadow:
-    inset 1px 2px 1px #fff6d9b0, inset 3px 5px 6px #ffd79c78,
-    inset -3px -4px 5px #a32d005c, inset -1px -1px 1px #8b270088,
-    0 1px #ffa15e, 0 3px #db4f08, 0 4px #a53607, 0 7px #cb4407,
-    0 9px #953106, 3px 13px 10px #0004, 7px 29px 34px #0004;
+    var(--edge-light), inset -3px -4px 5px #a56a0057, inset -1px -1px 1px #80550066,
+    0 1px #ffec86, 0 3px #edb811, 0 4px #b07b06, 0 7px #dca305,
+    0 9px #946508, 3px 13px 10px #0004, 7px 29px 34px #0004;
   transform: rotateZ(-5.5deg) rotateX(6deg) rotateY(-7deg);
-  transition: transform 360ms cubic-bezier(.2,.7,.2,1);
-  color: #321805;
+  transition: transform var(--turn), box-shadow var(--turn);
+  color: #302404;
   font: 600 10px/1 ui-monospace, "Courier New", monospace;
   text-align: left;
 }
-.shell::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 2;
-  background: radial-gradient(ellipse 160px 132px at var(--light-x, 25%) var(--light-y, 15%),
-    #fff9d859, #ffecba1a 52%, transparent 100%);
-  opacity: 0;
-  transition: opacity 230ms ease-out;
+/* The light stays above the left shoulder as the case turns toward the viewer. */
+.slot:has(:focus-visible) .shell {
+  transform: none;
 }
-.slot[data-lit] .shell::after { opacity: 1; }
-.slot:has(:focus-visible) .shell { transform: none; }
 @media (hover: hover) and (pointer: fine) {
   .slot:hover .shell { transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .slot:is(:hover, :has(:focus-visible)) .shell {
+    --edge-light: inset 1px 3px 1px #ffffebeb, inset 2px 6px 6px #fff6b896;
+    --bezel-light: inset 1px 1px 1px #ffffff18, inset 0 -2px #ffffff3b;
+    --reflection: 1;
+  }
 }
 .shell button {
   display: grid;
@@ -64,15 +62,15 @@
   outline-offset: 0;
 }
 .shell button:focus-visible { outline: 2px solid #14335a; }
-.shell button > span { transition: transform 140ms ease-out, box-shadow 140ms, filter 140ms; }
-.shell button:enabled:is(:active, [data-hit="true"]) > span {
-  transform: translateY(3px) scale(.94);
-  box-shadow: inset 0 2px 4px #0005, 0 1px 1px #0006;
-  filter: brightness(1.25);
-  transition-duration: 45ms;
+.shell button > span {
+  pointer-events: none;
+  transition: transform 135ms ease-out, box-shadow 135ms, filter 135ms;
 }
-@media (hover: hover) {
-  .shell button:enabled:hover > span { filter: brightness(1.13); }
+.shell button:enabled:is(:active, [data-hit="true"]) > span {
+  transform: translateY(4px) scale(.91);
+  box-shadow: inset 0 3px 6px #0009, 0 1px 1px #0004;
+  filter: brightness(.8);
+  transition-duration: 40ms;
 }
 .bezel {
   position: absolute;
@@ -80,7 +78,8 @@
   height: 193px;
   border-radius: 12px 12px 26px 12px;
   background: #17181b;
-  box-shadow: 0 1px 1px #ffc581, 0 -1px 2px #812400bb, inset 0 3px 5px #000a, inset 0 -1px #ffffff1c;
+  box-shadow: 0 1px 1px #fff09c, 0 -1px 2px #765307aa, inset 0 3px 5px #000a, var(--bezel-light);
+  transition: box-shadow var(--turn);
   color: #e3e2da;
 }
 .window {
@@ -153,8 +152,8 @@
   width: 99px;
   height: 99px;
   border-radius: 50%;
-  background: linear-gradient(145deg, #b3360038, #ffb35d38);
-  box-shadow: inset 1px 3px 5px #8e2a0055, 0 1px 1px #ffcc8d;
+  background: linear-gradient(145deg, #9e740438, #fff6b738);
+  box-shadow: inset 1px 3px 5px #88620755, 0 1px 1px #fff19c;
 }
 .pad button { font: bold 16px/1 Arial, sans-serif; color: #f4f3ee; }
 .pad button span {
@@ -198,7 +197,7 @@
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  box-shadow: inset 1px 3px 4px #65210799, 0 2px 1px #ffc280;
+  box-shadow: inset 1px 3px 4px #69500c99, 0 2px 1px #fff4aa;
 }
 .a { right: 12px; top: 233px; }
 .b { right: 63px; top: 263px; }
@@ -210,8 +209,18 @@
   font: 600 14px/42px Arial, sans-serif;
   text-align: center;
   text-shadow: 0 1px 2px #000a;
-  background: radial-gradient(circle at 35% 17%, #595963, #2b2b32 60%, #19191e);
-  box-shadow: inset 0 1px 1px #fffa, inset 0 -2px 3px #0006, 0 4px #101015, 1px 6px 5px #5b1900aa;
+  background: radial-gradient(circle at 35% 20%, #d36275, #a4274a 63%, #7e1631);
+  box-shadow: inset 0 1px #fff6, 0 4px #651633, 1px 6px 5px #5b19008c;
+  position: relative;
+}
+.a span::before, .b span::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  box-shadow: inset 0 1.5px 1px #fff8;
+  opacity: var(--reflection);
+  transition: opacity var(--turn);
 }
 .start { bottom: 2.5px; height: 44px; left: 86px; width: 72px; }
 .start span {
@@ -228,7 +237,7 @@
   height: 8px;
   border-radius: 50%;
   background: radial-gradient(circle at 36% 26%, #c38370, #5c140e 59%);
-  box-shadow: inset 0 1px 2px #270700bd, 0 1px 1px #ffcc87;
+  box-shadow: inset 0 1px 2px #270700bd, 0 1px 1px #fff08c;
 }
 .shell[data-playing="true"] .led {
   background: radial-gradient(circle at 37% 25%, #fff4bb, #ff281d 40%, #ee0000 75%);
@@ -244,9 +253,10 @@
   height: 8px;
   border-radius: 8px;
   background: linear-gradient(#55545a, #1e1e21);
-  box-shadow: 0 2px #18181b, 0 3px 3px #0004;
+  box-shadow: 0 3px #18181b, 0 4px 3px #0004;
 }
 .shell .start:enabled:is(:active, [data-hit="true"]) > span { box-shadow: none; }
+.start:is(:active, [data-hit="true"]) i { box-shadow: inset 0 2px 2px #0009; }
 .speaker {
   position: absolute;
   right: 21px;
@@ -259,5 +269,6 @@
   background: repeating-linear-gradient(to right, #252327 0 3px, transparent 3px 8px);
 }
 @media (prefers-reduced-motion: reduce) {
-  .shell, .shell button:enabled:is(:active, [data-hit="true"]) > span { transform: none; }
+  .shell { transform: none; }
+  .shell button:enabled:is(:active, [data-hit="true"]) > span { transform: translateY(2px); }
 }

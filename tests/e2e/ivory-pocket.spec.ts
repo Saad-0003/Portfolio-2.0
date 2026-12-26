@@ -133,17 +133,18 @@ test("the case straightens, catches light, then returns to its resting angle", a
   await page.mouse.move(1, 1)
   await device.evaluate(node => node.scrollIntoView({ block: "center" }))
   await expect(shell).not.toHaveCSS("transform", "none")
+  const reflection = () => shell.evaluate(node => getComputedStyle(node).boxShadow)
+  const resting = await reflection()
   await page.screenshot({ path: "evidence/pocket-rest.png" })
   await device.hover({ position: { x: 68, y: 72 } })
   await expect(shell).toHaveCSS("transform", "none")
-  await expect(device).toHaveAttribute("data-lit", "")
-  const light = () => device.evaluate(node => node.style.getPropertyValue("--light-x"))
-  const before = await light()
+  const upright = await reflection()
+  expect(upright).not.toBe(resting)
   await device.hover({ position: { x: 179, y: 245 } })
-  await expect.poll(light).not.toBe(before)
+  expect(await reflection()).toBe(upright)
   await page.screenshot({ path: "evidence/pocket-hover.png" })
   await page.mouse.move(1, 1)
-  await expect(device).not.toHaveAttribute("data-lit", "")
+  await expect.poll(reflection).toBe(resting)
   await expect(shell).not.toHaveCSS("transform", "none")
 })
 
@@ -170,4 +171,40 @@ test("pressing each control changes the screen", async ({ page }) => {
   await button(/Start/).click()
   await page.waitForTimeout(500)
   await page.screenshot({ path: "evidence/pocket-active.png" })
+})
+
+test("physical controls depress and play one sound per activation", async ({ page }) => {
+  await page.addInitScript(() => {
+    const played: string[] = []
+    const play = HTMLMediaElement.prototype.play
+    HTMLMediaElement.prototype.play = async function () {
+      await play.call(this)
+      played.push(new URL(this.currentSrc).pathname)
+    }
+    Object.defineProperty(window, "playedClips", { get: () => played })
+  })
+  await page.goto("/about")
+  const device = page.getByRole("group", { name: "Ivory Pocket" })
+  await expect(device.locator("img")).toBeVisible()
+  await device.evaluate(node => node.scrollIntoView({ block: "center" }))
+  await device.hover()
+  await expect(device.locator("[data-playing]")).toHaveCSS("transform", "none")
+  const sounds = () => page.evaluate(() => Reflect.get(window, "playedClips"))
+  const expected: string[] = []
+  for (const name of [/Next photo/, /Previous photo/, /Zoom in/, /Zoom out/, /Captions/, /Pixel mode/, /Stop|Start/, /Stop|Start/]) {
+    const key = device.getByRole("button", { name })
+    const pressed = await key.getAttribute("aria-pressed")
+    const face = key.locator("span")
+    await key.hover()
+    await page.mouse.down()
+    await expect(face).not.toHaveCSS("transform", "none")
+    await page.mouse.up()
+    const sound = name.test("Start") ? (pressed === "true" ? "switch-off" : "switch-on") : "tick"
+    expected.push(`/sounds/${sound}.wav`)
+    await expect.poll(sounds).toEqual(expected)
+    if (pressed !== null) await expect(key).not.toHaveAttribute("aria-pressed", pressed)
+    await expect(face).toHaveCSS("transform", "none")
+  }
+  await device.getByRole("button", { name: /Captions/ }).press("ArrowUp")
+  await expect.poll(sounds).toEqual([...expected, "/sounds/tick.wav"])
 })

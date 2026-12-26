@@ -14,44 +14,31 @@ export function useDevice() {
     return () => observer.disconnect()
   }, [])
 
+  return slot
+}
+
+type Sound = "tick" | "switch-on" | "switch-off"
+
+export function useButtonSound() {
+  const play = useRef<((name: Sound) => void) | null>(null)
+
   useEffect(() => {
-    const node = slot.current!
-    const light = matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)")
-    let frame = 0
-    let x = 0
-    let y = 0
-    function move(event: PointerEvent) {
-      if (!light.matches || event.pointerType === "touch") return
-      x = event.clientX
-      y = event.clientY
-      if (frame) return
-      frame = requestAnimationFrame(() => {
-        frame = 0
-        const rect = node.getBoundingClientRect()
-        const position = (value: number) => Math.max(0, Math.min(100, 100 * value)) + "%"
-        node.style.setProperty("--light-x", position((x - rect.left) / rect.width))
-        node.style.setProperty("--light-y", position((y - rect.top) / rect.height))
-        node.dataset.lit = ""
-      })
+    const clips = {
+      tick: new Audio("/sounds/tick.wav"),
+      "switch-on": new Audio("/sounds/switch-on.wav"),
+      "switch-off": new Audio("/sounds/switch-off.wav"),
     }
-    function reset() {
-      cancelAnimationFrame(frame)
-      frame = 0
-      delete node.dataset.lit
-      node.style.removeProperty("--light-x")
-      node.style.removeProperty("--light-y")
+    play.current = name => {
+      const clip = clips[name]
+      clip.currentTime = 0
+      // Playback restrictions must never prevent a control action.
+      void clip.play().catch(() => {})
     }
-    node.addEventListener("pointermove", move)
-    node.addEventListener("pointerleave", reset)
-    node.addEventListener("pointercancel", reset)
-    light.addEventListener("change", reset)
     return () => {
-      reset()
-      node.removeEventListener("pointermove", move)
-      node.removeEventListener("pointerleave", reset)
-      node.removeEventListener("pointercancel", reset)
-      light.removeEventListener("change", reset)
+      play.current = null
+      for (const clip of Object.values(clips)) clip.pause()
     }
   }, [])
-  return slot
+
+  return (name: Sound) => play.current?.(name)
 }
