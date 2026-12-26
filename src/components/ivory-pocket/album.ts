@@ -4,6 +4,7 @@ export type Photo = Readonly<{
   width: number
   height: number
   alt: string
+  frameScale?: number
   focal?: readonly [number, number]
 }>
 
@@ -15,10 +16,10 @@ export function zoomBy(zoom: number, direction: number) {
   return Math.max(100, Math.min(190, zoom + direction * 22))
 }
 
-// The sharp image and the 74px canvas share the same source rectangle.
+// The original view and both effects share the same source rectangle.
 export function crop(photo: Photo, zoom: number) {
-  const { width, height, focal = [0.5, 0.5] } = photo
-  const scale = Math.min(width / 194, height / 158) * 100 / zoom
+  const { width, height, focal = [0.5, 0.5], frameScale = 1 } = photo
+  const scale = Math.min(width / 194, height / 158) * 100 / (zoom * frameScale)
   const w = 194 * scale
   const h = 158 * scale
   const x = Math.max(0, Math.min(width - w, width * focal[0] - w / 2))

@@ -2,13 +2,13 @@
 
 ## About Section
 
-The About route presents Saad’s 3D web and applied AI work, project contributions, university roles, education and contact links. Ivory Pocket reads up to four photos prepared by the npm development and build scripts. See [photo setup](../photos/README.md). When the folder is empty, the viewer uses project covers. Adding personal photos replaces the covers.
+The About route presents Saad’s 3D web and applied AI work, project contributions, university roles, education and contact links. Ivory Pocket reads up to four photos prepared by the npm development and build scripts. See [photo setup](../photos/README.md). The console shows the mountain portrait first and the woodland portrait second. The second photo uses 1.5x framing. All three display modes share the same crop. The console never substitutes project artwork.
 
 The About header blurs and fades scrolling content across the viewport. The yellow plastic console straightens on hover and has six controls. Left and right change photos manually. Plus and minus adjust zoom. The D-pad ticks. All six buttons use a 24ms tap pulse and a 45ms return. A selects the default 74 × 60 animated monochrome halftone. B switches to a 22 × 18 color grid with visible cell edges and stepped shading. The down button has a fixed backing so its joint stays dark during presses. Pressing the selected button again restores the original image. Both effects use the same shutter sound and switch without text overlays. Only SA / MEMORY remains on the bezel. Pixel motion pauses offscreen, in hidden tabs and with reduced motion enabled.
 
 The contact address is plain text with a separate mail link. Through 1024px the shared footer shows Pakistan · GMT+5. Above 1024px it shows a live 12-hour clock with seconds in Asia/Karachi.
 
-Lint, type checking, 17 unit tests, the production build and 18 targeted Chromium checks passed. Coverage includes both themes at 320–1440 px, the header during scrolling, mobile accessibility, emulated touch, keyboard input, button release timing and audio, the 1024px footer breakpoint, manual navigation, pixel motion and suspension, broken images and midnight rollover. See `evidence/Zoom-out.png`, `evidence/about-scroll-320.png`, `evidence/ivory-pixels.png`, and `evidence/ivory-halftone.png`. Firefox, WebKit and physical devices were not tested in this pass.
+Lint, type checking, 18 unit tests, the production build and 18 targeted Chromium checks passed. Coverage includes both themes at 320–1440 px, the header during scrolling, mobile accessibility, emulated touch, keyboard input, button release timing and audio, the 1024px footer breakpoint, manual navigation, pixel motion and suspension, broken images and midnight rollover. Desktop and emulated phone previews verified both portraits in order, navigation wraparound and both effects. See `evidence/phone-plain0.png`, `evidence/phone-plain1.png` and `evidence/full-zoom1-4.png`. Firefox, WebKit and physical devices were not tested in this pass.
 
 ## Experiments — Theme toggle feedback
 

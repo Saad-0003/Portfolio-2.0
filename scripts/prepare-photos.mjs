@@ -13,16 +13,8 @@ const names = (await readdir(folder, { withFileTypes: true }))
 
 await mkdir(output, { recursive: true })
 const photos = []
-// Keep the controls usable before any personal photos have been supplied.
-const artwork = [
-  { name: "vend3d-card.webp", alt: "A black mug with a lime-green decal" },
-  { name: "floodguard-card.webp", alt: "A river winding through a mountain valley" },
-  { name: "smartaid-card.webp", alt: "SmartAid emergency app interface" },
-]
-const sources = names.length
-  ? names.map(name => ({ ...details[name], name }))
-  : artwork
-for (const { name, alt, focal } of sources) {
+for (const name of names) {
+  const { alt, focal, frameScale } = details[name] ?? {}
   if (photos.length === 4) {
     console.warn("Ivory Pocket displays up to four photos. Extra files were skipped.")
     break
@@ -31,7 +23,7 @@ for (const { name, alt, focal } of sources) {
   const description = alt?.trim() || title || `Photo ${photos.length + 1}`
   let image
   try {
-    image = await sharp(join(names.length ? folder : "public/art", name)).autoOrient()
+    image = await sharp(join(folder, name)).autoOrient()
       .resize({ width: 800, withoutEnlargement: true })
       .webp({ quality: 87 }).toBuffer({ resolveWithObject: true })
   } catch {
@@ -45,6 +37,7 @@ for (const { name, alt, focal } of sources) {
   photos.push({
     id, src: "/ivory-pocket/" + file, width: image.info.width, height: image.info.height,
     alt: description,
+    frameScale: Number.isFinite(frameScale) && frameScale >= 1 ? frameScale : undefined,
     focal: Array.isArray(focal) && focal.length === 2 && focal.every(Number.isFinite) ? focal : undefined,
   })
 }

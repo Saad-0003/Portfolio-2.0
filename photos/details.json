@@ -1,1 +1,11 @@
-{}
+{
+  "1.jpeg": {
+    "alt": "Saad in a black jacket in front of pine trees and snowcapped mountains",
+    "focal": [0.46, 0.49]
+  },
+  "2.png": {
+    "alt": "Saad looking to the side under sunlit pine trees",
+    "focal": [0.50, 0.55],
+    "frameScale": 1.5
+  }
+}
