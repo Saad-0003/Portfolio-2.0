@@ -28,6 +28,8 @@ export function drawScreen(
   const source = context.getImageData(0, 0, width, height).data
   const output = context.createImageData(width, height)
   const data = output.data
+  const colorStep = 255 / 6
+  const frequency = effect === "pixels" ? 3 : 1
   let phase = 0
   const paint = () => {
     for (let y = 0; y < height; y++) {
@@ -35,7 +37,8 @@ export function drawScreen(
         const i = (y * width + x) * 4
         const dot = bayer[(y & 3) * 4 + (x & 3)]
         // Two slow waves move a band of light across the pixel grid in steps.
-        const wave = Math.sin(x * .15 + y * .09 - phase) + .55 * Math.cos(y * .23 + phase)
+        const wave = Math.sin((x * .15 + y * .09) * frequency - phase)
+          + .55 * Math.cos(y * .23 * frequency + phase)
         if (effect === "halftone") {
           const luma = source[i] * .3 + source[i + 1] * .59 + source[i + 2] * .11
           const paper = luma + wave * 16 > (dot + .5) * 16
@@ -43,9 +46,11 @@ export function drawScreen(
           data[i + 1] = paper ? 242 : 29
           data[i + 2] = paper ? 227 : 34
         } else {
-          const shade = Math.round(wave * 3) * 4 + dot - 8
+          // Stepped shading and a small palette give each block a distinct edge.
+          const shade = Math.round(wave * 3) * 8 + (dot - 8) * 2
           for (let c = 0; c < 3; c++) {
-            data[i + c] = Math.round((source[i + c] + shade) / 17) * 17
+            const color = (source[i + c] - 128) * 1.22 + 128 + shade
+            data[i + c] = Math.round(color / colorStep) * colorStep
           }
         }
         data[i + 3] = 255

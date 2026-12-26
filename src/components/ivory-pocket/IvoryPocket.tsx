@@ -32,7 +32,7 @@ function Picture({ frame, zoom, effect }: {
         }}
       />
       {effect && (
-        <canvas ref={canvas} width={effect === "halftone" ? 74 : 32} height={effect === "halftone" ? 60 : 26} aria-hidden="true" />
+        <canvas ref={canvas} width={effect === "halftone" ? 74 : 22} height={effect === "halftone" ? 60 : 18} aria-hidden="true" />
       )}
     </>
   )
@@ -144,7 +144,7 @@ export function IvoryPocket({ photos }: { photos: readonly Photo[] }) {
       <div className={styles.scale}>
         <div className={styles.shell} data-shell="">
           <div className={styles.bezel}>
-            <div className={styles.window} data-screen="">
+            <div className={styles.window} data-screen="" data-effect={ready ? effect : undefined}>
               <div className={styles.display}>
                 {broken ? <span>Photo unavailable</span> : current && frame &&
                   <Picture frame={frame} zoom={zoom} effect={effect} />}
